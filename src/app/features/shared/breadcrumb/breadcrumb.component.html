@@ -1,0 +1,43 @@
+<!--
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    @for (breadcrumb of breadcrumbs(); track breadcrumb.url; let last = $last) {
+      <li class="breadcrumb-item" [class.active]="last">
+        @if (!last) {
+          <a [routerLink]="breadcrumb.url" class="text-primary text-decoration-none">
+            {{ breadcrumb.label }}
+          </a>
+        } @else {
+          <span class="text-muted" aria-current="page">{{ breadcrumb.label }}</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>-->
+
+<!-- ============================================
+     BREADCRUMB.HTML - Migration Open Props
+     ============================================ -->
+
+<nav aria-label="breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-list">
+    @for (breadcrumb of breadcrumbs(); track breadcrumb.url; let last = $last) {
+      <li class="breadcrumb-item">
+        @if (!last) {
+          <!-- Lien actif -->
+          <a [routerLink]="breadcrumb.url" class="breadcrumb-link">
+            {{ breadcrumb.label }}
+          </a>
+
+          <!-- Séparateur -->
+          <span class="breadcrumb-separator">›</span>
+        } @else {
+          <!-- Page actuelle (non cliquable) -->
+          <span class="breadcrumb-current" aria-current="page">
+            {{ breadcrumb.label }}
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

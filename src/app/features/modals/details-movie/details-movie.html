@@ -1,0 +1,17 @@
+<p>details-movie works!</p>
+<button class="btn bg-primary" (click)="closeModal()">close</button>
+
+@if(movie(); as movieDetails){
+    <p>{{movieDetails.title}}</p>
+    <div class="flex flex-row">
+        @for (genre of movieDetails.genres; track genre.id) {
+        <span class="badge text-bg-secondary">{{genre.name}}</span>
+    }
+    </div>
+    
+}@else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+    <p>Récupération des détails...</p>
+  </div>
+}

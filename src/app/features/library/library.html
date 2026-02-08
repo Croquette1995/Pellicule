@@ -1,0 +1,106 @@
+<!--
+<div class="container mt-4 card">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="m-0">Ma Collection ({{ movies().length }})</h3>
+
+  </div>
+
+  <div class="card d-flex flex-row p-2 gap-2 justify-content-between align-items-center">
+  <div class="d-flex gap-2 align-items-center">
+    <mat-form-field subscriptSizing="dynamic" appearance="outline">
+      <mat-label>Rechercher</mat-label>
+      <input matInput (input)="updateSearch($event)" [value]="searchTerm()">
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic" appearance="outline">
+      <mat-label>Genres</mat-label>
+      <mat-select [value]="selectedGenreIds()" (selectionChange)="selectedGenreIds.set($event.value)" multiple>
+        @for (genre of allGenres(); track genre.id) {
+          <mat-option [value]="genre.id">{{ genre.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <button matButton="outlined" class="text-secondary" (click)="resetFilters()">Reset</button>
+</div>
+
+    <app-grid-card
+        [items]="movieCardItems()"
+        (itemClicked)="showMovieDetails($event.id)">
+    </app-grid-card>
+
+    <app-paginator
+        [length]="movies().length"
+        [pageSize]="pageSize()"
+        [pageIndex]="currentPage()"
+        [pageSizeOptions]="[10, 20, 50]"
+        [showFirstLastButtons]="true"
+        [totalPages]="totalPages()"
+        [pageList]="pageList()"
+        (pageChange)="handlePageEvent($event)"
+        (pageSelectChange)="handlePageSelectChange($event)">
+    </app-paginator>
+
+</div>-->
+
+<!-- ============================================
+     LIBRARY.HTML - Migration Open Props
+     ============================================ -->
+
+<div class="container">
+  <!-- Header avec titre et compteur -->
+  <div class="flex-between mb-4">
+    <h2 class="m-0">Ma Collection ({{ movies().length }})</h2>
+  </div>
+
+  <!-- Barre de filtres avec glassmorphism -->
+  <div class="card mb-5">
+    <div class="flex-between flex-wrap gap-3">
+      <!-- Filtres à gauche -->
+      <div class="flex gap-3 align-center flex-wrap flex-1">
+        <!-- Recherche -->
+        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="filter-field">
+          <mat-label>Rechercher</mat-label>
+          <input matInput (input)="updateSearch($event)" [value]="searchTerm()">
+        </mat-form-field>
+
+        <!-- Filtre genres -->
+        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="filter-field">
+          <mat-label>Genres</mat-label>
+          <mat-select [value]="selectedGenreIds()" (selectionChange)="selectedGenreIds.set($event.value)" multiple>
+            @for (genre of allGenres(); track genre.id) {
+              <mat-option [value]="genre.id">{{ genre.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Bouton reset à droite -->
+      <button class="btn-outline" (click)="resetFilters()">
+        Réinitialiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Grille de films -->
+  <app-grid-card
+    [items]="movieCardItems()"
+    (itemClicked)="showMovieDetails($event.id)">
+  </app-grid-card>
+
+  <!-- Pagination -->
+  <div class="mt-5">
+    <app-paginator
+      [length]="movies().length"
+      [pageSize]="pageSize()"
+      [pageIndex]="currentPage()"
+      [pageSizeOptions]="[10, 20, 50]"
+      [showFirstLastButtons]="true"
+      [totalPages]="totalPages()"
+      [pageList]="pageList()"
+      (pageChange)="handlePageEvent($event)"
+      (pageSelectChange)="handlePageSelectChange($event)">
+    </app-paginator>
+  </div>
+</div>

@@ -1,0 +1,1412 @@
+/* ============================================
+   🎨 SYSTÈME DE DESIGN MODERNE - OPEN PROPS
+   Glassmorphism & Dark Theme
+   ============================================ */
+
+/* ============================================
+   1. IMPORTS OPEN PROPS
+   ============================================ */
+@import 'open-props/style';
+@import 'open-props/normalize';
+
+/* ============================================
+   2. CONFIGURATION GLOBALE & THÈME
+   ============================================ */
+:root {
+  /* Couleurs de marque */
+  --brand-primary: var(--violet-6);
+  --brand-secondary: var(--violet-8);
+  --brand-accent: var(--yellow-5);
+
+  /* Surfaces glassmorphism */
+  --glass-dark: hsl(260 20% 10% / 70%);
+  --glass-darker: hsl(258 15% 10% / 60%);
+  --glass-hover: hsl(258 15% 12% / 70%);
+  --glass-active: hsl(258 15% 20% / 80%);
+
+  /* Bordures */
+  --border-glass: 1px solid hsl(258 10% 30% / 40%);
+  --border-glass-hover: 1px solid var(--violet-6);
+  --border-subtle: 1px solid var(--gray-8);
+
+  /* Backgrounds */
+  --bg-gradient: var(--gradient-23);
+  --bg-dark: var(--gray-10);
+  --bg-card: var(--gray-9);
+
+  /* Texte */
+  --text-primary: var(--gray-0);
+  --text-secondary: var(--gray-2);
+  --text-muted: var(--gray-4);
+  --text-disabled: var(--gray-6);
+
+  /* Spacing personnalisé */
+  --gap-xs: var(--size-1);
+  --gap-sm: var(--size-2);
+  --gap-md: var(--size-3);
+  --gap-lg: var(--size-4);
+  --gap-xl: var(--size-5);
+
+  /* Transitions */
+  --transition-fast: 150ms var(--ease-2);
+  --transition-medium: 250ms var(--ease-3);
+  --transition-slow: 350ms var(--ease-4);
+}
+
+/* ============================================
+   3. RESET & BASE
+   ============================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  line-height: var(--font-lineheight-3);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ============================================
+   4. LAYOUTS RESPONSIVES
+   ============================================ */
+
+/* Container principal */
+.container {
+  width: 100%;
+  max-width: 1400px; /* Correction: var(--size-content-3) est ~60ch (trop petit) */
+  margin-inline: auto;
+  padding-inline: var(--size-fluid-2);
+}
+
+.container-sm {
+  width: 100%;
+  max-width: 900px; /* Correction: var(--size-content-1) est ~20ch (trop petit) */
+  margin-inline: auto;
+  padding-inline: var(--size-fluid-2);
+}
+
+.container-full {
+  width: 100%;
+  padding-inline: var(--size-fluid-2);
+}
+
+/* Grid auto-responsive (sans media queries!) */
+.auto-grid {
+  display: grid;
+  gap: var(--gap-lg);
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+
+.auto-grid-sm {
+  display: grid;
+  gap: var(--gap-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+.auto-grid-lg {
+  display: grid;
+  gap: var(--gap-xl);
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+}
+
+/* Grid pour cartes fixes (comme ton exemple 160px) */
+.grid-fixed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 160px);
+  gap: var(--gap-lg);
+  justify-content: center;
+  padding: var(--size-8);
+}
+
+.grid-fixed-md {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 240px);
+  gap: var(--gap-lg);
+  justify-content: center;
+  padding: var(--size-6);
+}
+
+/* Flex layouts */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap-md);
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-md);
+  flex-wrap: wrap;
+}
+
+.flex-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-md);
+
+  > * {
+    flex: 1 1 min(300px, 100%);
+  }
+}
+
+/* Stack vertical */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xl);
+}
+
+/* ============================================
+   5. CARDS (TON STYLE GLASSMORPHISM)
+   ============================================ */
+
+/* Card de base */
+.card {
+  background: var(--glass-darker);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: var(--border-glass);
+  border-radius: var(--radius-3);
+  padding: var(--size-fluid-3);
+  box-shadow: var(--shadow-3);
+  transition: transform var(--transition-fast),
+  border-color var(--transition-fast),
+  background var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand-primary);
+    background: var(--glass-hover);
+    box-shadow: var(--shadow-4);
+  }
+}
+
+.card:active {
+  background: var(--glass-active);
+}
+
+/* Card moderne (ton style exact) */
+.modern-card {
+  background: var(--glass-darker);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: var(--border-glass);
+  border-radius: var(--radius-2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 320px;
+  box-shadow: var(--shadow-3);
+  transition: transform var(--transition-fast),
+  border-color var(--transition-fast),
+  background var(--transition-fast);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .modern-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--violet-6);
+    background: var(--glass-hover);
+  }
+}
+
+.modern-card:active {
+  background: var(--glass-active);
+}
+
+/* Card simple sans glassmorphism */
+.card-simple {
+  background: var(--gray-9);
+  border: var(--border-subtle);
+  border-radius: var(--radius-2);
+  padding: var(--size-fluid-3);
+  box-shadow: var(--shadow-2);
+  transition: box-shadow var(--transition-fast);
+}
+
+.card-simple:hover {
+  box-shadow: var(--shadow-4);
+}
+
+/* ============================================
+   6. COMPOSANTS DE CARTE
+   ============================================ */
+
+/* Media (image) */
+.card-media {
+  width: 100%;
+  aspect-ratio: 2/3;
+  background: var(--bg-card);
+  overflow: hidden;
+  position: relative;
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-medium);
+}
+
+@media (hover: hover) {
+  .card:hover .card-media img,
+  .modern-card:hover .card-media img {
+    transform: scale(1.05);
+  }
+}
+
+/* Variantes aspect-ratio */
+.card-media-square {
+  aspect-ratio: 1/1;
+}
+
+.card-media-wide {
+  aspect-ratio: 16/9;
+}
+
+.card-media-portrait {
+  aspect-ratio: 2/3;
+}
+
+/* Placeholder */
+.placeholder {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  font-size: var(--font-size-00);
+  color: var(--text-muted);
+  background: linear-gradient(135deg, var(--gray-9) 0%, var(--gray-8) 100%);
+}
+
+/* Contenu */
+.card-content {
+  padding: var(--size-3);
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: var(--gap-sm);
+}
+
+.card-content-sm {
+  padding: var(--size-2);
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: var(--gap-xs);
+}
+
+/* Titre */
+.card-title {
+  font-size: var(--font-size-2);
+  font-weight: var(--font-weight-6);
+  color: var(--text-primary);
+  margin: 0;
+  line-height: var(--font-lineheight-2);
+}
+
+.card-title-sm {
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-6);
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sous-titre */
+.card-subtitle {
+  font-size: var(--font-size-0);
+  color: var(--text-muted);
+  line-height: var(--font-lineheight-2);
+}
+
+.card-subtitle-sm {
+  font-size: var(--font-size-00);
+  color: var(--text-muted);
+}
+
+/* Description */
+.card-description {
+  font-size: var(--font-size-1);
+  color: var(--text-secondary);
+  line-height: var(--font-lineheight-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Footer */
+.card-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding-top: var(--size-2);
+}
+
+/* ============================================
+   7. TAGS & BADGES (TON SCROLL HORIZONTAL)
+   ============================================ */
+
+/* Liste de tags scrollable */
+.tag-list {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--gap-sm);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: calc(var(--size-2) * -1);
+  padding-inline: var(--size-2);
+  padding-block: var(--size-1);
+}
+
+.tag-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tag individuel */
+.tag {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  background: var(--gray-9);
+  color: var(--violet-2);
+  border: 1px solid var(--violet-9);
+  padding: 2px var(--size-2);
+  border-radius: var(--radius-1);
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: var(--font-weight-6);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Variantes de tags */
+.tag-primary {
+  background: var(--violet-9);
+  color: var(--violet-2);
+  border-color: var(--violet-7);
+}
+
+.tag-success {
+  background: var(--green-9);
+  color: var(--green-2);
+  border-color: var(--green-7);
+}
+
+.tag-warning {
+  background: var(--yellow-9);
+  color: var(--yellow-2);
+  border-color: var(--yellow-7);
+}
+
+.tag-danger {
+  background: var(--red-9);
+  color: var(--red-2);
+  border-color: var(--red-7);
+}
+
+/* Badge avec nombre */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: var(--size-1);
+  background: var(--brand-primary);
+  color: white;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-00);
+  font-weight: var(--font-weight-7);
+  line-height: 1;
+}
+
+/* Vote count (ton style) */
+.vote-count {
+  font-size: var(--font-size-00);
+  color: var(--yellow-3);
+  font-weight: var(--font-weight-7);
+  display: flex;
+  align-items: center;
+  gap: var(--size-1);
+}
+
+.vote-count::before {
+  content: '⭐';
+}
+
+/* ============================================
+   8. BUTTONS
+   ============================================ */
+
+/* Button de base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2);
+  padding: var(--size-2) var(--size-4);
+  border: none;
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-6);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 40px; /* Zone de clic confortable pour mobile */
+}
+
+/* Button primary */
+.btn-primary {
+  background: var(--brand-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--violet-5);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-1);
+}
+
+/* Button secondary */
+.btn-secondary {
+  background: var(--gray-7);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--gray-6);
+}
+
+/* Button outline */
+.btn-outline {
+  background: transparent;
+  border: var(--border-size-2) solid var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.btn-outline:hover {
+  background: var(--brand-primary);
+  color: white;
+}
+
+/* Button ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+/* Button details (ton style) */
+.btn-details {
+  background: var(--gray-1);
+  color: var(--gray-10);
+  border: none;
+  padding-block: var(--size-2);
+  border-radius: var(--radius-1);
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-7);
+  transition: background var(--transition-fast);
+  width: 100%;
+  cursor: pointer;
+}
+
+.btn-details:hover {
+  background: var(--violet-2);
+}
+
+/* Tailles de buttons */
+.btn-sm {
+  padding: var(--size-1) var(--size-3);
+  font-size: var(--font-size-0);
+  min-height: 32px;
+}
+
+.btn-lg {
+  padding: var(--size-3) var(--size-5);
+  font-size: var(--font-size-2);
+  min-height: 48px;
+}
+
+/* Button pleine largeur */
+.btn-full {
+  width: 100%;
+}
+
+/* Button désactivé */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================
+   9. INPUTS & FORMS
+   ============================================ */
+
+/* Input de base */
+.input {
+  width: 100%;
+  padding: var(--size-2) var(--size-3);
+  background: var(--glass-darker);
+  border: var(--border-glass);
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-1);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus {
+  border-color: var(--brand-primary);
+  background: var(--glass-hover);
+  box-shadow: 0 0 0 3px hsl(var(--violet-6-hsl) / 20%);
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form field pour Material */
+.filter-field {
+  min-width: 200px;
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+
+/* Textarea */
+.textarea {
+  min-height: 100px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: var(--font-lineheight-3);
+}
+
+/* Select */
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--size-3) center;
+  padding-right: var(--size-8);
+}
+
+/* Checkbox & Radio */
+.checkbox,
+.radio {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--brand-primary);
+}
+
+/* Label */
+.label {
+  display: block;
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-5);
+  color: var(--text-secondary);
+  margin-bottom: var(--size-1);
+}
+
+/* Form group */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-bottom: var(--size-3);
+}
+
+/* ============================================
+   10. TYPOGRAPHIE
+   ============================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-7);
+  line-height: var(--font-lineheight-2);
+  margin-bottom: var(--size-3);
+}
+
+h1 {
+  font-size: var(--font-size-fluid-3);
+}
+
+h2 {
+  font-size: var(--font-size-fluid-2);
+}
+
+h3 {
+  font-size: var(--font-size-fluid-1);
+}
+
+h4 {
+  font-size: var(--font-size-3);
+}
+
+h5 {
+  font-size: var(--font-size-2);
+}
+
+h6 {
+  font-size: var(--font-size-1);
+}
+
+p {
+  margin-bottom: var(--size-3);
+  line-height: var(--font-lineheight-4);
+}
+
+a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--violet-4);
+  text-decoration: underline;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* ============================================
+   11. UTILITAIRES
+   ============================================ */
+
+/* Spacing */
+.p-fluid {
+  padding: var(--size-fluid-3);
+}
+
+.p-0 { padding: 0; }
+.p-1 { padding: var(--size-1); }
+.p-2 { padding: var(--size-2); }
+.p-3 { padding: var(--size-3); }
+.p-4 { padding: var(--size-4); }
+.p-5 { padding: var(--size-5); }
+.p-6 { padding: var(--size-6); }
+.p-8 { padding: var(--size-8); }
+
+.m-0 { margin: 0; }
+.m-1 { margin: var(--size-1); }
+.m-2 { margin: var(--size-2); }
+.m-3 { margin: var(--size-3); }
+.m-4 { margin: var(--size-4); }
+.m-5 { margin: var(--size-5); }
+.m-6 { margin: var(--size-6); }
+.m-8 { margin: var(--size-8); }
+
+.mt-auto { margin-top: auto; }
+.mb-auto { margin-bottom: auto; }
+.mb-4 { margin-bottom: var(--size-4); }
+.mb-5 { margin-bottom: var(--size-5); }
+.mb-6 { margin-bottom: var(--size-6); }
+
+.mt-5 { margin-top: var(--size-5); }
+.mt-6 { margin-top: var(--size-6); }
+
+/* Gap */
+.gap-1 { gap: var(--size-1); }
+.gap-2 { gap: var(--size-2); }
+.gap-3 { gap: var(--size-3); }
+.gap-4 { gap: var(--size-4); }
+.gap-5 { gap: var(--size-5); }
+
+/* Border radius */
+.rounded { border-radius: var(--radius-2); }
+.rounded-sm { border-radius: var(--radius-1); }
+.rounded-lg { border-radius: var(--radius-3); }
+.rounded-full { border-radius: var(--radius-round); }
+
+/* Shadows */
+.shadow-sm { box-shadow: var(--shadow-2); }
+.shadow { box-shadow: var(--shadow-3); }
+.shadow-lg { box-shadow: var(--shadow-4); }
+
+/* Display */
+.hidden { display: none; }
+.block { display: block; }
+.inline-block { display: inline-block; }
+.flex { display: flex; }
+.grid { display: grid; }
+
+/* Visibilité responsive */
+.hide-mobile {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.hide-desktop {
+  @media (min-width: 769px) {
+    display: none;
+  }
+}
+
+.show-mobile {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+/* Truncate text */
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Line clamp */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Width utilities */
+.w-100 { width: 100%; }
+.w-auto { width: auto; }
+.min-w-0 { min-width: 0; }
+
+/* Flex utilities */
+.flex-1 { flex: 1; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-nowrap { flex-wrap: nowrap; }
+.align-start { align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { align-items: flex-end; }
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
+
+/* Position utilities */
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+
+/* ============================================
+   12. ANIMATIONS
+   ============================================ */
+
+/* Fade in */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-medium) var(--ease-3);
+}
+
+/* Slide in */
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn var(--transition-medium) var(--ease-3);
+}
+
+/* Pulse */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s var(--ease-3) infinite;
+}
+
+/* Spin (pour les loaders) */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ============================================
+   13. COMPOSANTS ADDITIONNELS
+   ============================================ */
+
+/* Paginator custom */
+.paginator-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--size-3);
+  color: var(--text-secondary);
+}
+
+.paginator-main {
+  flex: 1;
+  min-width: 300px;
+}
+
+.paginator-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.page-selector {
+  width: 70px;
+}
+
+/* Breadcrumb */
+.breadcrumb-nav {
+  margin-bottom: var(--size-4);
+}
+
+.breadcrumb-list {
+  display: flex;
+  gap: var(--size-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+}
+
+.breadcrumb-link {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.breadcrumb-link:hover {
+  color: var(--violet-4);
+}
+
+.breadcrumb-separator {
+  color: var(--text-muted);
+}
+
+.breadcrumb-current {
+  color: var(--text-muted);
+}
+
+/* Avatar */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  overflow: hidden;
+  background: var(--gray-7);
+  display: grid;
+  place-content: center;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+}
+
+.avatar-lg {
+  width: 56px;
+  height: 56px;
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--gray-8);
+  margin-block: var(--size-4);
+}
+
+/* Loader */
+.loader {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gray-8);
+  border-top-color: var(--brand-primary);
+  border-radius: var(--radius-round);
+  animation: spin 0.8s linear infinite;
+}
+
+/* Alert */
+.alert {
+  padding: var(--size-3) var(--size-4);
+  border-radius: var(--radius-2);
+  border-left: 4px solid;
+  background: var(--glass-darker);
+  backdrop-filter: blur(10px);
+}
+
+.alert-info {
+  border-left-color: var(--blue-5);
+  color: var(--blue-2);
+}
+
+.alert-success {
+  border-left-color: var(--green-5);
+  color: var(--green-2);
+}
+
+.alert-warning {
+  border-left-color: var(--yellow-5);
+  color: var(--yellow-2);
+}
+
+.alert-danger {
+  border-left-color: var(--red-5);
+  color: var(--red-2);
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: hsl(0 0% 0% / 60%);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: var(--size-4);
+}
+
+.modal-content {
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px);
+  border: var(--border-glass);
+  border-radius: var(--radius-3);
+  padding: var(--size-5);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-6);
+}
+
+/* Tooltip */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: var(--size-1) var(--size-2);
+  background: var(--gray-10);
+  color: var(--gray-0);
+  font-size: var(--font-size-0);
+  border-radius: var(--radius-2);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+}
+
+/* ============================================
+   14. RESPONSIVE BREAKPOINTS
+   ============================================ */
+
+/* Small devices (mobile) */
+@media (max-width: 640px) {
+  :root {
+    --gap-md: var(--size-2);
+    --gap-lg: var(--size-3);
+  }
+
+  .grid-fixed,
+  .grid-fixed-md {
+    padding: var(--size-3);
+    gap: var(--gap-md);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  h1 {
+    font-size: var(--font-size-5);
+  }
+}
+
+/* Medium devices (tablets) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .grid-fixed {
+    grid-template-columns: repeat(auto-fill, 180px);
+  }
+}
+
+/* Large devices (desktop) */
+@media (min-width: 1025px) {
+  .grid-fixed {
+    grid-template-columns: repeat(auto-fill, 200px);
+  }
+}
+
+/* ============================================
+   15. DARK MODE (déjà activé par défaut)
+   ============================================ */
+
+/* Si tu veux ajouter un toggle light/dark plus tard */
+@media (prefers-color-scheme: light) {
+  /* Optionnel : surcharges pour le mode clair */
+  /* Laissé vide pour l'instant car ton design est dark */
+}
+
+/* ============================================
+   18. MOVIE DETAILS PAGE
+   ============================================ */
+
+/* Container principal */
+.movie-detail-page {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Hero backdrop */
+.hero-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  z-index: -1;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    hsl(260 20% 10% / 85%) 0%,
+    hsl(260 20% 10% / 95%) 50%,
+    hsl(260 20% 10% / 100%) 100%);
+  backdrop-filter: blur(2px);
+}
+
+/* Contenu */
+.movie-detail-content {
+  position: relative;
+  padding-top: var(--size-8);
+  padding-bottom: var(--size-8);
+}
+
+/* Layout flex responsive */
+.movie-detail-layout {
+  display: flex;
+  gap: var(--size-6);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* Sidebar */
+.movie-sidebar {
+  flex: 0 0 min(300px, 100%);
+}
+
+.movie-poster {
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: var(--size-4);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-5);
+}
+
+.movie-poster img {
+  width: 100%;
+  display: block;
+}
+
+.movie-info-card {
+  /* Déjà stylé par .card */
+}
+
+.info-label {
+  display: block;
+  font-size: var(--font-size-0);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: var(--font-weight-6);
+}
+
+.info-value {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-6);
+  font-size: var(--font-size-1);
+}
+
+/* Main content */
+.movie-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Titre */
+.movie-title {
+  font-size: var(--font-size-fluid-3);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.movie-year {
+  font-weight: var(--font-weight-4);
+  color: var(--text-muted);
+}
+
+/* Tagline */
+.movie-tagline {
+  font-style: italic;
+  color: var(--violet-3);
+  font-size: var(--font-size-3);
+  margin: 0;
+}
+
+/* Métadonnées */
+.movie-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4);
+  align-items: center;
+}
+
+/* Note circulaire */
+.rating-circle {
+  display: grid;
+  place-content: center;
+  width: 70px;
+  height: 70px;
+  border-radius: var(--radius-round);
+  background: var(--glass-dark);
+  border: 3px solid var(--brand-primary);
+  font-weight: var(--font-weight-7);
+  flex-shrink: 0;
+}
+
+.rating-content {
+  text-align: center;
+  line-height: 1;
+}
+
+.rating-value {
+  font-size: var(--font-size-4);
+}
+
+.rating-percent {
+  font-size: var(--font-size-0);
+}
+
+/* Genres */
+.movie-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2);
+}
+
+/* Durée */
+.movie-runtime {
+  display: flex;
+  align-items: center;
+  gap: var(--size-1);
+  padding-left: var(--size-3);
+  border-left: 2px solid var(--gray-7);
+}
+
+.runtime-text {
+  font-weight: var(--font-weight-6);
+}
+
+/* Synopsis */
+.synopsis-text {
+  font-size: var(--font-size-2);
+  line-height: var(--font-lineheight-4);
+  color: var(--text-secondary);
+  margin: 0;
+  max-inline-size: unset;
+}
+
+/* Production companies */
+.production-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4);
+  align-items: center;
+}
+
+.company-logo {
+  max-width: 120px;
+  max-height: 60px;
+  padding: var(--size-2);
+  background: white;
+  border-radius: var(--radius-2);
+  object-fit: contain;
+}
+
+.company-tag {
+  padding: var(--size-2) var(--size-3);
+}
+
+/* Loading state */
+.loading-state {
+  min-height: 100vh;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .movie-detail-layout {
+    flex-direction: column;
+  }
+
+  .movie-sidebar {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .movie-detail-content {
+    padding-top: var(--size-5);
+  }
+}
+
+/* ============================================
+   19. PERFORMANCE & ACCESSIBILITY
+   ============================================ */
+
+/* Réduire les animations pour ceux qui préfèrent */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus visible pour l'accessibilité */
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Améliorer la lisibilité */
+::selection {
+  background: var(--brand-primary);
+  color: white;
+}

@@ -1,0 +1,73 @@
+<!--
+<div class="d-flex align-items-center justify-content-end gap-3 text-white">
+
+    <mat-paginator
+        [length]="length()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="pageSizeOptions()"
+        [showFirstLastButtons]="showFirstLastButtons()"
+        (page)="handlePageEvent($event)"
+        class="bg-transparent">
+    </mat-paginator>
+
+    <div class="d-flex align-items-center gap-2">
+        <span class="small text-muted">Aller à :</span>
+        <mat-select
+            [value]="pageIndex() + 1"
+            (selectionChange)="handlePageSelectChange($event.value)"
+            style="width: 70px; border: 1px solid #444; padding: 2px 5px; border-radius: 4px;">
+
+            @for (p of pageList(); track p) {
+                <mat-option [value]="p">
+                    {{ p }}
+                </mat-option>
+            }
+        </mat-select>
+    </div>
+
+    <div class="small text-muted">
+    / {{ totalPages() }} pages
+    </div>
+</div>-->
+
+<!-- ============================================
+     PAGINATOR.HTML - Migration Open Props
+     ============================================ -->
+
+<div class="paginator-wrapper">
+  <!-- Paginator Material (gardé tel quel) -->
+  <mat-paginator
+    [length]="length()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="pageSizeOptions()"
+    [showFirstLastButtons]="showFirstLastButtons()"
+    (page)="handlePageEvent($event)"
+    class="bg-transparent paginator-main">
+  </mat-paginator>
+
+  <!-- Contrôles personnalisés -->
+  <div class="paginator-controls">
+    <!-- Sélecteur de page -->
+    <div class="flex-center gap-2">
+      <span class="card-subtitle-sm">Aller à :</span>
+
+      <mat-select
+        [value]="pageIndex() + 1"
+        (selectionChange)="handlePageSelectChange($event.value)"
+        class="page-selector">
+        @for (p of pageList(); track p) {
+          <mat-option [value]="p">
+            {{ p }}
+          </mat-option>
+        }
+      </mat-select>
+    </div>
+
+    <!-- Total de pages -->
+    <div class="card-subtitle-sm">
+      / {{ totalPages() }} pages
+    </div>
+  </div>
+</div>

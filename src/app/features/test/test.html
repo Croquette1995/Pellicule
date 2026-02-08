@@ -1,0 +1,106 @@
+<div class="container-fluid card">
+  <p>test works!</p>
+  
+  <div class="d-flex flex-row flex-grow">
+    <div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Recherche : </mat-label>
+        <input matInput [value]="movieTitle()" (input)="movieTitle.set($any($event.target).value)">
+      </mat-form-field>
+    </div>
+    <button matButton class="btn bg-primary" (click)="clearInputMovieTitle()">Clear</button>
+  </div>
+
+  @if (isSearchValide()) {
+    <div class="search-hint">
+      ✅ Prêt à rechercher pour : "{{ movieTitle() }}"
+    </div>
+  } @else {
+    <div class="search-hint warning">
+      ⚠️ Tapez encore au moins {{ 3 - movieTitle().length }} caractères...
+    </div>
+  }
+
+  @if (moviesResource.isLoading()) {
+    <div class="mt-3">🔄 Chargement des films...</div>
+  }
+  
+  @if (moviesResource.value() && moviesResource.value()?.results) {
+    <div class="movies-grid">
+      @for (movie of moviesResource.value()!.results; track movie.id) {
+        <div class="d-flex flex-row">
+          <div class="movie-card">
+            @if (getPosterUrl(movie.poster_path); as posterUrl) {
+              <img
+                [src]="posterUrl"
+                [alt]="movie.title"
+                class="movie-poster card"
+                loading="lazy"
+              />
+            } @else {
+              <div class="no-poster">Pas d'image</div>
+            }
+          </div>
+          <div>
+            <div class="d-flex">
+              {{movie.id}}
+              <h3>{{ movie.title }}</h3>
+              <p>{{ movie.release_date.substring(0, 4) }}</p>
+            </div>
+
+            <div class="rating">⭐ {{ movie.vote_average.toFixed(1) }}</div>
+            {{movie.overview}}
+            <button class="btn" (click)="getMovieDetails(movie.id)">Details</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<div>
+  <button matButton="" (click)="loadLibrary()">open</button>
+</div>
+
+<div>
+  <button matButton="" (click)="openDirectoryPicker()">open directory</button>
+</div>
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Ma Vidéothèque ({{ movieService.library().length }})</h2>
+
+    <button class="btn btn-dark shadow-sm" (click)="loadLibrary()" [disabled]="movieService.isScanning()">
+  @if (movieService.isScanning()) {
+    <span class="spinner-border spinner-border-sm me-2"></span> Scan en cours ({{movieService.scanProgress().percentage}}%)...
+  } @else {
+    <i class="bi bi-folder-fill me-2"></i> Sélectionner liste_films2.json
+  }
+</button>
+  </div>
+
+  <hr>
+
+  <div class="d-flex flex-wrap gap-4 justify-content-center">
+    @for (movie of movieService.library(); track movie.id) {
+      <div class="card border-0 shadow-sm movie-card" style="width: 200px;">
+        <div class="position-relative">
+          <img [src]="movieService.getPosterUrl(movie.poster_path)"
+               class="card-img-top rounded-3"
+               [alt]="movie.title">
+          <span class="position-absolute top-0 end-0 m-2 badge bg-warning text-dark">
+            <!-- ⭐ {{ movie.vote_average.toFixed(1) }} -->
+          </span>
+        </div>
+        <div class="card-body px-0 py-2">
+          <h6 class="card-title text-truncate mb-0" [title]="movie.title">{{ movie.title }}</h6>
+          <p class="card-text small text-muted">{{ movie.release_date | date:'yyyy' }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<h2>Liste des Films</h2>
+<a routerLink="details">Voir les détails du film</a>
+<router-outlet></router-outlet>
