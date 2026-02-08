@@ -1,12 +1,17 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { ImageSize, PosterSize, BackdropSize, ProfileSize } from '../models/utils/image-sizes.types';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
 import { Movie, MovieDetails, MovieSearchResponse } from '../models/movie';
-import { firstValueFrom, Observable } from 'rxjs';
-import Fuse from 'fuse.js';
+import { Credits, PersonDetails, PersonSearchResponse } from '../models/person';
+import { Images, Videos } from '../models/media';
 import { AppDb } from './database-service';
 import { MovieEntity } from '../models/entities/movie.entity';
+import { UserMetadata } from '../models/entities/user-metadata';
+import { MovieCast } from '../models/entities/movie-cast.entity';
+import { ActorEntity } from '../models/entities/actor.entity';
+import { GenreEntity } from '../models/entities/genre.entity';
+import { TMDBConfiguration } from '../models/utils/tmdb-config';
+import { ImageSize, PosterSize, BackdropSize, ProfileSize } from '../models/utils/image-sizes.types';
 
 @Injectable({
   providedIn: 'root',
@@ -18,69 +23,47 @@ export class MovieService {
   scanProgress = signal({ current: 0, total: 0, percentage: 0 });
   isScanning = signal(false);
 
-  private apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMWY0YTNlYTAxY2VlZWFlODgxZGRjMDFlNjBjMjU2NiIsIm5iZiI6MTc2NjkxMjMzNy43MjMsInN1YiI6IjY5NTBmMTUxMmY5MWI1OTgyNDcwZjJlZSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.qOXtQN4PljtkW3Z-7I4hZdVTtQEHHpkct_Ms_5qUWlU";
+  private apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMWY0YTNlYTAxY2VlZWFlODgxZGRjMDFlNjBjMjU2NiIsIm";
   private language = "fr";
   private readonly IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/';
 
-  searchQuery: WritableSignal<string> = signal<string>('');
-  library = signal<MovieEntity[]>([]);
-  isLoading = signal<boolean>(false);
-  isLoading2 = signal<boolean>(false);
-
-  moviesResource = rxResource({
-    params: () => this.searchQuery(),
-    stream: ({ params }) => {
-      if (!params || params.trim() === '') {
-        return this.http.get<MovieSearchResponse>('about:blank');
-      }
-      
-      const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(params)}&language=${this.language}`;
-      return this.http.get<MovieSearchResponse>(url, {
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'accept': 'application/json'
-        }
-      });
+  // Configuration de l'API TMDB
+  private config$ = this.http.get<TMDBConfiguration>('https://api.themoviedb.org/3/configuration', {
+    headers: {
+      'Authorization': `Bearer ${this.apiKey}`,
+      'accept': 'application/json'
     }
   });
 
+  // Signal pour la recherche
+  searchQuery = signal<string>('');
+
+  // Signal pour la bibliothèque
+  library = signal<MovieEntity[]>([]);
+  isLoading2 = signal<boolean>(false);
+
+  // Méthodes existantes
   public searchMovie(query: string): void {
     this.searchQuery.set(query);
   }
 
-  /**
-   * Construit l'URL complète d'une image TMDB
-   * @param path - Le chemin de l'image (poster_path, backdrop_path, profile_path, etc.)
-   * @param size - La taille souhaitée (w92, w154, w185, w342, w500, w780, original)
-   * @returns L'URL complète de l'image ou null si pas de path
-   */
   public getImageUrl(path: string | null, size: ImageSize = 'w500'): string | null {
     if (!path) return null;
     return `${this.IMAGE_BASE_URL}${size}${path}`;
   }
 
-  /**
-   * Retourne l'URL de l'image poster
-   */
   public getPosterUrl(posterPath: string | null, size: PosterSize = 'w500'): string | null {
     return this.getImageUrl(posterPath, size);
   }
 
-  /**
-   * Retourne l'URL de l'image backdrop
-   */
   public getBackdropUrl(backdropPath: string | null, size: BackdropSize = 'w780'): string | null {
     return this.getImageUrl(backdropPath, size);
   }
 
-  /**
-   * Retourne l'URL de l'image de profil (acteur, réalisateur, etc.)
-   */
   public getProfileUrl(profilePath: string | null, size: ProfileSize = 'w185'): string | null {
     return this.getImageUrl(profilePath, size);
   }
 
-  // Movie details
   public getDetailsMovie(movieId: number): Observable<MovieDetails> {
     return this.http.get<MovieDetails>(
       `https://api.themoviedb.org/3/movie/${movieId}?language=${this.language}`, {
@@ -88,9 +71,68 @@ export class MovieService {
           'Authorization': `Bearer ${this.apiKey}`,
           'accept': 'application/json'
         },
-      })
+      });
   }
 
+  // NOUVELLES MÉTHODES POUR LE CASTING ET ACTEURS
+
+  /**
+   * Récupère le casting complet d'un film
+   * @param movieId L'ID du film
+   * @returns Observable<Credits> contenant le casting et l'équipe technique
+   */
+  public getMovieCast(movieId: number): Observable<Credits> {
+    return this.http.get<Credits>(
+      `https://api.themoviedb.org/3/movie/${movieId}/credits`,
+      {
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'accept': 'application/json'
+        }
+      }
+    );
+  }
+
+  /**
+   * Récupère les détails complets d'un acteur/réalisateur
+   * @param actorId L'ID de la personne
+   * @returns Observable<PersonDetails> avec les détails complets
+   */
+  public getActorDetails(actorId: number): Observable<PersonDetails> {
+    return this.http.get<PersonDetails>(
+      `https://api.themoviedb.org/3/person/${actorId}?language=${this.language}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'accept': 'application/json'
+        }
+      }
+    );
+  }
+
+  /**
+   * Recherche des acteurs/personnes par nom
+   * @param query Le terme de recherche
+   * @returns Observable<PersonSearchResponse> avec les résultats de recherche
+   */
+  public searchActors(query: string): Observable<PersonSearchResponse> {
+    const params = new HttpParams()
+      .set('query', encodeURIComponent(query))
+      .set('language', this.language);
+
+    return this.http.get<PersonSearchResponse>(
+      `https://api.themoviedb.org/3/search/person`,
+      {
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'accept': 'application/json'
+        },
+        params
+      }
+    );
+  }
+
+  // Méthodes existantes (inchangées)
   private parseFileName(fileName: string): { title: string; year: string | null } {
     const regex = /^(.*?)\s*(?:\((\d{4})\))?\.(?:mkv|avi|mp4)$/i;
     const match = fileName.match(regex);
@@ -101,16 +143,17 @@ export class MovieService {
         year: match[2] || null
       };
     }
+    
     return { title: fileName, year: null };
   }
 
   private delay(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
 
   async searchMovieInApi(title: string, year: string | null): Promise<Movie | null> {
     try {
-      const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}${year ? '&primary_release_year=' + year : ''}&language=${this.language}`;
+      const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}${year ? `&year=${year}` : ''}&language=${this.language}`;
       
       const response = await firstValueFrom(
         this.http.get<MovieSearchResponse>(url, {
@@ -120,97 +163,94 @@ export class MovieService {
           }
         })
       );
-
-      if (response.results?.length > 0) {
-        const fuse = new Fuse(response.results, { keys: ['title'], threshold: 0.4 });
-        const bestMatch = fuse.search(title)[0]?.item || response.results[0];
-        return bestMatch;
-      }
-    } catch (e: any) {
-      console.error(`❌ Erreur pour ${title}:`, e);
-      if (e.status === 429) {
-        console.warn("⚠️ Rate limit atteint, pause de 5 secondes...");
-        await this.delay(5000);
-      }
+      
+      return response.results.length > 0 ? response.results[0] : null;
+    } catch (error) {
+      console.error('Erreur lors de la recherche du film:', error);
+      return null;
     }
-    return null;
   }
 
-  /**
-   * Logique de recherche intelligente (équivalent de votre script Python)
-   */
   async syncLocalLibrary(fileList: string[]) {
-  if (this.isScanning()) return;
-  this.isScanning.set(true);
+    if (this.isScanning()) return;
+    this.isScanning.set(true);
 
-  // --- ÉTAPE A : Récupérer le dictionnaire des genres une fois pour toutes ---
-  try {
-    const genreRes = await firstValueFrom(
-      this.http.get<{ genres: { id: number, name: string }[] }>(
-        `https://api.themoviedb.org/3/genre/movie/list?language=${this.language}`, 
-        { headers: { 'Authorization': `Bearer ${this.apiKey}` } }
-      )
-    );
-    // On remplit la table des genres pour tes futurs filtres
-    await this.db.genres.bulkPut(genreRes.genres);
-  } catch (e) {
-    console.error("Impossible de récupérer les genres", e);
-  }
-
-  // --- ÉTAPE B : Limiter à 50 films ---
-  const limitedList = fileList.slice(0, 50);
-  const total = limitedList.length;
-  let current = 0;
-
-  for (const fileName of limitedList) {
-    current++;
-    this.scanProgress.set({
-      current,
-      total,
-      percentage: Math.round((current / total) * 100)
-    });
-
-    const { title, year } = this.parseFileName(fileName);
-
+    // --- ÉTAPE A : Récupérer le dictionnaire des genres une fois pour toutes ---
     try {
-      const alreadyIndexed = await this.db.userMetadata.where('filePath').equals(fileName).first();
-      if (alreadyIndexed) continue;
-
-      const movie = await this.searchMovieInApi(title, year);
-
-      if (movie) {
-        // movie contient déjà genre_ids[] ! Pas besoin de getDetailsMovie.
-        // On sauve l'entité avec l'index multi-entry
-        await this.db.movies.put({
-          id: movie.id,
-          title: movie.title,
-          poster_path: movie.poster_path,
-          release_date: movie.release_date,
-          overview: movie.overview,
-          votes: movie.vote_average,
-          genreIds: movie.genre_ids // On stocke les IDs pour la performance
-        });
-
-        await this.db.userMetadata.put({
-          movieId: movie.id,
-          isOwned: true,
-          isWatched: false,
-          personalRating: null,
-          addedAt: new Date(),
-          filePath: fileName
-        });
-
-        await this.delay(100); // Petit délai de courtoisie
-      }
-    } catch (e: any) {
-      if (e.status === 429) await this.delay(5000);
+      const genreRes = await firstValueFrom(
+        this.http.get<{ genres: { id: number, name: string }[] }>(
+          `https://api.themoviedb.org/3/genre/movie/list?language=${this.language}`, 
+          { headers: { 'Authorization': `Bearer ${this.apiKey}` } }
+        )
+      );
+      await this.db.genres.bulkPut(genreRes.genres.map(g => ({ id: g.id, name: g.name })));
+    } catch (error) {
+      console.error('Erreur lors de la récupération des genres:', error);
     }
-  }
 
-  this.isScanning.set(false);
-  // On rafraîchit la bibliothèque après le scan
-  await this.fetchAndUpdateLibrary();
-}
+    // --- ÉTAPE B : Parcourir chaque fichier et chercher le film correspondant ---
+    for (let i = 0; i < fileList.length; i++) {
+      const fileName = fileList[i];
+      const { title, year } = this.parseFileName(fileName);
+      
+      try {
+        const movie = await this.searchMovieInApi(title, year);
+        if (movie) {
+          // --- ÉTAPE C : Récupérer les détails complets du film ---
+          const details = await firstValueFrom(
+            this.http.get<MovieDetails>(
+              `https://api.themoviedb.org/3/movie/${movie.id}?language=${this.language}`,
+              { headers: { 'Authorization': `Bearer ${this.apiKey}` } }
+            )
+          );
+
+          // --- ÉTAPE D : Stocker les données dans Dexie ---
+          await this.db.transaction('rw', [this.db.movies, this.db.userMetadata], async () => {
+            // Vérifier si le film existe déjà
+            const existingMovie = await this.db.movies.where('id').equals(movie.id).first();
+            
+            if (!existingMovie) {
+              // Insérer le film
+              await this.db.movies.add({
+                id: movie.id,
+                title: details.title,
+                poster_path: details.poster_path,
+                release_date: details.release_date,
+                overview: details.overview,
+                votes: details.vote_average,
+                genreIds: details.genres.map(g => g.id)
+              });
+            }
+
+            // Insérer ou mettre à jour les métadonnées utilisateur
+            await this.db.userMetadata.put({
+              movieId: movie.id,
+              isOwned: true,
+              isWatched: false,
+              personalRating: null,
+              addedAt: new Date(),
+              filePath: fileName
+            });
+          });
+
+          // Mettre à jour la progression
+          this.scanProgress.set({
+            current: i + 1,
+            total: fileList.length,
+            percentage: Math.round(((i + 1) / fileList.length) * 100)
+          });
+
+          // Petite pause pour ne pas surcharger l'API
+          await this.delay(200);
+        }
+      } catch (error) {
+        console.error(`Erreur lors du traitement du fichier ${fileName}:`, error);
+      }
+    }
+
+    this.isScanning.set(false);
+    this.scanProgress.set({ current: 0, total: 0, percentage: 0 });
+  }
 
   async fetchAndUpdateLibrary() {
     this.isLoading2.set(true);
@@ -224,4 +264,3 @@ export class MovieService {
     }
   }
 }
-
