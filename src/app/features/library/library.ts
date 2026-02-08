@@ -193,9 +193,9 @@ export class Library {
   }
 
   updateYearRange(event: any) {
-    const value = event.value;
-    this.startYear.set(value[0]);
-    this.endYear.set(value[1]);
+    const values = event.value as [number, number];
+    this.startYear.set(values[0]);
+    this.endYear.set(values[1]);
     this.selectedDecades.set([]); // Désélectionne les décennies quand on utilise le slider
     this.currentPage.set(0);
   }
