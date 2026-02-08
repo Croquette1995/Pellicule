@@ -40,6 +40,9 @@ export class Library {
 
   resetFilters() {
     this.searchTerm.set('');
+    this.selectedGenreIds.set([]);
+    this.startYear.set(null);
+    this.endYear.set(null);
   }
 
   /**
@@ -57,6 +60,8 @@ export class Library {
   // Filters
   searchTerm = signal<string>('');
   selectedGenreIds = signal<number[]>([]);
+  startYear = signal<number | null>(null);
+  endYear = signal<number | null>(null);
 
 
   // Maps
@@ -70,6 +75,8 @@ export class Library {
   let list = this.movies();
   const term = this.searchTerm();
   const selectedIds = this.selectedGenreIds();
+  const startYear = this.startYear();
+  const endYear = this.endYear();
 
   // 1. FILTRE PAR GENRE (L'index en mémoire)
   if (selectedIds.length > 0) {
@@ -78,7 +85,19 @@ export class Library {
     );
   }
 
-  // 2. RECHERCHE TEXTUELLE (Fuse.js)
+  // 2. FILTRE PAR ANNÉE
+  if (startYear !== null || endYear !== null) {
+    list = list.filter(movie => {
+      const movieYear = movie.release_date ? new Date(movie.release_date).getFullYear() : null;
+      if (movieYear === null) return false;
+
+      if (startYear !== null && movieYear < startYear) return false;
+      if (endYear !== null && movieYear > endYear) return false;
+      return true;
+    });
+  }
+
+  // 3. RECHERCHE TEXTUELLE (Fuse.js)
   if (!term) return list;
 
   const options = {
@@ -126,6 +145,20 @@ export class Library {
     const input = event.target as HTMLInputElement;
     this.searchTerm.set(input.value);
     this.currentPage.set(0); // On reset la page dès qu'on cherche
+  }
+
+  updateStartYear(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value;
+    this.startYear.set(value ? parseInt(value, 10) : null);
+    this.currentPage.set(0); // Réinitialiser la page
+  }
+
+  updateEndYear(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value;
+    this.endYear.set(value ? parseInt(value, 10) : null);
+    this.currentPage.set(0); // Réinitialiser la page
   }
 
   async ngOnInit() {

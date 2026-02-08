@@ -74,6 +74,16 @@
             }
           </mat-select>
         </mat-form-field>
+
+        <!-- Filtre années -->
+        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="filter-field">
+          <mat-label>Année</mat-label>
+          <div class="flex gap-2">
+            <input matInput type="number" placeholder="De" [value]="startYear()" (input)="updateStartYear($event)">
+            <span>-</span>
+            <input matInput type="number" placeholder="À" [value]="endYear()" (input)="updateEndYear($event)">
+          </div>
+        </mat-form-field>
       </div>
 
       <!-- Bouton reset à droite -->
