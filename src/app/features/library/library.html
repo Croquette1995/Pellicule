@@ -37,8 +37,7 @@
             <mat-slider 
               [min]="minYear()" 
               [max]="maxYear()" 
-              [value]="startYear()" 
-              [valueHigh]="endYear()"
+              [value]="[startYear(), endYear()]"
               (input)="updateYearRange($event)"
               step="1"
               discrete
