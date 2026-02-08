@@ -1,92 +1,8 @@
-<!--
-@if (movie$ | async; as movie) {
-  &lt;!&ndash; Quand movie est disponible, affiche les détails &ndash;&gt;
-  <div class="movie-detail-container">
-    <div class="hero-backdrop" [style.backgroundImage]="'url(https://image.tmdb.org/t/p/original' + movie.backdrop_path + ')'">
-      <div class="hero-overlay"></div>
-    </div>
-    <div class="container content-wrapper">
-      <div class="row">
-        <div class="col-md-4 col-lg-3">
-          <div class="poster-card shadow-lg">
-            <img [src]="'https://image.tmdb.org/t/p/w500' + movie.poster_path" [alt]="movie.title" class="img-fluid rounded">
-          </div>
-          <div class="mt-4 info-sidebar text-white">
-            <div class="mb-3">
-              <span class="text-muted d-block small uppercase">Statut</span>
-              <span class="badge bg-primary">{{ movie.status }}</span>
-            </div>
-            <div class="mb-3">
-              <span class="text-muted d-block small uppercase">Budget</span>
-              <span>{{ movie.budget > 0 ? (movie.budget | currency:'USD':'symbol':'1.0-0') : 'Non communiqué' }}</span>
-            </div>
-            <div class="mb-3">
-              <span class="text-muted d-block small uppercase">Revenus</span>
-              <span>{{ movie.revenue > 0 ? (movie.revenue | currency:'USD':'symbol':'1.0-0') : 'Non communiqué' }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-8 col-lg-9 text-white">
-          <div class="movie-header">
-            <h1 class="display-4 fw-bold">{{ movie.title }} <span class="fw-light text-muted">({{ movie.release_date | date:'yyyy' }})</span></h1>
-            @if (movie.tagline) {
-              <p class="fst-italic text-info h5">" {{ movie.tagline }} "</p>
-            }
-            <div class="d-flex gap-3 align-items-center mt-3 flex-wrap">
-              <div class="rating-circle">
-                <span class="h4 mb-0">{{ (movie.vote_average * 10).toFixed(0) }}</span><small>%</small>
-              </div>
-              <div class="genres">
-                @for (genre of movie.genres; track genre.id) {
-                  <span class="badge rounded-pill border me-1">{{ genre.name }}</span>
-                }
-              </div>
-              <div class="runtime border-start ps-3">
-                <i class="bi bi-clock me-1"></i> {{ movie.runtime }} min
-              </div>
-            </div>
-          </div>
-          <div class="movie-body mt-5">
-            <h3>Synopsis</h3>
-            <p class="lead">{{ movie.overview }}</p>
-            <div class="row mt-5">
-              <div class="col-md-6">
-                <h5>Compagnies de production</h5>
-                <div class="d-flex flex-wrap gap-3 mt-3 align-items-center">
-                  @for (company of movie.production_companies; track company.id) {
-                    @if (company.logo_path) {
-                      <img [src]="'https://image.tmdb.org/t/p/w200' + company.logo_path"
-                           [title]="company.name" class="production-logo bg-light p-1 rounded">
-                    } @else {
-                      <span class="small border p-2 rounded">{{ company.name }}</span>
-                    }
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-} @else {
-  &lt;!&ndash; Pendant le chargement, affiche le spinner &ndash;&gt;
-  <div class="d-flex justify-content-center align-items-center vh-100">
-    <div class="spinner-border text-primary" role="status"></div>
-  </div>
-}-->
-
 <!-- ============================================
-     DETAILS.HTML - Migration Open Props
-     Page de détails avec hero backdrop
+     DETAILS.HTML - Version améliorée avec casting
      ============================================ -->
 
-<!-- ============================================
-     DETAILS.HTML - Migration Open Props
-     SANS INLINE STYLES
-     ============================================ -->
-
-@if (movie$ | async; as movie) {
+@if (movieResource.value() as movie; else loading) {
   <!-- Container principal -->
   <div class="movie-detail-page">
 
@@ -212,6 +128,57 @@
               </div>
             </div>
 
+            <!-- NOUVEAU : Section Casting -->
+            <div class="card">
+              <div class="stack">
+                <h4 class="m-0">Casting</h4>
+                
+                <!-- Tableau du casting -->
+                <table mat-table [dataSource]="creditsResource.value()?.cast || []">
+                  <!-- Colonne Acteur -->
+                  <ng-container matColumnDef="actor">
+                    <th mat-header-cell *matHeaderCellDef>Acteur</th>
+                    <td mat-cell *matCellDef="let actor">
+                      <div class="actor-cell">
+                        @if (actor.profile_path) {
+                          <img [src]="'https://image.tmdb.org/t/p/w45' + actor.profile_path" [alt]="actor.name" class="actor-photo">
+                        }
+                        <span>{{ actor.name }}</span>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <!-- Colonne Rôle -->
+                  <ng-container matColumnDef="character">
+                    <th mat-header-cell *matHeaderCellDef>Rôle</th>
+                    <td mat-cell *matCellDef="let actor">{{ actor.character }}</td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="['actor', 'character']"></tr>
+                  <tr mat-row *matRowDef="let row; columns: ['actor', 'character'];"></tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- NOUVEAU : Section Acteurs Principaux -->
+            <div class="card">
+              <div class="stack">
+                <h4 class="m-0">Acteurs Principaux</h4>
+                
+                <div class="actors-grid">
+                  @for (actor of actorDetails(); track actor.id) {
+                    <div class="actor-card">
+                      @if (actor.profile_path) {
+                        <img [src]="'https://image.tmdb.org/t/p/w185' + actor.profile_path" [alt]="actor.name" class="actor-profile">
+                      }
+                      <h5>{{ actor.name }}</h5>
+                      <p class="actor-biography">{{ actor.biography }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
           </div>
         </main>
 
@@ -220,9 +187,15 @@
 
   </div>
 
+} @else if (movieResource.error()) {
+  <!-- Message d'erreur -->
+  <div class="error-message">
+    Erreur lors du chargement des détails du film: {{ movieResource.error()?.message }}
+  </div>
 } @else {
   <!-- État de chargement -->
-  <div class="flex-center loading-state">
-    <div class="loader"></div>
+  <div class="loading-state">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des détails...</p>
   </div>
 }
