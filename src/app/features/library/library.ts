@@ -9,6 +9,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatSelect, MatOption } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSliderModule } from '@angular/material/slider';
 import Fuse from 'fuse.js';
 import {
   GridCardComponent,
@@ -30,7 +31,8 @@ import { Router } from '@angular/router';
     GridCardComponent,
     Paginator,
     MatSelect,
-    MatOption
+    MatOption,
+    MatSliderModule
 ],
   templateUrl: './library.html',
   styleUrl: './library.scss',
@@ -43,6 +45,7 @@ export class Library {
     this.selectedGenreIds.set([]);
     this.startYear.set(null);
     this.endYear.set(null);
+    this.selectedDecades.set([]);
   }
 
   /**
@@ -56,6 +59,36 @@ export class Library {
   movies = signal<MovieEntity[]>([]);
   allGenres = signal<GenreEntity[]>([]);
 
+  // Calcul des années min/max
+  minYear = computed(() => {
+    const years = this.movies()
+      .map(movie => movie.release_date ? new Date(movie.release_date).getFullYear() : null)
+      .filter(year => year !== null) as number[];
+    return years.length > 0 ? Math.min(...years) : 1900;
+  });
+
+  maxYear = computed(() => {
+    const years = this.movies()
+      .map(movie => movie.release_date ? new Date(movie.release_date).getFullYear() : null)
+      .filter(year => year !== null) as number[];
+    return years.length > 0 ? Math.max(...years) : new Date().getFullYear();
+  });
+
+  // Génération des boutons de décennie
+  decadeButtons = computed(() => {
+    const min = this.minYear();
+    const max = this.maxYear();
+    const decades = [];
+    
+    for (let decade = Math.floor(min / 10) * 10; decade <= Math.floor(max / 10) * 10; decade += 10) {
+      decades.push(decade);
+    }
+    
+    return decades;
+  });
+
+  // Décennies sélectionnées
+  selectedDecades = signal<number[]>([]);
 
   // Filters
   searchTerm = signal<string>('');
@@ -77,6 +110,7 @@ export class Library {
   const selectedIds = this.selectedGenreIds();
   const startYear = this.startYear();
   const endYear = this.endYear();
+  const selectedDecades = this.selectedDecades();
 
   // 1. FILTRE PAR GENRE (L'index en mémoire)
   if (selectedIds.length > 0) {
@@ -85,8 +119,19 @@ export class Library {
     );
   }
 
-  // 2. FILTRE PAR ANNÉE
-  if (startYear !== null || endYear !== null) {
+  // 2. FILTRE PAR DÉCENNIE
+  if (selectedDecades.length > 0) {
+    list = list.filter(movie => {
+      const movieYear = movie.release_date ? new Date(movie.release_date).getFullYear() : null;
+      if (movieYear === null) return false;
+
+      const movieDecade = Math.floor(movieYear / 10) * 10;
+      return selectedDecades.includes(movieDecade);
+    });
+  }
+
+  // 3. FILTRE PAR ANNÉE (si pas de décennie sélectionnée)
+  if (selectedDecades.length === 0 && (startYear !== null || endYear !== null)) {
     list = list.filter(movie => {
       const movieYear = movie.release_date ? new Date(movie.release_date).getFullYear() : null;
       if (movieYear === null) return false;
@@ -97,7 +142,7 @@ export class Library {
     });
   }
 
-  // 3. RECHERCHE TEXTUELLE (Fuse.js)
+  // 4. RECHERCHE TEXTUELLE (Fuse.js)
   if (!term) return list;
 
   const options = {
@@ -147,18 +192,36 @@ export class Library {
     this.currentPage.set(0); // On reset la page dès qu'on cherche
   }
 
-  updateStartYear(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const value = input.value;
-    this.startYear.set(value ? parseInt(value, 10) : null);
-    this.currentPage.set(0); // Réinitialiser la page
+  updateYearRange(event: any) {
+    const value = event.value;
+    this.startYear.set(value[0]);
+    this.endYear.set(value[1]);
+    this.selectedDecades.set([]); // Désélectionne les décennies quand on utilise le slider
+    this.currentPage.set(0);
   }
 
-  updateEndYear(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const value = input.value;
-    this.endYear.set(value ? parseInt(value, 10) : null);
-    this.currentPage.set(0); // Réinitialiser la page
+  selectDecade(decade: number) {
+    const currentSelection = this.selectedDecades();
+    const index = currentSelection.indexOf(decade);
+    
+    if (index > -1) {
+      // Désélectionner
+      const newSelection = [...currentSelection];
+      newSelection.splice(index, 1);
+      this.selectedDecades.set(newSelection);
+    } else {
+      // Sélectionner
+      this.selectedDecades.set([...currentSelection, decade]);
+    }
+    
+    // Réinitialiser le slider quand on sélectionne des décennies
+    this.startYear.set(null);
+    this.endYear.set(null);
+    this.currentPage.set(0);
+  }
+
+  isDecadeSelected(decade: number): boolean {
+    return this.selectedDecades().includes(decade);
   }
 
   async ngOnInit() {
