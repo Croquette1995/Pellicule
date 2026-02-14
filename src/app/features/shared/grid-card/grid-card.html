@@ -1,89 +1,3 @@
-<!-- <div class="row g-3 justify-content-center">
-  @for (item of items(); track item.id) {
-    <div class="col-auto">
-      <div class="card h-100 shadow-sm border-secondary bg-dark text-white" style="width: 160px; min-height: 320px;">
-
-        <div style="position: relative; width: 100%; aspect-ratio: 2/3; overflow: hidden;">
-          @if (item.imageUrl) {
-            <img [src]="item.imageUrl"
-                 [alt]="item.title"
-                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
-          } @else {
-            <div class="bg-secondary d-flex align-items-center justify-content-center h-100">
-              <span class="small">No Poster</span>
-            </div>
-          }
-        </div>
-
-        <div class="card-body p-2 d-flex flex-column">
-          <p class="small fw-bold mb-1 text-truncate" [title]="item.title">
-            {{ item.title }}
-          </p>
-
-          <p class="text-light mb-auto" style="font-size: 0.75rem;">
-            {{ item.subtitle }}
-          </p>
-
-          <div class="d-flex flex-wrap gap-1 mt-2" style="min-height: 45px; align-content: flex-start;">
-            @for (g of item.genres; track g) {
-              <span class="badge rounded-pill bg-secondary" style="font-size: 0.6rem; height: fit-content;">
-                {{ g }}
-              </span>
-            }
-          </div>
-
-          <p>
-            {{item.votes}}
-          </p>
-
-          <button class="badge badge-light text-secondary rounded-pill" (click)="onItemClick(item)">
-            Détails
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-</div> -->
-
-<!-- <div class="grid-container">
-  @for (item of items(); track item.id) {
-    <article class="modern-card">
-
-      <div class="card-media">
-        @if (item.imageUrl) {
-          <img [src]="item.imageUrl" [alt]="item.title" loading="lazy">
-        } @else {
-          <div class="placeholder">No Poster</div>
-        }
-      </div>
-
-      <div class="card-content">
-        <h3 class="card-title" [title]="item.title">{{ item.title }}</h3>
-        <p class="card-subtitle">{{ item.subtitle }}</p>
-
-        <div class="tag-list">
-          @for (g of item.genres; track g) {
-            <span class="tag">{{ g }}</span>
-          }
-        </div>
-
-        <div class="card-footer">
-          <span class="vote-count">★ {{item.votes}}</span>
-          <button class="btn-details" (click)="onItemClick(item)">
-            Détails
-          </button>
-        </div>
-      </div>
-
-    </article>
-  }
-</div> -->
-
-<!-- ============================================
-     GRID-CARD.HTML - Migration Open Props
-     Style glassmorphism moderne
-     ============================================ -->
-
 <!-- ============================================
      GRID-CARD.HTML - Migration Open Props
      Style glassmorphism moderne
@@ -91,7 +5,7 @@
 
 <div class="grid-fixed">
   @for (item of items(); track item.id) {
-    <div class="modern-card">
+    <div class="modern-card" (click)="onItemClick(item)">
       <!-- Image du film -->
       <div class="card-media card-media-portrait">
         @if (item.imageUrl) {
@@ -122,15 +36,10 @@
           }
         </div>
 
-        <!-- Footer avec note et bouton -->
+        <!-- Footer avec note -->
         <div class="card-footer">
           <!-- Note -->
           <div class="vote-count">{{ item.votes }}</div>
-
-          <!-- Bouton détails -->
-          <button class="btn-details" (click)="onItemClick(item)">
-            Voir détails
-          </button>
         </div>
       </div>
     </div>
