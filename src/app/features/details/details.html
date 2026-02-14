@@ -116,14 +116,17 @@
           }
 
           @if (actorDetails().length > 0) {
-            <div class="actors-grid">
-              @for (actor of actorDetails(); track actor.id) {
-                <div class="actor-card">
-                  <img [src]="movieService.getProfileUrl(actor.profile_path, 'w185')" class="actor-profile">
-                  <h5>{{ actor.name }}</h5>
-                  <p class="actor-biography">{{ actor.biography }}</p>
-                </div>
-              }
+            <div class="card">
+              <h4 class="m-0">Acteurs principaux</h4>
+              <div class="actors-grid">
+                @for (actor of actorDetails(); track actor.id) {
+                  <div class="actor-card">
+                    <img [src]="movieService.getProfileUrl(actor.profile_path, 'w185')" class="actor-profile">
+                    <h5>{{ actor.name }}</h5>
+                    <p class="actor-biography">{{ actor.biography }}</p>
+                  </div>
+                }
+              </div>
             </div>
           }
 
