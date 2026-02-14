@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import {Injectable, signal, computed, inject, resource} from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
 import { Movie, MovieDetails, MovieSearchResponse } from '../models/movie';
@@ -19,11 +19,11 @@ import { ImageSize, PosterSize, BackdropSize, ProfileSize } from '../models/util
 export class MovieService {
   private http: HttpClient = inject(HttpClient);
   private db = inject(AppDb);
-  
+
   scanProgress = signal({ current: 0, total: 0, percentage: 0 });
   isScanning = signal(false);
 
-  private apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMWY0YTNlYTAxY2VlZWFlODgxZGRjMDFlNjBjMjU2NiIsIm";
+  private apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMWY0YTNlYTAxY2VlZWFlODgxZGRjMDFlNjBjMjU2NiIsIm5iZiI6MTc2NjkxMjMzNy43MjMsInN1YiI6IjY5NTBmMTUxMmY5MWI1OTgyNDcwZjJlZSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.qOXtQN4PljtkW3Z-7I4hZdVTtQEHHpkct_Ms_5qUWlU";
   private language = "fr";
   private readonly IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/';
 
@@ -34,6 +34,21 @@ export class MovieService {
       'accept': 'application/json'
     }
   });
+
+  moviesResource = resource({
+    params: () => this.moviesParams(),
+    loader: async ({ params }) => {
+      const response = await firstValueFrom(
+        this.http.get<MovieSearchResponse>(
+          `https://api.themoviedb.org/3/movie/popular?language=${this.language}&page=${params.page}`,
+          { headers: { 'Authorization': `Bearer ${this.apiKey}` } }
+        )
+      );
+      return response.results;
+    }
+  });
+
+  moviesParams = signal({ page: 1 });
 
   // Signal pour la recherche
   searchQuery = signal<string>('');
@@ -136,14 +151,14 @@ export class MovieService {
   private parseFileName(fileName: string): { title: string; year: string | null } {
     const regex = /^(.*?)\s*(?:\((\d{4})\))?\.(?:mkv|avi|mp4)$/i;
     const match = fileName.match(regex);
-    
+
     if (match) {
       return {
         title: match[1].trim(),
         year: match[2] || null
       };
     }
-    
+
     return { title: fileName, year: null };
   }
 
@@ -154,16 +169,16 @@ export class MovieService {
   async searchMovieInApi(title: string, year: string | null): Promise<Movie | null> {
     try {
       const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}${year ? `&year=${year}` : ''}&language=${this.language}`;
-      
+
       const response = await firstValueFrom(
         this.http.get<MovieSearchResponse>(url, {
-          headers: { 
+          headers: {
             'Authorization': `Bearer ${this.apiKey}`,
             'accept': 'application/json'
           }
         })
       );
-      
+
       return response.results.length > 0 ? response.results[0] : null;
     } catch (error) {
       console.error('Erreur lors de la recherche du film:', error);
@@ -179,7 +194,7 @@ export class MovieService {
     try {
       const genreRes = await firstValueFrom(
         this.http.get<{ genres: { id: number, name: string }[] }>(
-          `https://api.themoviedb.org/3/genre/movie/list?language=${this.language}`, 
+          `https://api.themoviedb.org/3/genre/movie/list?language=${this.language}`,
           { headers: { 'Authorization': `Bearer ${this.apiKey}` } }
         )
       );
@@ -192,7 +207,7 @@ export class MovieService {
     for (let i = 0; i < fileList.length; i++) {
       const fileName = fileList[i];
       const { title, year } = this.parseFileName(fileName);
-      
+
       try {
         const movie = await this.searchMovieInApi(title, year);
         if (movie) {
@@ -208,7 +223,7 @@ export class MovieService {
           await this.db.transaction('rw', [this.db.movies, this.db.userMetadata], async () => {
             // Vérifier si le film existe déjà
             const existingMovie = await this.db.movies.where('id').equals(movie.id).first();
-            
+
             if (!existingMovie) {
               // Insérer le film
               await this.db.movies.add({

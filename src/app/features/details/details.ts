@@ -1,62 +1,65 @@
-import { Component, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, inject, signal, input, resource, computed } from '@angular/core';
 import { MovieService } from '../../services/movie';
-import { AsyncPipe, DatePipe, CurrencyPipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { Observable, switchMap } from 'rxjs';
-import { MovieDetails } from '../../models/movie';
-import { Credits, PersonDetails } from '../../models/person';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
+import { PersonDetails } from '../../models/person';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatTableModule } from '@angular/material/table';
 
 @Component({
   selector: 'app-details',
-  imports: [CurrencyPipe, DatePipe, AsyncPipe, MatProgressSpinnerModule, MatCardModule, MatIconModule, MatButtonModule, MatTabsModule, MatTableModule],
+  standalone: true,
+  imports: [
+    CurrencyPipe, DatePipe, MatProgressSpinnerModule,
+    MatCardModule, MatIconModule, MatButtonModule, MatTableModule
+  ],
   templateUrl: './details.html',
   styleUrl: './details.scss',
 })
 export class DetailsComponent {
-  private movieService = inject(MovieService);
-  private route = inject(ActivatedRoute);
-  
-  // Ressources pour les données
-  movieResource = rxResource({
-    request: () => ({ id: this.route.snapshot.paramMap.get('id') }),
-    loader: ({ request }) => 
-      this.movieService.getDetailsMovie(Number(request.id))
+  protected movieService = inject(MovieService);
+
+  // Signal Input provenant du Router (Angular 21)
+  id = input.required<string>();
+
+  // Ressource pour les détails du film
+  movieResource = resource({
+    params: () => ({ id: this.id() }),
+    loader: ({ params }) => firstValueFrom(this.movieService.getDetailsMovie(Number(params.id)))
   });
 
-  creditsResource = rxResource({
-    request: () => ({ id: this.route.snapshot.paramMap.get('id') }),
-    loader: ({ request }) => 
-      this.movieService.getMovieCast(Number(request.id))
+  // Ressource pour le casting
+  creditsResource = resource({
+    params: () => ({ id: this.id() }),
+    loader: ({ params }) => firstValueFrom(this.movieService.getMovieCast(Number(params.id)))
   });
 
-  // Tableau pour stocker les détails des acteurs
+  // Signal pour les détails des acteurs (chargement manuel au clic)
   actorDetails = signal<PersonDetails[]>([]);
-  
-  // Méthode pour charger les détails des acteurs
-  loadActorDetails() {
-    const credits = this.creditsResource.value();
-    if (credits && credits.cast.length > 0) {
-      // Charger les détails des 5 premiers acteurs
-      const actorIds = credits.cast.slice(0, 5).map(actor => actor.id);
-      const actorDetails$ = actorIds.map(id => 
-        this.movieService.getActorDetails(id)
+  isLoadingActors = signal(false);
+
+  displayedColumns: string[] = ['actor', 'character'];
+
+  async loadActorDetails() {
+    // Utilisation de hasValue() comme type guard
+    if (!this.creditsResource.hasValue()) return;
+
+    const cast = this.creditsResource.value().cast;
+    this.isLoadingActors.set(true);
+
+    try {
+      const topFive = cast.slice(0, 5);
+      const details = await Promise.all(
+        topFive.map(actor => firstValueFrom(this.movieService.getActorDetails(actor.id)))
       );
-      
-      // Combiner les observables
-      Promise.all(actorDetails$.map(obs => obs.toPromise()))
-        .then(details => {
-          this.actorDetails.set(details.filter(d => d !== undefined) as PersonDetails[]);
-        })
-        .catch(error => {
-          console.error('Erreur lors du chargement des détails des acteurs:', error);
-        });
+      this.actorDetails.set(details);
+    } catch (e) {
+      console.error("Erreur chargement acteurs", e);
+    } finally {
+      this.isLoadingActors.set(false);
     }
   }
 }
