@@ -1,50 +1,9 @@
 .navbar {
-  background: var(--surface-glass);
-  backdrop-filter: blur(var(--size-2));
-  border: 1px solid var(--surface-2);
-  border-radius: var(--radius-2);
-  margin: var(--size-2);
-  padding: var(--size-2) var(--size-4);
-
-  .navbar-brand {
-    font-weight: var(--font-weight-bold);
-    color: var(--text-1);
-  }
-
-  .navbar-nav {
-    display: flex;
-    flex-direction: row;
-    gap: var(--size-4);
-  }
-
-  .nav-link {
-    color: var(--text-2);
-    transition: color var(--transition-2);
-    padding: var(--size-2) var(--size-4);
-    border-radius: var(--radius-2);
-    position: relative;
-
-    &:hover {
-      color: var(--violet-7);
-      background: var(--surface-glass);
-      backdrop-filter: blur(var(--size-1));
-      border: 1px solid var(--surface-2);
-    }
-
-    &.active {
-      color: var(--violet-7);
-      font-weight: var(--font-weight-bold);
-      background: var(--surface-glass);
-      backdrop-filter: blur(var(--size-1));
-      border: 1px solid var(--surface-2);
-    }
-  }
-
-  .navbar-toggler {
-    border-color: var(--surface-2);
-  }
-
-  .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='var(--text-2)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  .active {
+    color: #21d07a;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 }
