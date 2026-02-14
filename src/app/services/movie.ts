@@ -89,6 +89,19 @@ export class MovieService {
       });
   }
 
+  // Méthode pour obtenir les recommandations de films
+  public getMovieRecommendations(movieId: number): Observable<MovieSearchResponse> {
+    return this.http.get<MovieSearchResponse>(
+      `https://api.themoviedb.org/3/movie/${movieId}/recommendations?language=${this.language}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'accept': 'application/json'
+        }
+      }
+    );
+  }
+
   // NOUVELLES MÉTHODES POUR LE CASTING ET ACTEURS
 
   /**

@@ -1,4 +1,4 @@
-import { Component, inject, signal, input, resource, computed } from '@angular/core';
+import { Component, inject, signal, input, resource } from '@angular/core';
 import { MovieService } from '../../services/movie';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-details',
@@ -21,6 +22,7 @@ import { MatTableModule } from '@angular/material/table';
 })
 export class DetailsComponent {
   protected movieService = inject(MovieService);
+  private router = inject(Router);
 
   // Signal Input provenant du Router (Angular 21)
   id = input.required<string>();
@@ -35,6 +37,12 @@ export class DetailsComponent {
   creditsResource = resource({
     params: () => ({ id: this.id() }),
     loader: ({ params }) => firstValueFrom(this.movieService.getMovieCast(Number(params.id)))
+  });
+
+  // Ressource pour les recommandations de films
+  recommendationsResource = resource({
+    params: () => ({ id: this.id() }),
+    loader: ({ params }) => firstValueFrom(this.movieService.getMovieRecommendations(Number(params.id)))
   });
 
   // Signal pour les détails des acteurs (chargement manuel au clic)
@@ -61,5 +69,9 @@ export class DetailsComponent {
     } finally {
       this.isLoadingActors.set(false);
     }
+  }
+
+  showMovieDetails(movieId: number) {
+    this.router.navigate(['/films/details', movieId]);
   }
 }

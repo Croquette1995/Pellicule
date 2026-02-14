@@ -318,6 +318,73 @@
       }
     }
   }
+
+  // Styles pour les recommandations de films
+  .recommendations-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 15px 0;
+    margin: 15px -25px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recommendation-card {
+      flex: 0 0 auto;
+      width: 150px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      overflow: hidden;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .recommendation-poster {
+        width: 100%;
+        height: 225px;
+        object-fit: cover;
+      }
+
+      .recommendation-placeholder {
+        width: 100%;
+        height: 225px;
+        background: #222;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+        font-size: 0.8rem;
+      }
+
+      .recommendation-info {
+        padding: 10px;
+
+        h5 {
+          margin: 0 0 5px 0;
+          font-size: 0.9rem;
+          color: #fff;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .recommendation-year {
+          margin: 0;
+          font-size: 0.8rem;
+          color: #888;
+        }
+      }
+    }
+  }
 }
 
 // États de chargement
@@ -364,6 +431,16 @@
   .actors-grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
   }
+
+  .recommendations-container {
+    .recommendation-card {
+      width: 120px;
+
+      .recommendation-poster {
+        height: 180px;
+      }
+    }
+  }
 }
 
 @media (max-width: 480px) {
@@ -380,5 +457,15 @@
 
   .actors-grid {
     grid-template-columns: 1fr !important;
+  }
+
+  .recommendations-container {
+    .recommendation-card {
+      width: 100px;
+
+      .recommendation-poster {
+        height: 150px;
+      }
+    }
   }
 }

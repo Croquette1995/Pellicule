@@ -56,8 +56,6 @@
               <span class="movie-year">({{ movie.release_date | date:'yyyy' }})</span>
             </h1>
 
-
-
             <p class="synopsis-text">{{ movie.overview }}</p>
           </div>
 
@@ -126,6 +124,28 @@
                   <p class="actor-biography">{{ actor.biography }}</p>
                 </div>
               }
+            </div>
+          }
+
+          @if (recommendationsResource.hasValue()) {
+            @let recommendations = recommendationsResource.value();
+            <div class="card">
+              <h4 class="m-0">Vous aimerez aussi</h4>
+              <div class="recommendations-container">
+                @for (movie of recommendations.results; track movie.id) {
+                  <div class="recommendation-card" (click)="showMovieDetails(movie.id)">
+                    @if (movie.poster_path) {
+                      <img [src]="movieService.getPosterUrl(movie.poster_path, 'w185')" [alt]="movie.title" class="recommendation-poster">
+                    } @else {
+                      <div class="recommendation-placeholder">Pas d'affiche</div>
+                    }
+                    <div class="recommendation-info">
+                      <h5>{{ movie.title }}</h5>
+                      <p class="recommendation-year">{{ movie.release_date | date:'yyyy' }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
           }
         </main>
