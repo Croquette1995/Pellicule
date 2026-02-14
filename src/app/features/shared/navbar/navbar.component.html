@@ -1,25 +1,16 @@
-<nav class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-lg mx-2 my-2 px-4 py-2">
-  <div class="container mx-auto">
-    <div class="flex items-center justify-between">
-      <a class="font-bold text-white" href="#">Mon App Exercice</a>
-      <button class="text-white focus:outline-none" (click)="toggleNavbar()">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-        </svg>
-      </button>
-    </div>
-    <div [class.hidden]="!isNavbarCollapsed()" [class.flex]="isNavbarCollapsed()" class="flex-col mt-2">
-      <ul class="flex flex-col gap-2">
-        <li>
-          <a class="text-gray-300 hover:text-green-400 transition-colors duration-200 px-3 py-2 rounded-lg" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
-        </li>
-        <li>
-          <a class="text-gray-300 hover:text-green-400 transition-colors duration-200 px-3 py-2 rounded-lg" routerLink="/films" routerLinkActive="active">Films</a>
-        </li>
-        <li>
-          <a class="text-gray-300 hover:text-green-400 transition-colors duration-200 px-3 py-2 rounded-lg" routerLink="/library" routerLinkActive="active">Library</a>
-        </li>
-      </ul>
-    </div>
-  </div>
+<nav class="container">
+  <ul>
+    <li><strong>Mon App Exercice</strong></li>
+  </ul>
+  <ul>
+    <li>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+    </li>
+    <li>
+      <a routerLink="/films" routerLinkActive="active">Films</a>
+    </li>
+    <li>
+      <a routerLink="/library" routerLinkActive="active">Library</a>
+    </li>
+  </ul>
 </nav>
