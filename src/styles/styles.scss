@@ -1,4 +1,6 @@
 //@import '@picocss/pico';
+@use "tailwindcss";
+@plugin "daisyui";
 
 /* Vos styles personnalisés ici */
 .toast {
