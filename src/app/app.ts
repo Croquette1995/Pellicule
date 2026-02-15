@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterOutlet, RouterLinkWithHref, RouterLink, Router } from '@angular/router';
+import { RouterOutlet, Router } from '@angular/router';
 import { BreadcrumbComponent } from './features/shared/breadcrumb/breadcrumb.component';
 import { MovieService } from './services/movie';
 import { App as CapacitorApp, BackButtonListenerEvent } from '@capacitor/app';
@@ -8,7 +8,7 @@ import { NavbarComponent } from './features/shared/navbar/navbar.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLinkWithHref, RouterLink, BreadcrumbComponent, NavbarComponent],
+  imports: [RouterOutlet, BreadcrumbComponent, NavbarComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

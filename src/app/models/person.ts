@@ -57,3 +57,11 @@ export interface Crew {
   department: string;
   job: string;
 }
+
+// ============ SEARCH RESPONSE ============
+export interface PersonSearchResponse {
+  page: number;
+  results: Person[];
+  total_pages: number;
+  total_results: number;
+}

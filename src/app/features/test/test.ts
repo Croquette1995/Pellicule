@@ -12,7 +12,7 @@ import { RouterLink, RouterOutlet } from "@angular/router";
 
 @Component({
   selector: 'app-test',
-  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, FormsModule, MatAnchor, DatePipe, JsonPipe, CommonModule, RouterOutlet, RouterLink],
+  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, FormsModule, MatAnchor, DatePipe, CommonModule, RouterOutlet, RouterLink],
   templateUrl: './test.html',
   styleUrl: './test.scss',
 })

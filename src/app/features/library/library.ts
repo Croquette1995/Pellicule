@@ -79,11 +79,11 @@ export class Library {
     const min = this.minYear();
     const max = this.maxYear();
     const decades = [];
-    
+
     for (let decade = Math.floor(min / 10) * 10; decade <= Math.floor(max / 10) * 10; decade += 10) {
       decades.push(decade);
     }
-    
+
     return decades;
   });
 
@@ -114,7 +114,7 @@ export class Library {
 
   // 1. FILTRE PAR GENRE (L'index en mémoire)
   if (selectedIds.length > 0) {
-    list = list.filter(movie => 
+    list = list.filter(movie =>
       movie.genreIds?.some(id => selectedIds.includes(id))
     );
   }
@@ -203,7 +203,7 @@ export class Library {
   selectDecade(decade: number) {
     const currentSelection = this.selectedDecades();
     const index = currentSelection.indexOf(decade);
-    
+
     if (index > -1) {
       // Désélectionner
       const newSelection = [...currentSelection];
@@ -213,7 +213,7 @@ export class Library {
       // Sélectionner
       this.selectedDecades.set([...currentSelection, decade]);
     }
-    
+
     // Réinitialiser le slider quand on sélectionne des décennies
     this.startYear.set(null);
     this.endYear.set(null);
@@ -278,5 +278,19 @@ export class Library {
 
   showMovieDetails(movieId: number) {
     this.router.navigate(['/films/details', movieId]);
+  }
+
+  updateStartYear(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.startYear.set(Number(input.value));
+    this.selectedDecades.set([]); // Désélectionne les décennies
+    this.currentPage.set(0);
+  }
+
+  updateEndYear(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.endYear.set(Number(input.value));
+    this.selectedDecades.set([]); // Désélectionne les décennies
+    this.currentPage.set(0);
   }
 }

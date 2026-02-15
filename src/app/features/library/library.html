@@ -34,16 +34,21 @@
           <mat-label>Années</mat-label>
           <div class="year-filter">
             <!-- Slider pour la plage d'années -->
-            <mat-slider 
-              [min]="minYear()" 
-              [max]="maxYear()" 
-              [value]="[startYear() || minYear(), endYear() || maxYear()]"
-              (input)="updateYearRange($event)"
+            <mat-slider
+              [min]="minYear()"
+              [max]="maxYear()"
               step="1"
-              discrete
-              tickInterval="10">
+              discrete>
+              <input
+                matSliderStartThumb
+                [value]="startYear() || minYear()"
+                (input)="updateStartYear($event)">
+              <input
+                matSliderEndThumb
+                [value]="endYear() || maxYear()"
+                (input)="updateEndYear($event)">
             </mat-slider>
-            
+
             <!-- Affichage de la plage sélectionnée -->
             <div class="year-range-display">
               <span>{{ startYear() || minYear() }} - {{ endYear() || maxYear() }}</span>
@@ -51,7 +56,7 @@
 
             <!-- Boutons de sélection par décennie -->
             <div class="decade-buttons">
-              <button 
+              <button
                 *ngFor="let decade of decadeButtons(); track decade"
                 mat-button
                 [class.active]="isDecadeSelected(decade)"
