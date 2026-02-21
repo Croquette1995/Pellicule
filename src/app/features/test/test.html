@@ -48,10 +48,10 @@
             <div class="d-flex align-items-center gap-2">
               <span class="badge bg-secondary">{{movie.id}}</span>
               <h3 class="m-0">{{ movie.title }}</h3>
-              <p class="m-0 text-muted">({{ movie.release_date?.substring(0, 4) }})</p>
+              <p class="m-0 text-muted">({{ movie.release_date.substring(0, 4) }})</p>
             </div>
 
-            <div class="rating">⭐ {{ movie.vote_average?.toFixed(1) }}</div>
+            <div class="rating">⭐ {{ movie.vote_average.toFixed(1) }}</div>
             <p class="small text-truncate" style="max-width: 500px;">{{movie.overview}}</p>
             <button class="btn btn-sm btn-outline-primary" (click)="getMovieDetails(movie.id)">Details</button>
           </div>

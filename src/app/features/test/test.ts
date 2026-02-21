@@ -8,11 +8,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { DetailsMovie } from '../modals/details-movie/details-movie';
 import { FileSystemService } from '../../services/file-system';
 import { CommonModule, DatePipe, JsonPipe } from '@angular/common';
-import { RouterLink, RouterOutlet } from "@angular/router";
 
 @Component({
   selector: 'app-test',
-  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, FormsModule, MatAnchor, DatePipe, CommonModule, RouterOutlet, RouterLink],
+  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, FormsModule, MatAnchor, DatePipe, CommonModule],
   templateUrl: './test.html',
   styleUrl: './test.scss',
 })
