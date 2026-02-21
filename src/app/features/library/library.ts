@@ -96,7 +96,6 @@ export class Library {
   startYear = signal<number | null>(null);
   endYear = signal<number | null>(null);
 
-
   // Maps
   genresMap = computed(() => {
     const map = new Map<number, string>();

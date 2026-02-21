@@ -1,66 +1,83 @@
-<!-- ============================================
-     LIBRARY.HTML - Migration Open Props
-     ============================================ -->
-
-<div class="container">
+<div class="container mx-auto p-4">
   <!-- Header avec titre et compteur -->
-  <div class="flex-between mb-4">
-    <h2 class="m-0">Ma Collection ({{ movies().length }})</h2>
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold">Ma Collection ({{ movies().length }})</h2>
   </div>
 
   <!-- Barre de filtres avec glassmorphism -->
-  <div class="card mb-5">
-    <div class="flex-between flex-wrap gap-3">
+  <div class="card bg-base-100 shadow-xl mb-5 p-4">
+    <div class="flex flex-col gap-3">
       <!-- Filtres à gauche -->
-      <div class="flex gap-3 align-center flex-wrap flex-1">
+      <div class="flex flex-col gap-3">
         <!-- Recherche -->
-        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="filter-field">
-          <mat-label>Rechercher</mat-label>
-          <input matInput (input)="updateSearch($event)" [value]="searchTerm()">
-        </mat-form-field>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Rechercher</span>
+          </label>
+          <input
+            type="text"
+            placeholder="Entrez un titre..."
+            class="input input-bordered w-full"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </div>
 
         <!-- Filtre genres -->
-        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="filter-field">
-          <mat-label>Genres</mat-label>
-          <mat-select [value]="selectedGenreIds()" (selectionChange)="selectedGenreIds.set($event.value)" multiple>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Genres</span>
+          </label>
+          <select
+            class="select select-bordered w-full"
+            [value]="selectedGenreIds()"
+            (change)="selectedGenreIds.set($event.target.value.split(',').map(Number))"
+            multiple
+          >
             @for (genre of allGenres(); track genre.id) {
-              <mat-option [value]="genre.id">{{ genre.name }}</mat-option>
+              <option [value]="genre.id">{{ genre.name }}</option>
             }
-          </mat-select>
-        </mat-form-field>
+          </select>
+        </div>
 
         <!-- Filtre années avec slider -->
-        <div class="filter-field">
-          <mat-label>Années</mat-label>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Années</span>
+          </label>
           <div class="year-filter">
             <!-- Slider pour la plage d'années -->
-            <mat-slider
-              [min]="minYear()"
-              [max]="maxYear()"
+            <input
+              type="range"
+              min="{{ minYear() }}"
+              max="{{ maxYear() }}"
               step="1"
-              discrete>
-              <input
-                matSliderStartThumb
-                [value]="startYear() || minYear()"
-                (input)="updateStartYear($event)">
-              <input
-                matSliderEndThumb
-                [value]="endYear() || maxYear()"
-                (input)="updateEndYear($event)">
-            </mat-slider>
+              [value]="startYear() || minYear()"
+              class="range range-primary"
+              (input)="updateStartYear($event)"
+            />
+            <input
+              type="range"
+              min="{{ minYear() }}"
+              max="{{ maxYear() }}"
+              step="1"
+              [value]="endYear() || maxYear()"
+              class="range range-primary"
+              (input)="updateEndYear($event)"
+            />
 
             <!-- Affichage de la plage sélectionnée -->
-            <div class="year-range-display">
+            <div class="year-range-display text-center mt-2">
               <span>{{ startYear() || minYear() }} - {{ endYear() || maxYear() }}</span>
             </div>
 
             <!-- Boutons de sélection par décennie -->
-            <div class="decade-buttons">
-              @for (decade of decadeButtons(); track decade){
+            <div class="decade-buttons flex flex-wrap gap-2 mt-2">
+              @for (decade of decadeButtons(); track decade) {
                 <button
-                  mat-button
-                  [class.active]="isDecadeSelected(decade)"
-                  (click)="selectDecade(decade)">
+                  class="btn btn-sm {{ isDecadeSelected(decade) ? 'btn-primary' : 'btn-outline' }}"
+                  (click)="selectDecade(decade)"
+                >
                   {{ decade }}s
                 </button>
               }
@@ -70,17 +87,64 @@
       </div>
 
       <!-- Bouton reset à droite -->
-      <button class="btn-outline" (click)="resetFilters()">
+      <button class="btn btn-outline mt-2" (click)="resetFilters()">
         Réinitialiser
       </button>
     </div>
   </div>
 
+  <!-- Chips de filtres appliqués -->
+  <div class="flex flex-wrap gap-2 mb-4">
+    @if (searchTerm()) {
+      <div class="badge badge-primary gap-2">
+        {{ searchTerm() }}
+        <button class="btn btn-xs btn-circle" (click)="searchTerm.set('')">✕</button>
+      </div>
+    }
+
+    @for (genre of allGenres(); track genre.id) {
+      @if (selectedGenreIds().includes(genre.id)) {
+        <div class="badge badge-primary gap-2">
+          {{ genre.name }}
+          <button class="btn btn-xs btn-circle" (click)="selectedGenreIds.set(selectedGenreIds().filter(id => id !== genre.id))">✕</button>
+        </div>
+      }
+    }
+
+    @if (startYear() || endYear()) {
+      <div class="badge badge-primary gap-2">
+        {{ startYear() || minYear() }} - {{ endYear() || maxYear() }}
+        <button class="btn btn-xs btn-circle" (click)="startYear.set(null); endYear.set(null)">✕</button>
+      </div>
+    }
+
+    @for (decade of selectedDecades(); track decade) {
+      <div class="badge badge-primary gap-2">
+        {{ decade }}s
+        <button class="btn btn-xs btn-circle" (click)="selectDecade(decade)">✕</button>
+      </div>
+    }
+  </div>
+
   <!-- Grille de films -->
-  <app-grid-card
-    [items]="movieCardItems()"
-    (itemClicked)="showMovieDetails($event.id)">
-  </app-grid-card>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+    @for (movie of paginatedMovies(); track movie.id) {
+      <div class="card bg-base-100 shadow-xl" (click)="showMovieDetails(movie.id)">
+        <figure>
+          <img
+            [src]="movieService.getPosterUrl(movie.poster_path, 'w185')"
+            [alt]="movie.title"
+            class="rounded-t-lg w-full h-48 object-cover"
+            loading="lazy"
+          />
+        </figure>
+        <div class="card-body p-2">
+          <h6 class="card-title text-sm truncate">{{ movie.title }}</h6>
+          <p class="text-xs text-gray-500">{{ movie.release_date | date:'yyyy' }}</p>
+        </div>
+      </div>
+    }
+  </div>
 
   <!-- Pagination -->
   <div class="mt-5">
