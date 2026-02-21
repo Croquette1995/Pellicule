@@ -127,24 +127,10 @@
   </div>
 
   <!-- Grille de films -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-    @for (movie of paginatedMovies(); track movie.id) {
-      <div class="card bg-base-100 shadow-xl" (click)="showMovieDetails(movie.id)">
-        <figure>
-          <img
-            [src]="movieService.getPosterUrl(movie.poster_path, 'w185')"
-            [alt]="movie.title"
-            class="rounded-t-lg w-full h-48 object-cover"
-            loading="lazy"
-          />
-        </figure>
-        <div class="card-body p-2">
-          <h6 class="card-title text-sm truncate">{{ movie.title }}</h6>
-          <p class="text-xs text-gray-500">{{ movie.release_date | date:'yyyy' }}</p>
-        </div>
-      </div>
-    }
-  </div>
+  <app-grid-card
+    [items]="movieCardItems()"
+    (itemClicked)="showMovieDetails($event.id)">
+  </app-grid-card>
 
   <!-- Pagination -->
   <div class="mt-5">
