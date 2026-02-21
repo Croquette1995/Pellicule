@@ -1,1 +1,74 @@
-/* Supprimez les styles personnalisés précédents et utilisez DaisyUI */
+/* Styles pour la grille responsive */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+/* Styles pour les chips de filtres */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 #1f2937;
+}
+
+.filter-chips::-webkit-scrollbar {
+  height: 6px;
+}
+
+.filter-chips::-webkit-scrollbar-track {
+  background: #1f2937;
+  border-radius: 3px;
+}
+
+.filter-chips::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+
+/* Styles pour les filtres d'années */
+.year-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.year-range-display {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.decade-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* Styles pour les cartes de films */
+.movie-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Placeholder pour les images manquantes */
+.placeholder {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .grid-container {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}

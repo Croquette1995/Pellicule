@@ -1,1 +1,23 @@
-/* Supprimez les styles personnalisés précédents et utilisez DaisyUI */
+/* Styles pour les cartes de films */
+.movie-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Placeholder pour les images manquantes */
+.placeholder {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .movie-card {
+    min-width: 120px;
+  }
+}

@@ -127,10 +127,35 @@
   </div>
 
   <!-- Grille de films -->
-  <app-grid-card
-    [items]="movieCardItems()"
-    (itemClicked)="showMovieDetails($event.id)">
-  </app-grid-card>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+    @for (item of movieCardItems(); track item.id) {
+      <div class="card bg-base-100 shadow-xl cursor-pointer" (click)="showMovieDetails(item.id)">
+        <figure>
+          @if (item.imageUrl) {
+            <img [src]="item.imageUrl" [alt]="item.title" class="rounded-t-lg w-full h-48 object-cover" loading="lazy">
+          } @else {
+            <div class="placeholder h-48 flex items-center justify-center bg-gray-200 rounded-t-lg">
+              Pas d'affiche
+            </div>
+          }
+        </figure>
+        <div class="card-body p-2">
+          <h6 class="card-title text-sm truncate">{{ item.title }}</h6>
+          <p class="text-xs text-gray-500">{{ item.subtitle }}</p>
+          <div class="flex flex-wrap gap-1 mt-1">
+            @for (g of item.genres; track g) {
+              <span class="badge badge-sm badge-primary">{{ g }}</span>
+            }
+          </div>
+          @if (item.votes) {
+            <div class="card-actions justify-end mt-2">
+              <div class="badge badge-outline">{{ item.votes }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
 
   <!-- Pagination -->
   <div class="mt-5">
