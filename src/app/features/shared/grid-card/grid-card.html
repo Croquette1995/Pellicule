@@ -1,46 +1,28 @@
-<!-- ============================================
-     GRID-CARD.HTML - Migration Open Props
-     Style glassmorphism moderne
-     ============================================ -->
-
-<div class="grid-fixed">
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
   @for (item of items(); track item.id) {
-    <div class="modern-card" (click)="onItemClick(item)">
-      <!-- Image du film -->
-      <div class="card-media card-media-portrait">
+    <div class="card bg-base-100 shadow-xl" (click)="onItemClick(item)">
+      <figure>
         @if (item.imageUrl) {
-          <img [src]="item.imageUrl" [alt]="item.title">
+          <img [src]="item.imageUrl" [alt]="item.title" class="rounded-t-lg w-full h-48 object-cover" loading="lazy">
         } @else {
-          <div class="placeholder">
+          <div class="placeholder h-48 flex items-center justify-center bg-gray-200 rounded-t-lg">
             Pas d'affiche
           </div>
         }
-      </div>
-
-      <!-- Contenu de la carte -->
-      <div class="card-content-sm">
-        <!-- Titre -->
-        <h3 class="card-title-sm" [title]="item.title">
-          {{ item.title }}
-        </h3>
-
-        <!-- Sous-titre (année, genre, etc.) -->
-        <p class="card-subtitle-sm">
-          {{ item.subtitle }}
-        </p>
-
-        <!-- Liste des genres (scrollable horizontalement) -->
-        <div class="tag-list">
+      </figure>
+      <div class="card-body p-2">
+        <h6 class="card-title text-sm truncate">{{ item.title }}</h6>
+        <p class="text-xs text-gray-500">{{ item.subtitle }}</p>
+        <div class="flex flex-wrap gap-1 mt-1">
           @for (g of item.genres; track g) {
-            <span class="tag">{{ g }}</span>
+            <span class="badge badge-sm badge-primary">{{ g }}</span>
           }
         </div>
-
-        <!-- Footer avec note -->
-        <div class="card-footer">
-          <!-- Note -->
-          <div class="vote-count">{{ item.votes }}</div>
-        </div>
+        @if (item.votes) {
+          <div class="card-actions justify-end mt-2">
+            <div class="badge badge-outline">{{ item.votes }}</div>
+          </div>
+        }
       </div>
     </div>
   }
