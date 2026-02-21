@@ -22,6 +22,7 @@ export class MovieService {
 
   scanProgress = signal({ current: 0, total: 0, percentage: 0 });
   isScanning = signal(false);
+  failedMovies = signal<{ fileName: string; title: string; year: string | null }[]>([]);
 
   private apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMWY0YTNlYTAxY2VlZWFlODgxZGRjMDFlNjBjMjU2NiIsIm5iZiI6MTc2NjkxMjMzNy43MjMsInN1YiI6IjY5NTBmMTUxMmY5MWI1OTgyNDcwZjJlZSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.qOXtQN4PljtkW3Z-7I4hZdVTtQEHHpkct_Ms_5qUWlU";
   private language = "fr";
@@ -202,6 +203,7 @@ export class MovieService {
   async syncLocalLibrary(fileList: string[]) {
     if (this.isScanning()) return;
     this.isScanning.set(true);
+    this.failedMovies.set([]); // Réinitialiser les films échoués
 
     // --- ÉTAPE A : Récupérer le dictionnaire des genres une fois pour toutes ---
     try {
@@ -270,9 +272,14 @@ export class MovieService {
 
           // Petite pause pour ne pas surcharger l'API
           await this.delay(200);
+        } else {
+          // Ajouter le film échoué au signal
+          this.failedMovies.update(failed => [...failed, { fileName, title, year }]);
         }
       } catch (error) {
         console.error(`Erreur lors du traitement du fichier ${fileName}:`, error);
+        // Ajouter le film échoué au signal
+        this.failedMovies.update(failed => [...failed, { fileName, title, year }]);
       }
     }
 
