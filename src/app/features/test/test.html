@@ -1,112 +1,143 @@
-<div class="container-fluid card">
-  <p>test works!</p>
+<div class="container mx-auto p-4">
+  <h1 class="text-2xl font-bold mb-4">Recherche de Films</h1>
 
-  <div class="d-flex flex-row flex-grow">
-    <div>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Recherche : </mat-label>
-        <input matInput [value]="movieTitle()" (input)="movieTitle.set($any($event.target).value)">
-      </mat-form-field>
+  <!-- Barre de recherche -->
+  <div class="mb-4">
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Rechercher un film</span>
+      </label>
+      <div class="input-group">
+        <input
+          type="text"
+          placeholder="Entrez le titre d'un film..."
+          class="input input-bordered w-full"
+          [value]="movieTitle()"
+          (input)="movieTitle.set($any($event.target).value)"
+        />
+        <button class="btn btn-square" (click)="clearInputMovieTitle()">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
     </div>
-    <button matButton class="btn bg-primary" (click)="clearInputMovieTitle()">Clear</button>
   </div>
 
+  <!-- Message de recherche -->
   @if (isSearchValide()) {
-    <div class="search-hint">
-      ✅ Prêt à rechercher pour : "{{ movieTitle() }}"
+    <div class="alert alert-info mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Prêt à rechercher pour : "{{ movieTitle() }}"</span>
     </div>
   } @else {
-    <div class="search-hint warning">
-      ⚠️ Tapez encore au moins {{ 3 - movieTitle().length }} caractères...
+    <div class="alert alert-warning mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <span>Tapez encore au moins {{ 3 - movieTitle().length }} caractères...</span>
     </div>
   }
 
+  <!-- Résultats de recherche -->
   @if (moviesResource.isLoading()) {
-    <div class="mt-3">🔄 Chargement des films...</div>
-  }
-
-  @if (moviesResource.hasValue()) {
+    <div class="flex justify-center items-center py-8">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  } @else if (moviesResource.hasValue()) {
     @let movies = moviesResource.value();
 
-    <div class="movies-grid">
+    <div class="grid grid-cols-1 gap-4">
       @for (movie of movies; track movie.id) {
-        <div class="d-flex flex-row mb-3">
-          <div class="movie-card me-3">
-            @if (movieService.getPosterUrl(movie.poster_path); as posterUrl) {
-              <img
-                [src]="posterUrl"
-                [alt]="movie.title"
-                class="movie-poster card"
-                style="width: 100px;"
-                loading="lazy"
-              />
-            } @else {
-              <div class="no-poster">Pas d'image</div>
-            }
-          </div>
-          <div>
-            <div class="d-flex align-items-center gap-2">
-              <span class="badge bg-secondary">{{movie.id}}</span>
-              <h3 class="m-0">{{ movie.title }}</h3>
-              <p class="m-0 text-muted">({{ movie.release_date.substring(0, 4) }})</p>
+        <div class="card bg-base-100 shadow-xl">
+          <div class="card-body p-4">
+            <div class="flex items-start gap-4">
+              <div class="flex-shrink-0">
+                @if (movieService.getPosterUrl(movie.poster_path, 'w92'); as posterUrl) {
+                  <img
+                    [src]="posterUrl"
+                    [alt]="movie.title"
+                    class="rounded-lg w-20 h-30 object-cover"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="w-20 h-30 bg-gray-200 rounded-lg flex items-center justify-center">
+                    <span class="text-gray-500">Pas d'image</span>
+                  </div>
+                }
+              </div>
+              <div class="flex-grow">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="badge badge-secondary">{{movie.id}}</span>
+                  <h3 class="card-title text-lg">{{ movie.title }}</h3>
+                  <p class="text-sm text-gray-500">({{ movie.release_date.substring(0, 4) }})</p>
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-yellow-500">⭐ {{ movie.vote_average.toFixed(1) }}</span>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">{{movie.overview}}</p>
+                <div class="card-actions justify-end">
+                  <button class="btn btn-primary btn-sm" (click)="getMovieDetails(movie.id)">Détails</button>
+                </div>
+              </div>
             </div>
-
-            <div class="rating">⭐ {{ movie.vote_average.toFixed(1) }}</div>
-            <p class="small text-truncate" style="max-width: 500px;">{{movie.overview}}</p>
-            <button class="btn btn-sm btn-outline-primary" (click)="getMovieDetails(movie.id)">Details</button>
           </div>
         </div>
       }
     </div>
   }
-</div>
 
-<div class="container mt-4">
-  <div class="flex justify-between items-center mb-4">
-    <h2 class="font-bold">Ma Vidéothèque ({{ movieService.library().length }})</h2>
+  <!-- Section pour la bibliothèque -->
+  <div class="mt-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold">Ma Vidéothèque ({{ movieService.library().length }})</h2>
+      <button class="btn btn-primary" (click)="loadLibrary()" [disabled]="movieService.isScanning()">
+        @if (movieService.isScanning()) {
+          <span class="loading loading-spinner loading-sm"></span>
+          Scan en cours ({{movieService.scanProgress().percentage}}%)...
+        } @else {
+          <i class="bi bi-folder-fill"></i> Sélectionner liste_films2.json
+        }
+      </button>
+    </div>
 
-    <button class="btn btn-primary shadow-sm" (click)="loadLibrary()" [disabled]="movieService.isScanning()">
-      @if (movieService.isScanning()) {
-        <span class="loading loading-spinner loading-sm me-2"></span>
-        Scan en cours ({{movieService.scanProgress().percentage}}%)...
-      } @else {
-        <i class="bi bi-folder-fill me-2"></i> Sélectionner liste_films2.json
-      }
-    </button>
-  </div>
-
-  <hr class="my-4">
-
-  <!-- Section pour les films non trouvés -->
-  @if (movieService.failedMovies().length > 0) {
-    <div class="alert alert-warning shadow-lg mb-4">
-      <div>
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+    <!-- Films non trouvés -->
+    @if (movieService.failedMovies().length > 0) {
+      <div class="alert alert-warning mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <div>
           <h4 class="font-bold">Films non trouvés ({{ movieService.failedMovies().length }})</h4>
-          <ul>
+          <ul class="list-disc pl-5">
             @for (movie of movieService.failedMovies(); track movie.fileName) {
               <li>{{ movie.fileName }} - {{ movie.title }} ({{ movie.year || 'Année inconnue' }})</li>
             }
           </ul>
         </div>
       </div>
-    </div>
-  }
-
-  <div class="flex flex-wrap gap-4 justify-center">
-    @for (movie of movieService.library(); track movie.id) {
-      <div class="card bg-base-100 shadow-xl w-48">
-        <figure>
-          <img [src]="movieService.getPosterUrl(movie.poster_path)" [alt]="movie.title" class="rounded-t-lg">
-        </figure>
-        <div class="card-body p-2">
-          <h6 class="card-title truncate">{{ movie.title }}</h6>
-          <p class="text-sm text-gray-500">{{ movie.release_date | date:'yyyy' }}</p>
-        </div>
-      </div>
     }
+
+    <!-- Bibliothèque -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      @for (movie of movieService.library(); track movie.id) {
+        <div class="card bg-base-100 shadow-xl">
+          <figure>
+            <img
+              [src]="movieService.getPosterUrl(movie.poster_path, 'w185')"
+              [alt]="movie.title"
+              class="rounded-t-lg w-full h-48 object-cover"
+              loading="lazy"
+            />
+          </figure>
+          <div class="card-body p-2">
+            <h6 class="card-title text-sm truncate">{{ movie.title }}</h6>
+            <p class="text-xs text-gray-500">{{ movie.release_date | date:'yyyy' }}</p>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 </div>

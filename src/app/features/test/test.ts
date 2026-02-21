@@ -24,12 +24,13 @@ export class TestComponent {
   private dialog: MatDialog = new MatDialog();
 
   constructor() {
-    effect(() => {
-      if (this.isSearchValide()) {
-        console.log("recherche api démarrée pour:", this.movieTitle());
-        this.movieService.searchMovie(this.movieTitle());
-      }
-    });
+    // Supprimer l'effet qui déclenche automatiquement la recherche
+    // effect(() => {
+    //   if (this.isSearchValide()) {
+    //     console.log("recherche api démarrée pour:", this.movieTitle());
+    //     this.movieService.searchMovie(this.movieTitle());
+    //   }
+    // });
   }
 
   clearInputMovieTitle(): void {
