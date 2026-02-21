@@ -56,13 +56,14 @@
 
             <!-- Boutons de sélection par décennie -->
             <div class="decade-buttons">
-              <button
-                *ngFor="let decade of decadeButtons(); track decade"
-                mat-button
-                [class.active]="isDecadeSelected(decade)"
-                (click)="selectDecade(decade)">
-                {{ decade }}s
-              </button>
+              @for (decade of decadeButtons(); track decade){
+                <button
+                  mat-button
+                  [class.active]="isDecadeSelected(decade)"
+                  (click)="selectDecade(decade)">
+                  {{ decade }}s
+                </button>
+              }
             </div>
           </div>
         </div>
