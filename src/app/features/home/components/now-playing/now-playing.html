@@ -1,0 +1,38 @@
+<div class="mt-10 pb-10 px-6 py-4">
+  <h2 class="flex items-center gap-3 text-2xl font-bold px-4 mb-4">
+    Au cinéma en Belgique
+    <div class="badge badge-outline badge-sm">BE</div>
+  </h2>
+
+  @if (resource().isLoading()) {
+    <div class="flex justify-center p-10">
+      <span class="loading loading-dots loading-lg text-primary"></span>
+    </div>
+  }
+
+  @if (resource().hasValue()) {
+    <div class="flex flex-row gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+      @for (movie of resource().value(); track movie.id) {
+        <div (click)="movieService.navigateToMovie(movie.id)"
+             class="group relative w-40 md:w-48 shrink-0 snap-start transition-transform hover:scale-105 active:scale-95 cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden shadow-lg border border-base-300">
+            <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
+                 [alt]="movie.title"
+                 class="object-cover w-full h-full" />
+          </div>
+          <div class="mt-2 px-1">
+            <h3 class="text-sm font-bold truncate">{{ movie.title }}</h3>
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] opacity-60 italic">
+                Sortie : {{ movie.release_date | date:'dd/MM' }}
+              </span>
+              <span class="text-[10px] font-bold text-secondary">
+                ★ {{ movie.vote_average | number:'1.1-1' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

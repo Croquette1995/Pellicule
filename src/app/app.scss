@@ -10,3 +10,14 @@
   z-index: 9999;
   border: 1px solid rgba(0,0,0,0.05) !important;
 }
+
+// bottom-dock.scss
+.dock {
+  position: fixed;      // ← PAS sticky, fixed !
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  // Pour éviter que le contenu passe dessous :
+  padding-bottom: env(safe-area-inset-bottom); // Pour les iPhones avec notch
+}

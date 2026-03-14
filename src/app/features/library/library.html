@@ -1,166 +1,65 @@
 <div class="container mx-auto p-4">
-  <!-- Header avec titre et compteur -->
+
+  <!-- Header -->
   <div class="flex justify-between items-center mb-4">
-    <h2 class="text-2xl font-bold">Ma Collection ({{ movies().length }})</h2>
+    <h2 class="text-2xl font-bold">
+      {{ activeTab() === 'owned' ? 'Ma Collection' : 'Films à voir' }}
+      ({{ filteredMovies().length }} / {{ movies().length }})
+    </h2>  </div>
+
+  <!-- Tabs -->
+  <div class="tabs tabs-boxed mb-4 w-fit">
+    <button
+      class="tab gap-2"
+      [class.tab-active]="activeTab() === 'owned'"
+      (click)="activeTab.set('owned'); currentPage.set(0)">
+      <i class="fa-solid fa-box-archive"></i>
+      Ma collection
+      <span class="badge badge-sm">{{ ownedTmdbIds().size }}</span>
+    </button>
+    <button
+      class="tab gap-2"
+      [class.tab-active]="activeTab() === 'watchlist'"
+      (click)="activeTab.set('watchlist'); currentPage.set(0)">
+      <i class="fa-solid fa-eye"></i>
+      À voir
+      <span class="badge badge-sm">{{ watchlistTmdbIds().size }}</span>
+    </button>
   </div>
 
-  <!-- Barre de filtres avec glassmorphism -->
-  <div class="card bg-base-100 shadow-xl mb-5 p-4">
-    <div class="flex flex-col gap-3">
-      <!-- Filtres à gauche -->
-      <div class="flex flex-col gap-3">
-        <!-- Recherche -->
-        <div class="form-control">
-          <label class="label">
-            <span class="label-text">Rechercher</span>
-          </label>
-          <input
-            type="text"
-            placeholder="Entrez un titre..."
-            class="input input-bordered w-full"
-            [value]="searchTerm()"
-            (input)="updateSearch($event)"
-          />
-        </div>
+  <!-- Filtres -->
+  <app-library-filters
+    [genres]="allGenres()"
+    [decadeButtons]="decadeButtons()"
+    [minYear]="minYear()"
+    [maxYear]="maxYear()"
+    [activeFiltersCount]="activeFiltersCount()"
+    [filteredMoviesCount]="filteredMovies().length"
+    [selectedGenreIds]="selectedGenreIds()"
+    [selectedDecades]="selectedDecades()"
+    [startYear]="startYear()"
+    [endYear]="endYear()"
+    [searchTerm]="searchTerm()"
+    (searchChange)="searchTerm.set($event); currentPage.set(0)"
+    (genreToggle)="toggleGenre($event)"
+    (decadeToggle)="selectDecade($event)"
+    (startYearChange)="updateStartYear2($event)"
+    (endYearChange)="updateEndYear2($event)"
+    (reset)="resetFilters()"
+    (removeGenre)="removeGenre($event)"
+    (clearYears)="startYear.set(null); endYear.set(null)"
+  />
 
-        <!-- Filtre genres -->
-        <div class="form-control">
-          <label class="label">
-            <span class="label-text">Genres</span>
-          </label>
-          <select
-            class="select select-bordered w-full"
-            [value]="selectedGenreIds()"
-            (change)="selectedGenreIds.set($event.target.value.split(',').map(Number))"
-            multiple
-          >
-            @for (genre of allGenres(); track genre.id) {
-              <option [value]="genre.id">{{ genre.name }}</option>
-            }
-          </select>
-        </div>
-
-        <!-- Filtre années avec slider -->
-        <div class="form-control">
-          <label class="label">
-            <span class="label-text">Années</span>
-          </label>
-          <div class="year-filter">
-            <!-- Slider pour la plage d'années -->
-            <input
-              type="range"
-              min="{{ minYear() }}"
-              max="{{ maxYear() }}"
-              step="1"
-              [value]="startYear() || minYear()"
-              class="range range-primary"
-              (input)="updateStartYear($event)"
-            />
-            <input
-              type="range"
-              min="{{ minYear() }}"
-              max="{{ maxYear() }}"
-              step="1"
-              [value]="endYear() || maxYear()"
-              class="range range-primary"
-              (input)="updateEndYear($event)"
-            />
-
-            <!-- Affichage de la plage sélectionnée -->
-            <div class="year-range-display text-center mt-2">
-              <span>{{ startYear() || minYear() }} - {{ endYear() || maxYear() }}</span>
-            </div>
-
-            <!-- Boutons de sélection par décennie -->
-            <div class="decade-buttons flex flex-wrap gap-2 mt-2">
-              @for (decade of decadeButtons(); track decade) {
-                <button
-                  class="btn btn-sm {{ isDecadeSelected(decade) ? 'btn-primary' : 'btn-outline' }}"
-                  (click)="selectDecade(decade)"
-                >
-                  {{ decade }}s
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bouton reset à droite -->
-      <button class="btn btn-outline mt-2" (click)="resetFilters()">
-        Réinitialiser
-      </button>
-    </div>
-  </div>
-
-  <!-- Chips de filtres appliqués (en overlay) -->
-  <div class="flex flex-wrap gap-2 mb-4 overflow-x-auto pb-2">
-    @if (searchTerm()) {
-      <div class="badge badge-primary gap-2">
-        {{ searchTerm() }}
-        <button class="btn btn-xs btn-circle" (click)="searchTerm.set('')">✕</button>
-      </div>
-    }
-
-    @for (genre of allGenres(); track genre.id) {
-      @if (selectedGenreIds().includes(genre.id)) {
-        <div class="badge badge-primary gap-2">
-          {{ genre.name }}
-          <button class="btn btn-xs btn-circle" (click)="selectedGenreIds.set(selectedGenreIds().filter(id => id !== genre.id))">✕</button>
-        </div>
-      }
-    }
-
-    @if (startYear() || endYear()) {
-      <div class="badge badge-primary gap-2">
-        {{ startYear() || minYear() }} - {{ endYear() || maxYear() }}
-        <button class="btn btn-xs btn-circle" (click)="startYear.set(null); endYear.set(null)">✕</button>
-      </div>
-    }
-
-    @for (decade of selectedDecades(); track decade) {
-      <div class="badge badge-primary gap-2">
-        {{ decade }}s
-        <button class="btn btn-xs btn-circle" (click)="selectDecade(decade)">✕</button>
-      </div>
-    }
-  </div>
-
-  <!-- Grille de films -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-    @for (item of movieCardItems(); track item.id) {
-      <div class="card bg-base-100 shadow-xl cursor-pointer" (click)="showMovieDetails(item.id)">
-        <figure>
-          @if (item.imageUrl) {
-            <img [src]="item.imageUrl" [alt]="item.title" class="rounded-t-lg w-full h-48 object-cover" loading="lazy">
-          } @else {
-            <div class="placeholder h-48 flex items-center justify-center bg-gray-200 rounded-t-lg">
-              Pas d'affiche
-            </div>
-          }
-        </figure>
-        <div class="card-body p-2">
-          <h6 class="card-title text-sm truncate">{{ item.title }}</h6>
-          <p class="text-xs text-gray-500">{{ item.subtitle }}</p>
-          <div class="flex flex-wrap gap-1 mt-1">
-            @for (g of item.genres; track g) {
-              <span class="badge badge-sm badge-primary">{{ g }}</span>
-            }
-          </div>
-          @if (item.votes) {
-            <div class="card-actions justify-end mt-2">
-              <div class="badge badge-outline">{{ item.votes }}</div>
-            </div>
-          }
-        </div>
-      </div>
-    }
-  </div>
+  <!-- Grille de films via GridCardComponent -->
+  <app-grid-card
+    [items]="movieCardItems()"
+    (itemClicked)="showMovieDetails($event.id)"
+  />
 
   <!-- Pagination -->
-  <div class="mt-5">
+  <div class="mt-6">
     <app-paginator
-      [length]="movies().length"
+      [length]="filteredMovies().length"
       [pageSize]="pageSize()"
       [pageIndex]="currentPage()"
       [pageSizeOptions]="[10, 20, 50]"
@@ -168,7 +67,8 @@
       [totalPages]="totalPages()"
       [pageList]="pageList()"
       (pageChange)="handlePageEvent($event)"
-      (pageSelectChange)="handlePageSelectChange($event)">
-    </app-paginator>
+      (pageSelectChange)="handlePageSelectChange($event)"
+    />
   </div>
+
 </div>

@@ -21,7 +21,21 @@
       <li><a routerLink="/library" routerLinkActive="active">Library</a></li>
     </ul>
   </div>
-  <div class="navbar-end">
-    <button class="btn btn-primary">Test DaisyUI Button</button>
+  <div class="dropdown dropdown-bottom dropdown-end navbar-end">
+    <label tabindex="0" class="btn btn-circle btn-ghost">
+      <i class="fa-solid fa-user text-lg"></i>
+    </label>
+    <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+      <li class="indicator">
+        @if (unresolvedMovieNotification() > 0) {
+          <span class="badge badge-error badge-xs indicator-item text-white">
+                {{ unresolvedMovieNotification() }}
+              </span>
+        }
+        <a routerLink= "/unresolved" routerLinkActive="active">Unresolved movies</a>
+      </li>
+      <li><a>Option 2</a></li>
+      <li><a>Option 3</a></li>
+    </ul>
   </div>
 </nav>

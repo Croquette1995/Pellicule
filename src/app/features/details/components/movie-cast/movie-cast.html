@@ -1,0 +1,99 @@
+@if (credits()) {
+  @let c = credits()!;
+  <div class="card bg-base-200 shadow">
+    <div class="card-body p-4 gap-3">
+
+      <div role="tablist" class="tabs tabs-boxed bg-base-300">
+        <button role="tab" class="tab transition-all gap-1"
+                [class.tab-active]="activeTab() === 'cast'"
+                (click)="tabChange.emit('cast')">
+          🎭 Acteurs
+          <span class="badge badge-sm">{{ c.cast.length }}</span>
+        </button>
+        <button role="tab" class="tab transition-all gap-1"
+                [class.tab-active]="activeTab() === 'crew'"
+                (click)="tabChange.emit('crew')">
+          🎬 Équipe
+          <span class="badge badge-sm">{{ c.crew.length }}</span>
+        </button>
+      </div>
+
+      @if (activeTab() === 'cast') {
+        <div class="flex flex-col divide-y divide-base-300">
+          @for (actor of visibleCast(); track actor.id) {
+            <button class="flex items-center gap-3 py-3 text-left w-full hover:bg-base-300/50 rounded-lg px-2 transition-colors"
+                    (click)="actorClicked.emit(actor.id)">
+              @if (actor.profile_path) {
+                <div class="avatar shrink-0">
+                  <div class="w-12 rounded-full ring ring-base-300">
+                    <img [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w45')" [alt]="actor.name" />
+                  </div>
+                </div>
+              } @else {
+                <div class="avatar placeholder shrink-0">
+                  <div class="bg-neutral text-neutral-content w-12 rounded-full">
+                    <span class="text-sm">{{ actor.name[0] }}</span>
+                  </div>
+                </div>
+              }
+              <div class="flex flex-col min-w-0 flex-1">
+                <span class="text-sm font-semibold truncate">{{ actor.name }}</span>
+                <span class="text-xs text-base-content/50 truncate italic">{{ actor.character }}</span>
+              </div>
+              <i class="fa-solid fa-chevron-right text-base-content/30 shrink-0"></i>
+            </button>
+          }
+        </div>
+
+        @if (!showAllCast() && c.cast.length > 10) {
+          <button class="btn btn-ghost btn-sm w-full mt-1" (click)="showAllCastChange.emit()">
+            <i class="fa-solid fa-chevron-down"></i>
+            Voir les {{ c.cast.length - 10 }} autres acteurs
+          </button>
+        }
+      }
+
+      @if (activeTab() === 'crew') {
+        <div class="flex flex-col gap-5">
+          @for (dept of visibleCrewDepts(); track dept.department) {
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-widest text-base-content/40 mb-2 px-1">
+                {{ dept.department }}
+              </h3>
+              <div class="flex flex-col divide-y divide-base-300">
+                @for (member of dept.members; track member.credit_id) {
+                  <div class="flex items-center gap-3 py-2 px-1">
+                    @if (member.profile_path) {
+                      <div class="avatar shrink-0">
+                        <div class="w-8 rounded-full opacity-80">
+                          <img [src]="tmdbApi.getProfileUrl(member.profile_path, 'w45')" [alt]="member.name" />
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="avatar placeholder shrink-0">
+                        <div class="bg-base-300 text-base-content/50 w-8 rounded-full">
+                          <span class="text-xs">{{ member.name[0] }}</span>
+                        </div>
+                      </div>
+                    }
+                    <div class="flex flex-col min-w-0 flex-1">
+                      <span class="text-sm font-medium truncate">{{ member.name }}</span>
+                      <span class="text-xs text-base-content/50 truncate">{{ member.job }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @if (hiddenCrewDeptsCount() > 0) {
+            <button class="btn btn-ghost btn-sm w-full" (click)="showAllCrewChange.emit()">
+              <i class="fa-solid fa-chevron-down"></i>
+              Voir {{ hiddenCrewDeptsCount() }} autre{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }} département{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }}
+            </button>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+}

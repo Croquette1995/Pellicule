@@ -1,6 +1,7 @@
-//@import '@picocss/pico';
 @use "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui"{
+  themes: nord;
+};
 
 /* Vos styles personnalisés ici */
 .toast {
@@ -88,4 +89,12 @@
   color: #666;
   margin-top: 8px;
   font-size: 12px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

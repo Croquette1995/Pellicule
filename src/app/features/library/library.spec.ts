@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Library } from './library';
-import { AppDb } from '../../services/database-service';
-import { MovieService } from '../../services/movie';
+import { AppDb } from '@services/database-service';
+import { MovieService } from '@services/movie';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DetailsMovie } from './details-movie';
+import { MovieStatus } from './movie-status';
 
-describe('DetailsMovie', () => {
-  let component: DetailsMovie;
-  let fixture: ComponentFixture<DetailsMovie>;
+describe('MovieStatus', () => {
+  let component: MovieStatus;
+  let fixture: ComponentFixture<MovieStatus>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DetailsMovie]
+      imports: [MovieStatus]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(DetailsMovie);
+    fixture = TestBed.createComponent(MovieStatus);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

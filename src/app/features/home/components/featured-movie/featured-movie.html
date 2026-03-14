@@ -1,0 +1,33 @@
+@if (movie(); as movie) {
+  <div class="hero min-h-[60vh] relative mb-8 overflow-hidden"
+       [style.background-image]="'url(' + tmdbApi.getBackdropUrl(movie.backdrop_path, 'original') + ')'">
+
+    <div class="hero-overlay bg-gradient-to-t from-base-100 via-base-100/20 to-transparent"></div>
+
+    <div class="hero-content text-start justify-start w-full px-4 lg:px-10">
+      <div class="max-w-2xl mt-20">
+        <div class="flex gap-2 mb-2">
+          <span class="badge badge-primary font-bold">À L'AFFICHE</span>
+          <span class="badge badge-ghost backdrop-blur-md text-white border-none bg-black/40">
+            {{ movie.vote_average | number:'1.1-1' }} ⭐
+          </span>
+        </div>
+        <h1 class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl">
+          {{ movie.title }}
+        </h1>
+        <p class="py-4 text-sm md:text-base text-white/80 line-clamp-3 max-w-lg drop-shadow">
+          {{ movie.overview }}
+        </p>
+        <div class="flex gap-3 mt-2">
+          <button class="btn btn-primary shadow-lg">
+            <i class="fa-solid fa-play"></i> Bande-annonce
+          </button>
+          <button class="btn btn-ghost backdrop-blur-md bg-white/10 text-white"
+                  (click)="movieService.navigateToMovie(movie.id)">
+            Plus d'infos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

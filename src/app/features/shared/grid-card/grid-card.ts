@@ -1,6 +1,4 @@
 import { Component, input, output } from '@angular/core';
-import { MovieEntity } from '../../../models/entities/movie.entity';
-import { MatAnchor, MatButtonModule } from "@angular/material/button";
 
 export interface GridCardItem {
   id: any;
@@ -15,7 +13,7 @@ export interface GridCardItem {
 @Component({
   selector: 'app-grid-card',
   standalone: true,
-  imports: [MatAnchor, MatButtonModule],
+  imports: [],
   templateUrl: './grid-card.html',
   styleUrls: ['./grid-card.scss'],
 })

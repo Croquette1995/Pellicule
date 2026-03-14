@@ -1,163 +1,130 @@
-@if (movieResource.isLoading()) {
-  <div class="loading-state">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p>Chargement du film...</p>
+@if (movie.isLoading()) {
+  <div class="flex flex-col items-center justify-center min-h-screen gap-4">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+    <p class="text-base-content/60">Chargement du film...</p>
   </div>
-} @else if (movieResource.hasValue()) {
-  @let movie = movieResource.value();
+} @else if (movie.hasValue() && movie.value(); as m) {
 
-  <div class="movie-detail-page">
+  <app-movie-hero [movie]="m" />
 
-    <div class="hero-backdrop" [style.backgroundImage]="'url(' + movieService.getBackdropUrl(movie.backdrop_path, 'original') + ')'">
-      <div class="hero-overlay"></div>
-    </div>
+  <div class="container mx-auto px-4 -mt-16 pb-24 relative z-10 flex flex-col gap-5">
 
-    <div class="container movie-detail-content">
-      <div class="movie-detail-layout">
+    <app-movie-stats [movie]="m" />
 
-        <aside class="movie-sidebar">
-          <div class="movie-poster">
-            <img [src]="movieService.getPosterUrl(movie.poster_path)" [alt]="movie.title" class="poster-image">
-          </div>
+    <app-movie-status
+      [meta]="movieService.movieMetadataResource.value()"
+      [tmdbId]="movieId()" />
 
-          <div class="movie-info-card">
-            <div class="info-item">
-              <span class="info-label">Statut</span>
-              <span class="badge">{{ movie.status }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Genres</span>
-              <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
-                @for (genre of movie.genres; track genre.id) {
-                  <span class="badge border">{{ genre.name }}</span>
-                }
-              </div>
-            </div>
+    <app-watch-provider
+      [providers]="watchProviders.value() ?? null"
+      [isLoading]="watchProviders.isLoading()" />
 
-            <div class="info-item">
-              <span class="info-label">Note</span>
-              <span>⭐ {{ movie.vote_average.toFixed(1) }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Durée</span>
-              <span>{{ movie.runtime }} min</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Budget</span>
-              <span>{{ movie.budget | currency:'USD':'symbol':'1.0-0' }}</span>
-            </div>
-          </div>
-        </aside>
-
-        <main class="movie-main">
-          <div class="card">
-            <h1 class="movie-title">
-              {{ movie.title }}
-              <span class="movie-year">({{ movie.release_date | date:'yyyy' }})</span>
-            </h1>
-
-            <p class="synopsis-text">{{ movie.overview }}</p>
-          </div>
-
-          <div class="card">
-            <h4 class="m-0">Studios de production</h4>
-            <div class="d-flex flex-wrap gap-4 mt-3 align-items-center">
-              @for (company of movie.production_companies; track company.id) {
-                <div class="text-center">
-                  @if (company.logo_path) {
-                    <img [src]="movieService.getImageUrl(company.logo_path, 'w185')"
-                         [title]="company.name"
-                         style="height: 35px; filter: brightness(0) invert(1);">
-                  } @else {
-                    <span class="small">{{ company.name }}</span>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-
-          @if (creditsResource.hasValue()) {
-            @let credits = creditsResource.value();
-            <div class="card">
-              <h4 class="m-0">Casting</h4>
-              <table mat-table [dataSource]="credits.cast.slice(0, 10)">
-                <ng-container matColumnDef="actor">
-                  <th mat-header-cell *matHeaderCellDef>Acteur</th>
-                  <td mat-cell *matCellDef="let actor">
-                    <div class="actor-cell">
-                      @if (actor.profile_path) {
-                        <img [src]="movieService.getProfileUrl(actor.profile_path, 'w45')" class="actor-photo">
-                      }
-                      <span>{{ actor.name }}</span>
-                    </div>
-                  </td>
-                </ng-container>
-
-                <ng-container matColumnDef="character">
-                  <th mat-header-cell *matHeaderCellDef>Rôle</th>
-                  <td mat-cell *matCellDef="let actor">{{ actor.character }}</td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-
-              @if (actorDetails().length === 0) {
-                <button mat-raised-button color="primary" (click)="loadActorDetails()" [disabled]="isLoadingActors()" class="mt-3">
-                  @if (isLoadingActors()) { <mat-spinner diameter="20"></mat-spinner> }
-                  @else {
-                    <div class="d-flex align-items-center gap-2">
-                      <mat-icon>info</mat-icon> <span>Détails des acteurs principaux</span>
-                    </div>
-                  }
-                </button>
-              }
-            </div>
-          }
-
-          @if (actorDetails().length > 0) {
-            <div class="card">
-              <h4 class="m-0">Acteurs principaux</h4>
-              <div class="actors-grid">
-                @for (actor of actorDetails(); track actor.id) {
-                  <div class="actor-card">
-                    <img [src]="movieService.getProfileUrl(actor.profile_path, 'w185')" class="actor-profile">
-                    <h5>{{ actor.name }}</h5>
-                    <p class="actor-biography">{{ actor.biography }}</p>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (recommendationsResource.hasValue()) {
-            @let recommendations = recommendationsResource.value();
-            <div class="card">
-              <h4 class="m-0">Vous aimerez aussi</h4>
-              <div class="recommendations-container">
-                @for (movie of recommendations.results; track movie.id) {
-                  <div class="recommendation-card" (click)="showMovieDetails(movie.id)">
-                    @if (movie.poster_path) {
-                      <img [src]="movieService.getPosterUrl(movie.poster_path, 'w185')" [alt]="movie.title" class="recommendation-poster">
-                    } @else {
-                      <div class="recommendation-placeholder">Pas d'affiche</div>
-                    }
-                    <div class="recommendation-info">
-                      <h5>{{ movie.title }}</h5>
-                      <p class="recommendation-year">{{ movie.release_date | date:'yyyy' }}</p>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </main>
+    <!-- Synopsis -->
+    <div class="card bg-base-200 shadow">
+      <div class="card-body p-4 gap-2">
+        <h2 class="card-title text-base">Synopsis</h2>
+        <p class="text-sm text-base-content/80 leading-relaxed">{{ m.overview }}</p>
       </div>
     </div>
+
+    <app-movie-videos
+      [videos]="videos.value() ?? []"
+      [activeVideoIndex]="activeVideoIndex()"
+      [activeVideoUrl]="activeVideoUrl()"
+      (videoSelected)="selectVideo($event)" />
+
+    <!-- Studios -->
+    <div class="card bg-base-200 shadow">
+      <div class="card-body p-4 gap-3">
+        <h2 class="card-title text-base">Studios de production</h2>
+        <div class="flex flex-wrap gap-4 items-center">
+          @for (company of m.production_companies; track company.id) {
+            @if (company.logo_path) {
+              <img [src]="tmdbApi.getImageUrl(company.logo_path, 'w185')"
+                   [title]="company.name"
+                   class="h-8 object-contain opacity-70 dark:invert" />
+            } @else {
+              <span class="badge badge-ghost">{{ company.name }}</span>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <app-movie-cast
+      [credits]="credits.value() ?? null"
+      [visibleCast]="visibleCast()"
+      [visibleCrewDepts]="visibleCrewDepts()"
+      [activeTab]="activeTab()"
+      [showAllCast]="showAllCast()"
+      [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
+      (tabChange)="activeTab.set($event)"
+      (actorClicked)="openActorDetail($event)"
+      (showAllCastChange)="showAllCast.set(true)"
+      (showAllCrewChange)="showAllCrew.set(true)" />
+
+    <app-movie-recommendations
+      [recommendations]="recommendations.value() ?? []"
+      (movieClicked)="showMovieDetails($event)" />
+
   </div>
-} @else if (movieResource.isLoading()) {
-  <div class="loading-state">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p>Chargement du film...</p>
-  </div>
+
+  <!-- Modal acteur -->
+  @if (selectedActor(); as actor) {
+    <div class="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+         (click)="closeActorDetail()">
+      <div class="bg-base-100 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md max-h-[85vh] overflow-y-auto shadow-2xl"
+           (click)="$event.stopPropagation()">
+        <div class="flex justify-center pt-3 pb-1 sm:hidden">
+          <div class="w-10 h-1 rounded-full bg-base-content/20"></div>
+        </div>
+        <div class="p-5 flex flex-col gap-4">
+          <div class="flex items-center gap-4">
+            @if (actor.profile_path) {
+              <div class="avatar shrink-0">
+                <div class="w-20 rounded-xl shadow">
+                  <img [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w185')" [alt]="actor.name" />
+                </div>
+              </div>
+            }
+            <div class="flex flex-col gap-1 min-w-0">
+              <h2 class="font-bold text-lg leading-tight">{{ actor.name }}</h2>
+              @if (actor.birthday) {
+                <span class="text-xs text-base-content/50">
+                  Né(e) le {{ actor.birthday | date:'d MMMM yyyy' }}
+                </span>
+              }
+              @if (actor.place_of_birth) {
+                <span class="text-xs text-base-content/50 truncate">📍 {{ actor.place_of_birth }}</span>
+              }
+              @if (actor.deathday) {
+                <span class="text-xs text-error/70">
+                  Décédé(e) le {{ actor.deathday | date:'d MMMM yyyy' }}
+                </span>
+              }
+            </div>
+          </div>
+          @if (actor.biography) {
+            <p class="text-sm text-base-content/70 leading-relaxed">{{ actor.biography }}</p>
+          } @else {
+            <p class="text-sm text-base-content/40 italic">Aucune biographie disponible.</p>
+          }
+          @if (actor.imdb_id) {
+            <a [href]="'https://www.imdb.com/name/' + actor.imdb_id" target="_blank"
+               class="btn btn-outline btn-sm self-start gap-2">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              Voir sur IMDb
+            </a>
+          }
+          <button class="btn btn-ghost btn-sm self-end" (click)="closeActorDetail()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (isLoadingActorDetail()) {
+    <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  }
 }

@@ -1,0 +1,128 @@
+import { Injectable, inject } from '@angular/core';
+import { MovieEntity } from '@models/entities/movie.entity';
+import { UserMetadata } from '@models/entities/user-metadata';
+import { GenreEntity } from '@models/entities/genre.entity';
+import { UnresolvedMovieEntity } from '@models/entities/unresolved-movie.entity';
+import { liveQuery } from 'dexie';
+import { from, Observable } from 'rxjs';
+import {AppDb} from '@services/database-service';
+import {Genre} from '@models/common';
+
+@Injectable({ providedIn: 'root' })
+export class MovieRepository {
+
+  private db = inject(AppDb);
+
+  // ============ MOVIES ============
+
+  getAllMovies$(): Observable<MovieEntity[]> {
+    return from(liveQuery(() => this.db.movies.toArray()));
+  }
+
+  async getMovieByTmdbId(tmdbId: number): Promise<MovieEntity | undefined> {
+    return this.db.movies.where('tmdbId').equals(tmdbId).first();
+  }
+
+  async upsertMovie(data: Omit<MovieEntity, 'id'>): Promise<void> {
+    const existing = await this.getMovieByTmdbId(data.tmdbId);
+    if (!existing) {
+      await this.db.movies.add(data);
+    }
+  }
+
+  // ============ USER METADATA ============
+
+  getAllMetadata$(): Observable<UserMetadata[]> {
+    return from(liveQuery(() => this.db.userMetadata.toArray()));
+  }
+
+  getMetadataByTmdbId$(tmdbId: number): Observable<UserMetadata | undefined> {
+    return from(liveQuery(() =>
+      this.db.userMetadata.where('tmdbId').equals(tmdbId).first()
+    ));
+  }
+
+  async getMetadataByTmdbId(tmdbId: number): Promise<UserMetadata | undefined> {
+    return this.db.userMetadata.where('tmdbId').equals(tmdbId).first();
+  }
+
+  getOwnedTmdbIds$(): Observable<Set<number>> {
+    return from(liveQuery(() =>
+      this.db.userMetadata
+        .filter(m => m.isOwned)
+        .toArray()
+        .then(metas => new Set(metas.map(m => m.tmdbId)))
+    ));
+  }
+
+  getWatchlistTmdbIds$(): Observable<Set<number>> {
+    return from(liveQuery(() =>
+      this.db.userMetadata
+        .filter(m => !m.isWatched)
+        .toArray()
+        .then(metas => new Set(metas.map(m => m.tmdbId)))
+    ));
+  }
+
+  async upsertMetadata(data: Omit<UserMetadata, 'id'>): Promise<void> {
+    const existing = await this.getMetadataByTmdbId(data.tmdbId);
+    if (existing?.id) {
+      await this.db.userMetadata.update(existing.id, data);
+    } else {
+      await this.db.userMetadata.add(data);
+    }
+  }
+
+  async updateMetadata(tmdbId: number, changes: Partial<UserMetadata>): Promise<void> {
+    const existing = await this.getMetadataByTmdbId(tmdbId);
+    if (existing?.id) {
+      await this.db.userMetadata.update(existing.id, changes);
+    }
+  }
+
+  // ============ GENRES ============
+
+  getAllGenres$(): Observable<GenreEntity[]> {
+    return from(liveQuery(() => this.db.genres.toArray()));
+  }
+
+  async upsertGenres(genres: Genre[]): Promise<void> {
+    await this.db.genres.bulkPut(
+      genres.map(g => ({
+        id: `genre-${g.id}`,
+        tmdbId: g.id,
+        name: g.name
+      }))
+    );
+  }
+
+  // ============ UNRESOLVED MOVIES ============
+
+  getAllUnresolved$(): Observable<UnresolvedMovieEntity[]> {
+    return from(liveQuery(() => this.db.unresolvedMovies.toArray()));
+  }
+
+  async addUnresolved(data: Omit<UnresolvedMovieEntity, 'id'>): Promise<void> {
+    await this.db.unresolvedMovies.add(data);
+  }
+
+  async deleteUnresolved(id: string): Promise<void> {
+    await this.db.unresolvedMovies.delete(id);
+  }
+
+  // ============ WIPE ============
+
+  async wipeAll(): Promise<void> {
+    await this.db.transaction('rw',
+      [this.db.movies, this.db.userMetadata, this.db.unresolvedMovies, this.db.genres],
+      async () => {
+        await Promise.all([
+          this.db.movies.clear(),
+          this.db.userMetadata.clear(),
+          this.db.unresolvedMovies.clear(),
+          this.db.genres.clear()
+        ]);
+      }
+    );
+  }
+}

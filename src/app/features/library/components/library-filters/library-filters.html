@@ -1,0 +1,151 @@
+<!-- Barre de recherche toujours visible -->
+<div class="flex flex-col gap-3 mb-4">
+  <label class="input input-bordered flex items-center gap-2 w-full">
+    <i class="fa-solid fa-magnifying-glass opacity-40 text-sm"></i>
+    <input
+      type="text"
+      class="grow text-sm"
+      placeholder="Rechercher dans ma collection..."
+      [value]="searchTerm()"
+      (input)="searchChange.emit($any($event.target).value)"
+    />
+    @if (searchTerm()) {
+      <button class="btn btn-ghost btn-xs p-0" (click)="searchChange.emit('')">
+        <i class="fa-solid fa-xmark opacity-50"></i>
+      </button>
+    }
+  </label>
+
+  <!-- Chips filtres actifs + bouton drawer -->
+  <div class="flex items-center gap-2">
+
+    <div class="flex gap-2 overflow-x-auto flex-1 no-scrollbar pb-0.5">
+      @for (genre of genres(); track genre.tmdbId) {
+        @if (isGenreSelected(genre.tmdbId)) {
+          <div class="badge badge-secondary gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
+               (click)="removeGenre.emit(genre.tmdbId)">
+            {{ genre.name }} <i class="fa-solid fa-xmark text-xs ml-1"></i>
+          </div>
+        }
+      }
+      @for (decade of selectedDecades(); track decade) {
+        <div class="badge badge-accent gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
+             (click)="decadeToggle.emit(decade)">
+          {{ decade }}s <i class="fa-solid fa-xmark text-xs ml-1"></i>
+        </div>
+      }
+      @if (startYear() || endYear()) {
+        <div class="badge badge-accent gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
+             (click)="clearYears.emit()">
+          {{ startYear() || minYear() }}–{{ endYear() || maxYear() }}
+          <i class="fa-solid fa-xmark text-xs ml-1"></i>
+        </div>
+      }
+    </div>
+
+    <button class="btn btn-sm shrink-0 gap-2"
+            [class.btn-primary]="activeFiltersCount() > 0"
+            [class.btn-outline]="activeFiltersCount() === 0"
+            onclick="document.getElementById('filter-drawer').checked = true">
+      <i class="fa-solid fa-sliders"></i>
+      <span class="hidden sm:inline">Filtres</span>
+      @if (activeFiltersCount() > 0) {
+        <span class="badge badge-sm">{{ activeFiltersCount() }}</span>
+      }
+    </button>
+
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="drawer drawer-end">
+  <input id="filter-drawer" type="checkbox" class="drawer-toggle" />
+  <div class="drawer-side z-50">
+    <label for="filter-drawer" class="drawer-overlay"></label>
+
+    <div class="bg-base-100 min-h-full w-80 p-5 flex flex-col gap-5 shadow-2xl">
+
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Filtres</h3>
+        <div class="flex items-center gap-2">
+          @if (activeFiltersCount() > 0) {
+            <button class="btn btn-ghost btn-xs text-error" (click)="reset.emit()">
+              Tout effacer
+            </button>
+          }
+          <label for="filter-drawer" class="btn btn-ghost btn-sm btn-circle">
+            <i class="fa-solid fa-xmark"></i>
+          </label>
+        </div>
+      </div>
+
+      <div class="divider my-0"></div>
+
+      <!-- Genres -->
+      <div class="flex flex-col gap-3">
+        <span class="text-xs font-bold uppercase tracking-widest opacity-50">Genres</span>
+        <div class="flex flex-wrap gap-2">
+          @for (genre of genres(); track genre.tmdbId) {
+            <button
+              class="btn btn-xs"
+              [class.btn-primary]="isGenreSelected(genre.tmdbId)"
+              [class.btn-outline]="!isGenreSelected(genre.tmdbId)"
+              (click)="genreToggle.emit(genre.tmdbId)">
+              {{ genre.name }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="divider my-0"></div>
+
+      <!-- Décennies -->
+      <div class="flex flex-col gap-3">
+        <span class="text-xs font-bold uppercase tracking-widest opacity-50">Décennies</span>
+        <div class="flex flex-wrap gap-2">
+          @for (decade of decadeButtons(); track decade) {
+            <button
+              class="btn btn-xs"
+              [class.btn-primary]="isDecadeSelected(decade)"
+              [class.btn-outline]="!isDecadeSelected(decade)"
+              (click)="decadeToggle.emit(decade)">
+              {{ decade }}s
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Slider années -->
+      @if (selectedDecades().length === 0) {
+        <div class="divider my-0"></div>
+        <div class="flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase tracking-widest opacity-50">Années</span>
+            <span class="font-mono text-xs opacity-70">
+              {{ startYear() || minYear() }} – {{ endYear() || maxYear() }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <input type="range"
+                   [min]="minYear()" [max]="maxYear()" step="1"
+                   [value]="startYear() || minYear()"
+                   class="range range-primary range-sm"
+                   (input)="startYearChange.emit(+$any($event.target).value)" />
+            <input type="range"
+                   [min]="minYear()" [max]="maxYear()" step="1"
+                   [value]="endYear() || maxYear()"
+                   class="range range-primary range-sm"
+                   (input)="endYearChange.emit(+$any($event.target).value)" />
+          </div>
+        </div>
+      }
+
+      <div class="mt-auto">
+        <label for="filter-drawer" class="btn btn-primary w-full">
+          Voir {{ filteredMoviesCount() }} films
+        </label>
+      </div>
+
+    </div>
+  </div>
+</div>

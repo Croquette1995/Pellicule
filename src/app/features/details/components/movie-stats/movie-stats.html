@@ -1,0 +1,24 @@
+<div class="stats stats-horizontal shadow w-full overflow-x-auto">
+  <div class="stat place-items-center p-3">
+    <div class="stat-title text-xs">Note</div>
+    <div class="stat-value text-lg text-warning">{{ movie().vote_average.toFixed(1) }}</div>
+    <div class="stat-desc">⭐ /10</div>
+  </div>
+  <div class="stat place-items-center p-3">
+    <div class="stat-title text-xs">Durée</div>
+    <div class="stat-value text-lg">{{ movie().runtime }}</div>
+    <div class="stat-desc">minutes</div>
+  </div>
+  <div class="stat place-items-center p-3">
+    <div class="stat-title text-xs">Statut</div>
+    <div class="stat-value text-sm">
+      <span class="badge badge-outline">{{ movie().status }}</span>
+    </div>
+  </div>
+  <div class="stat place-items-center p-3">
+    <div class="stat-title text-xs">Budget</div>
+    <div class="stat-value text-sm">
+      {{ movie().budget | currency:'USD':'symbol':'1.0-0' }}
+    </div>
+  </div>
+</div>

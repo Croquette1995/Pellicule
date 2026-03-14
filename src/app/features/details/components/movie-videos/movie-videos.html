@@ -1,0 +1,35 @@
+@if (videos().length > 0) {
+  <div class="card bg-base-200 shadow">
+    <div class="card-body p-4 gap-3">
+      <h2 class="card-title text-base">Vidéos</h2>
+
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
+        @for (v of videos(); track v.id; let i = $index) {
+          <button
+            class="btn btn-sm shrink-0 gap-1 transition-all"
+            [class.btn-primary]="activeVideoIndex() === i"
+            [class.btn-ghost]="activeVideoIndex() !== i"
+            (click)="videoSelected.emit(i)">
+            <i [class]="activeVideoIndex() === i ? 'fa-solid fa-pause' : 'fa-solid fa-play'"></i>
+            <span class="max-w-[120px] truncate text-xs">{{ v.name }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-black">
+        @if (activeVideoUrl()) {
+          <iframe [src]="activeVideoUrl()!"
+                  class="w-full h-full"
+                  frameborder="0"
+                  allowfullscreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+          </iframe>
+        } @else {
+          <div class="w-full h-full flex items-center justify-center">
+            <span class="loading loading-spinner loading-md text-primary"></span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

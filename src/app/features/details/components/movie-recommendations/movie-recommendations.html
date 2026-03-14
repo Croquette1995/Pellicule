@@ -1,0 +1,27 @@
+@if (recommendations().length > 0) {
+  <div class="card bg-base-200 shadow">
+    <div class="card-body p-4 gap-3">
+      <h2 class="card-title text-base">Vous aimerez aussi</h2>
+      <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+        @for (movie of recommendations(); track movie.id) {
+          <div class="shrink-0 w-28 cursor-pointer group"
+               (click)="movieClicked.emit(movie.id)">
+            <div class="rounded-xl overflow-hidden shadow group-hover:scale-105 transition-transform duration-200">
+              @if (movie.poster_path) {
+                <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+                     [alt]="movie.title"
+                     class="w-full aspect-[2/3] object-cover" />
+              } @else {
+                <div class="w-full aspect-[2/3] bg-base-300 flex items-center justify-center">
+                  <span class="text-xs text-center px-1 opacity-40">Pas d'affiche</span>
+                </div>
+              }
+            </div>
+            <p class="text-xs font-medium mt-1 line-clamp-2 leading-tight">{{ movie.title }}</p>
+            <p class="text-xs text-base-content/40">{{ movie.release_date | date:'yyyy' }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

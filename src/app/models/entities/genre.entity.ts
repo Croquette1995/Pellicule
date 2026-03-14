@@ -1,4 +1,5 @@
 export interface GenreEntity {
-  id: number;
+  id?: string;
+  tmdbId: number;
   name: string;
 }

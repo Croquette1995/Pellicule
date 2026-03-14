@@ -1,5 +1,8 @@
-import { Component, signal } from '@angular/core';
+import {Component, inject, Signal, signal} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import {AppDb} from '@services/database-service';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {liveQuery} from 'dexie';
 
 @Component({
   selector: 'app-navbar',
@@ -9,7 +12,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {
+  private dbService = inject(AppDb);
+
   isNavbarCollapsed = signal(false);
+
+  protected unresolvedMovieNotification : Signal<number> = toSignal(
+    liveQuery(() => this.dbService.unresolvedMovies.count()), {
+      initialValue: 0
+    })
 
   toggleNavbar() {
     this.isNavbarCollapsed.update(collapsed => !collapsed);

@@ -1,12 +1,10 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './features/home/home';
-import { TestComponent } from './features/test/test';
-import { DetailsComponent } from './features/details/details';
 
 export const routes: Routes = [
   {
     path: '',
-    component: HomeComponent,
+    // On utilise loadComponent au lieu de component
+    loadComponent: () => import('./features/home/home').then(m => m.HomeComponent),
     data: { breadcrumb: 'Home' }
   },
   {
@@ -15,19 +13,21 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: TestComponent
+        loadComponent: () => import('./features/films/films').then(m => m.Films)
       },
-      {
-        path: 'details/:id',
-        component: DetailsComponent,
-        data: { breadcrumb: 'Details' }
-      }
     ]
   },
   {
+    path: 'films/details/:id',
+    loadComponent: () => import('./features/details/details').then(m => m.DetailsComponent)
+  },
+  // Tes routes déjà optimisées
+  {
     path: 'library',
-    loadComponent: () => import("./features/library/library").then(m => m.Library), 
-    data: { breadcrumb: 'Library' }
+    loadComponent: () => import("./features/library/library").then(m => m.Library),
+  },
+  {
+    path: 'unresolved',
+    loadComponent: () => import("./features/unresolved-movies/unresolved-movies").then(m => m.UnresolvedMovies),
   }
-
 ];

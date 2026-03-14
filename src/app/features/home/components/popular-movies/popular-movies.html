@@ -1,0 +1,64 @@
+<h2 class="flex items-center gap-3 text-2xl font-bold px-4 mb-2">
+  Films Populaires
+  <span class="badge badge-primary badge-sm">Tendance</span>
+</h2>
+
+@if (resource().isLoading()) {
+  <div class="flex justify-center p-6">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+}
+
+@if (resource().error()) {
+  <div class="alert alert-error mx-4">
+    Impossible de charger les films.
+    <button class="btn btn-sm" (click)="resource().reload()">Réessayer</button>
+  </div>
+}
+
+@if (resource().hasValue()) {
+  <div class="flex flex-row gap-6 p-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+    @for (movie of resource().value(); track movie.id) {
+      <div class="card card-side bg-base-100 shadow-xl w-4/5 shrink-0 h-64 snap-center border border-base-300">
+        <figure class="w-1/3 h-full">
+          <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
+               [alt]="movie.title"
+               class="object-cover h-full w-full" />
+        </figure>
+        <div class="card-body w-2/3 p-4 justify-between">
+          <div>
+            <div class="flex justify-between items-start gap-2">
+              <h2 class="card-title text-sm lg:text-base leading-tight line-clamp-2">{{ movie.title }}</h2>
+              <div class="badge badge-secondary text-xs font-bold">
+                {{ movie.vote_average | number:'1.1-1' }}
+              </div>
+            </div>
+            <p class="text-xs text-base-content/60 mt-1 italic">{{ movie.release_date | date:'yyyy' }}</p>
+            <p class="text-xs mt-3 line-clamp-3 leading-relaxed">
+              {{ movie.overview || 'Aucun synopsis disponible.' }}
+            </p>
+            <div class="flex flex-nowrap gap-1 overflow-x-auto scrollbar-hide mt-2">
+              @for (id of movie.genre_ids; track id) {
+                @if (movieService.genresMap().get(id); as name) {
+                  <span class="badge badge-ghost badge-xs text-[9px] uppercase font-extrabold text-white border-none bg-black/40 backdrop-blur-md whitespace-nowrap">
+                    {{ name }}
+                  </span>
+                }
+              }
+            </div>
+          </div>
+          <div class="card-actions justify-end">
+            <button class="btn btn-primary btn-xs sm:btn-sm"
+                    (click)="movieService.navigateToMovie(movie.id)">
+              Détails
+            </button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      @if (!resource().isLoading()) {
+        <div class="alert alert-info">Aucun film trouvé.</div>
+      }
+    }
+  </div>
+}

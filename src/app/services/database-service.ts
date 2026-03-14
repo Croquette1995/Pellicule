@@ -5,6 +5,9 @@ import { ActorEntity } from '../models/entities/actor.entity';
 import { MovieCast } from '../models/entities/movie-cast.entity';
 import { UserMetadata } from '../models/entities/user-metadata';
 import { GenreEntity } from '../models/entities/genre.entity';
+import {dexieCloud} from 'dexie-cloud-addon';
+import * as cloudConfig from '../../../dexie-cloud.json';
+import {UnresolvedMovieEntity} from '../models/entities/unresolved-movie.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -16,26 +19,26 @@ export class AppDb extends Dexie {
   genres!: Table<GenreEntity>;
   movieCast!: Table<MovieCast>;
   userMetadata!: Table<UserMetadata>;
+  unresolvedMovies!: Table<UnresolvedMovieEntity>;
 
   constructor() {
-    super('MyCinemaDB');
-    
-    // Définition des index (les champs sur lesquels on pourra faire des .where())
-    // this.version(1).stores({
-    //   movies: 'id, title',
-    //   actors: 'id, name',
-    //   movieCast: 'compositeKey, movieId, actorId',
-    //   userMetadata: 'movieId, isOwned, isWatched, filePath'
-    // });
+    super('MyCinemaDB', {addons : [dexieCloud]});
 
-    this.version(2).stores({ // On incrémente la version !
-      movies: 'id, title, *genreIds', // L'astérisque permet de chercher à l'intérieur du tableau
-      genres: 'id, name',
-      actors: 'id, name',
-      movieCast: 'compositeKey, movieId, actorId',
-      userMetadata: 'movieId, isOwned, isWatched, filePath'
+
+    this.version(23).stores({ // On incrémente la version !
+      movies: '@id, tmdbId, title, *genreIds', // L'astérisque permet de chercher à l'intérieur du tableau
+      genres: '@id, tmdbId, name',
+      actors: '@id, tmdbId, name',
+      movieCast: '@compositeKey, tmdbId, movieId, actorId',
+      userMetadata: '@id, tmdbId, isOwned, isWatched, filePath',
+      unresolvedMovies: '@id, fileName, title, year'
+    });
+
+    this.cloud.configure({
+      databaseUrl: cloudConfig.dbUrl,
+      requireAuth: true
     });
   }
 
-  
+
 }

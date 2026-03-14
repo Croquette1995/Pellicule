@@ -1,0 +1,78 @@
+@if (isLoading()) {
+  <div class="flex justify-center p-4">
+    <span class="loading loading-dots loading-md text-primary"></span>
+  </div>
+} @else if (providers(); as p) {
+  <div class="card bg-base-200 border border-base-300 shadow-sm">
+    <div class="card-body p-4 gap-4">
+
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-sm flex items-center gap-2">
+          🇧🇪 Disponible en Belgique
+        </h2>
+        <a [href]="p.link" target="_blank" class="btn btn-ghost btn-xs gap-1 text-primary">
+          JustWatch
+          <i class="fa-solid fa-arrow-up-right-from-square !text-sm !w-4 !h-4"></i>
+        </a>
+      </div>
+
+      <div class="divider my-0"></div>
+
+      @if (p.flatrate?.length) {
+        <div class="flex flex-col gap-2">
+          <span class="text-[10px] uppercase font-bold tracking-widest text-base-content/40">Abonnement</span>
+          <div class="flex flex-wrap gap-2">
+            @for (provider of p.flatrate; track provider.provider_id) {
+              <div class="tooltip tooltip-bottom" [attr.data-tip]="provider.provider_name">
+                <img [src]="'https://image.tmdb.org/t/p/original' + provider.logo_path"
+                     [alt]="provider.provider_name"
+                     class="w-10 h-10 rounded-xl shadow hover:scale-110 transition-transform" />
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (p.rent?.length) {
+        <div class="flex flex-col gap-2">
+          <span class="text-[10px] uppercase font-bold tracking-widest text-base-content/40">Location</span>
+          <div class="flex flex-wrap gap-2">
+            @for (provider of p.rent; track provider.provider_id) {
+              <div class="tooltip tooltip-bottom" [attr.data-tip]="provider.provider_name">
+                <img [src]="'https://image.tmdb.org/t/p/original' + provider.logo_path"
+                     [alt]="provider.provider_name"
+                     class="w-10 h-10 rounded-xl shadow hover:scale-110 transition-transform" />
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (p.buy?.length) {
+        <div class="flex flex-col gap-2">
+          <span class="text-[10px] uppercase font-bold tracking-widest text-base-content/40">Achat</span>
+          <div class="flex flex-wrap gap-2">
+            @for (provider of p.buy; track provider.provider_id) {
+              <div class="tooltip tooltip-bottom" [attr.data-tip]="provider.provider_name">
+                <img [src]="'https://image.tmdb.org/t/p/original' + provider.logo_path"
+                     [alt]="provider.provider_name"
+                     class="w-10 h-10 rounded-xl shadow hover:scale-110 transition-transform" />
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (!p.flatrate?.length && !p.rent?.length && !p.buy?.length) {
+        <p class="text-xs text-base-content/50 italic text-center py-2">
+          Non disponible en streaming ou VOD pour le moment.
+        </p>
+      }
+
+    </div>
+  </div>
+} @else {
+  <div class="alert text-xs text-base-content/40 justify-center">
+    Aucune disponibilité trouvée pour la Belgique.
+  </div>
+}

@@ -1,77 +1,148 @@
-import { Component, inject, signal, input, resource } from '@angular/core';
-import { MovieService } from '../../services/movie';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
-import { PersonDetails } from '../../models/person';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { Component, inject, signal, input, computed, effect } from '@angular/core';
+import { MovieService } from '@services/movie';
+import { TmdbApi } from '@services/api/tmdb-api.service';
+import { DatePipe } from '@angular/common';
+import { PersonDetails, Crew } from '@models/person';
+import { SafeResourceUrl } from '@angular/platform-browser';
+import { WatchProvider } from './components/watch-provider/watch-provider';
+import { MovieStatus } from '../shared/movie-status/movie-status';
+import { MovieHero } from './components/movie-hero/movie-hero';
+import { MovieStats } from './components/movie-stats/movie-stats';
+import { MovieVideos } from './components/movie-videos/movie-videos';
+import { MovieCast } from './components/movie-cast/movie-cast';
+import { MovieRecommendations } from './components/movie-recommendations/movie-recommendations';
 
 @Component({
   selector: 'app-details',
   standalone: true,
   imports: [
-    CurrencyPipe, DatePipe, MatProgressSpinnerModule,
-    MatCardModule, MatIconModule, MatButtonModule, MatTableModule
+    DatePipe,
+    WatchProvider, MovieStatus,
+    MovieHero, MovieStats,
+    MovieVideos, MovieCast,
+    MovieRecommendations
   ],
   templateUrl: './details.html',
   styleUrl: './details.scss',
 })
 export class DetailsComponent {
   protected movieService = inject(MovieService);
-  private router = inject(Router);
+  protected tmdbApi = inject(TmdbApi);
 
-  // Signal Input provenant du Router (Angular 21)
   id = input.required<string>();
+  movieId = computed(() => Number(this.id()));
 
-  // Ressource pour les détails du film
-  movieResource = resource({
-    params: () => ({ id: this.id() }),
-    loader: ({ params }) => firstValueFrom(this.movieService.getDetailsMovie(Number(params.id)))
+  private syncMovieId = effect(() => {
+    this.movieService.currentMovieId.set(this.movieId());
   });
 
-  // Ressource pour le casting
-  creditsResource = resource({
-    params: () => ({ id: this.id() }),
-    loader: ({ params }) => firstValueFrom(this.movieService.getMovieCast(Number(params.id)))
+  // ============ ALIASES RESOURCES ============
+  protected movie = this.movieService.movieDetailsResource;
+  protected credits = this.movieService.movieCreditsResource;
+  protected recommendations = this.movieService.movieRecommendationsResource;
+  protected videos = this.movieService.movieVideosResource;
+  protected watchProviders = this.movieService.watchProvidersResource;
+
+  // ============ VIDÉOS ============
+  activeVideoIndex = signal<number>(0);
+  activeVideoUrl = signal<SafeResourceUrl | null>(null);
+
+  private initVideoEffect = effect(() => {
+    if (!this.videos.hasValue()) return;
+    const v = this.videos.value();
+    if (v && v.length > 0 && this.activeVideoUrl() === null) {
+      this.activeVideoUrl.set(this.tmdbApi.getSafeVideoUrl(v[0].key));
+    }
   });
 
-  // Ressource pour les recommandations de films
-  recommendationsResource = resource({
-    params: () => ({ id: this.id() }),
-    loader: ({ params }) => firstValueFrom(this.movieService.getMovieRecommendations(Number(params.id)))
+  selectVideo(index: number): void {
+    if (index === this.activeVideoIndex()) return;
+    this.activeVideoUrl.set(null);
+    this.activeVideoIndex.set(index);
+    setTimeout(() => {
+      const v = this.videos.value();
+      if (v?.[index]) {
+        this.activeVideoUrl.set(this.tmdbApi.getSafeVideoUrl(v[index].key));
+      }
+    }, 50);
+  }
+
+  // ============ CASTING ============
+  activeTab = signal<'cast' | 'crew'>('cast');
+  showAllCast = signal(false);
+  showAllCrew = signal(false);
+
+  visibleCast = computed(() => {
+    const cast = this.credits.value()?.cast ?? [];
+    return this.showAllCast() ? cast : cast.slice(0, 10);
   });
 
-  // Signal pour les détails des acteurs (chargement manuel au clic)
-  actorDetails = signal<PersonDetails[]>([]);
-  isLoadingActors = signal(false);
+  private readonly CREW_PRIORITY = [
+    'Directing', 'Writing', 'Production',
+    'Music', 'Cinematography', 'Editing'
+  ];
 
-  displayedColumns: string[] = ['actor', 'character'];
+  crewByDepartment = computed((): { department: string; members: Crew[]; priority: boolean }[] => {
+    const crew = this.credits.value()?.crew ?? [];
+    if (!crew.length) return [];
 
-  async loadActorDetails() {
-    // Utilisation de hasValue() comme type guard
-    if (!this.creditsResource.hasValue()) return;
+    const deduped = new Map<string, Crew>();
+    for (const member of crew) {
+      const key = `${member.id}-${member.department}`;
+      if (deduped.has(key)) {
+        const existing = deduped.get(key)!;
+        deduped.set(key, { ...existing, job: `${existing.job}, ${member.job}` });
+      } else {
+        deduped.set(key, { ...member });
+      }
+    }
 
-    const cast = this.creditsResource.value().cast;
-    this.isLoadingActors.set(true);
+    const grouped = new Map<string, Crew[]>();
+    for (const member of deduped.values()) {
+      if (!grouped.has(member.department)) grouped.set(member.department, []);
+      grouped.get(member.department)!.push(member);
+    }
 
+    const priorityDepts = this.CREW_PRIORITY.filter(d => grouped.has(d));
+    const otherDepts = [...grouped.keys()]
+      .filter(d => !this.CREW_PRIORITY.includes(d)).sort();
+
+    return [...priorityDepts, ...otherDepts].map(dept => ({
+      department: dept,
+      members: grouped.get(dept)!,
+      priority: this.CREW_PRIORITY.includes(dept),
+    }));
+  });
+
+  visibleCrewDepts = computed(() => {
+    const all = this.crewByDepartment();
+    return this.showAllCrew() ? all : all.filter(d => d.priority);
+  });
+
+  hiddenCrewDeptsCount = computed(() =>
+    this.crewByDepartment().filter(d => !d.priority).length
+  );
+
+  // ============ MODAL ACTEUR ============
+  selectedActor = signal<PersonDetails | null>(null);
+  isLoadingActorDetail = signal(false);
+
+  async openActorDetail(actorId: number): Promise<void> {
+    this.isLoadingActorDetail.set(true);
     try {
-      const topFive = cast.slice(0, 5);
-      const details = await Promise.all(
-        topFive.map(actor => firstValueFrom(this.movieService.getActorDetails(actor.id)))
-      );
-      this.actorDetails.set(details);
-    } catch (e) {
-      console.error("Erreur chargement acteurs", e);
+      const details = await this.movieService.getPersonDetails(actorId);
+      this.selectedActor.set(details);
     } finally {
-      this.isLoadingActors.set(false);
+      this.isLoadingActorDetail.set(false);
     }
   }
 
-  showMovieDetails(movieId: number) {
-    this.router.navigate(['/films/details', movieId]);
+  closeActorDetail(): void {
+    this.selectedActor.set(null);
+  }
+
+  // ============ NAVIGATION ============
+  showMovieDetails(movieId: number): void {
+    this.movieService.navigateToMovie(movieId);
   }
 }

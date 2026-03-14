@@ -1,0 +1,79 @@
+<div class="p-6 max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold italic underline decoration-primary">Films à identifier</h1>
+    <div class="badge badge-secondary p-4">{{ unresolvedMoviesResource.value()!.length }} fichiers restants</div>
+  </div>
+
+  @if (unresolvedMoviesResource.isLoading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else if (unresolvedMoviesResource.value()!.length === 0) {
+    <div class="hero bg-base-200 rounded-box py-20">
+      <div class="hero-content text-center">
+        <div class="max-w-md">
+          <h2 class="text-2xl font-bold text-success">Tout est propre !</h2>
+          <p class="py-6">Tous vos fichiers ont été associés à un film.</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="grid gap-8">
+    @for (item of unresolvedMoviesResource.value(); track item.id) {
+      <div class="card bg-base-100 shadow-xl border border-base-300">
+        <div class="card-body">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="card-title text-error italic">
+                <span class="font-mono text-sm opacity-70">Fichier :</span> {{ item.filename }}
+              </h2>
+              <p class="text-sm opacity-60">Interprété comme : <strong>{{ item.title }}</strong> ({{ item.year || 'Année inconnue' }})</p>
+            </div>
+
+            <div class="join">
+              <input #manualQuery class="input input-bordered join-item input-sm" placeholder="Recherche manuelle..."/>
+              <button class="btn btn-primary join-item btn-sm"
+                      (click)="movieService.searchQuery.set(manualQuery.value)">
+                🔍
+              </button>
+            </div>
+          </div>
+
+          <div class="divider">Suggestions TMDB</div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @for (movie of getMergedSuggestions(item); track movie.id) {
+              <div class="flex bg-base-200 rounded-lg overflow-hidden border border-transparent hover:border-primary transition-all">
+                <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
+                     class="w-16 h-24 object-cover bg-neutral"
+                     [alt]="movie.title">
+
+                <div class="p-3 flex flex-col justify-between flex-1">
+                  <div>
+                    <h3 class="font-bold text-sm leading-tight line-clamp-1">{{ movie.title }}</h3>
+                    <span class="text-xs opacity-50">{{ movie.release_date | date:'yyyy' }}</span>
+                  </div>
+
+                  @if(isAlreadyInDb(movie.id)) {
+                    <div class="badge badge-warning gap-2 text-[10px] mt-1">
+                      ⚠️ Déjà en base
+                    </div>
+                  }
+
+                  <button class="btn btn-xs btn-outline btn-success mt-2" (click)="confirmSelection(item, movie)">
+                    Choisir ce film
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <div class="col-span-full text-center py-4 italic opacity-40 text-sm">
+                Aucune suggestion trouvée pour ce titre.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

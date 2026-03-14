@@ -1,73 +1,82 @@
-<!--
-<div class="d-flex align-items-center justify-content-end gap-3 text-white">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between w-full py-2 px-1">
 
-    <mat-paginator
-        [length]="length()"
-        [pageSize]="pageSize()"
-        [pageIndex]="pageIndex()"
-        [pageSizeOptions]="pageSizeOptions()"
-        [showFirstLastButtons]="showFirstLastButtons()"
-        (page)="handlePageEvent($event)"
-        class="bg-transparent">
-    </mat-paginator>
+  <!-- Infos + taille de page -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
 
-    <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted">Aller à :</span>
-        <mat-select
-            [value]="pageIndex() + 1"
-            (selectionChange)="handlePageSelectChange($event.value)"
-            style="width: 70px; border: 1px solid #444; padding: 2px 5px; border-radius: 4px;">
+    <!-- Résumé -->
+    <span class="text-sm text-base-content/60">
+      {{ startItem }}–{{ endItem }} sur {{ length() }}
+    </span>
 
-            @for (p of pageList(); track p) {
-                <mat-option [value]="p">
-                    {{ p }}
-                </mat-option>
-            }
-        </mat-select>
-    </div>
-
-    <div class="small text-muted">
-    / {{ totalPages() }} pages
-    </div>
-</div>-->
-
-<!-- ============================================
-     PAGINATOR.HTML - Migration Open Props
-     ============================================ -->
-
-<div class="paginator-wrapper">
-  <!-- Paginator Material (gardé tel quel) -->
-  <mat-paginator
-    [length]="length()"
-    [pageSize]="pageSize()"
-    [pageIndex]="pageIndex()"
-    [pageSizeOptions]="pageSizeOptions()"
-    [showFirstLastButtons]="showFirstLastButtons()"
-    (page)="handlePageEvent($event)"
-    class="bg-transparent paginator-main">
-  </mat-paginator>
-
-  <!-- Contrôles personnalisés -->
-  <div class="paginator-controls">
-    <!-- Sélecteur de page -->
-    <div class="flex-center gap-2">
-      <span class="card-subtitle-sm">Aller à :</span>
-
-      <mat-select
-        [value]="pageIndex() + 1"
-        (selectionChange)="handlePageSelectChange($event.value)"
-        class="page-selector">
-        @for (p of pageList(); track p) {
-          <mat-option [value]="p">
-            {{ p }}
-          </mat-option>
+    <!-- Lignes par page -->
+    <div class="flex items-center gap-2">
+      <span class="text-sm text-base-content/60 whitespace-nowrap">Lignes :</span>
+      <select
+        class="select select-bordered select-sm w-20"
+        [value]="pageSize()"
+        (change)="changePageSize($event)">
+        @for (opt of pageSizeOptions(); track opt) {
+          <option [value]="opt">{{ opt }}</option>
         }
-      </mat-select>
-    </div>
-
-    <!-- Total de pages -->
-    <div class="card-subtitle-sm">
-      / {{ totalPages() }} pages
+      </select>
     </div>
   </div>
+
+  <!-- Navigation -->
+  <div class="flex items-center gap-1 flex-wrap">
+
+    <!-- Première page -->
+    @if (showFirstLastButtons()) {
+      <button
+        class="btn btn-sm btn-ghost btn-square"
+        [disabled]="pageIndex() === 0"
+        (click)="goToPage(0)"
+        aria-label="Première page">
+        «
+      </button>
+    }
+
+    <!-- Page précédente -->
+    <button
+      class="btn btn-sm btn-ghost btn-square"
+      [disabled]="pageIndex() === 0"
+      (click)="goToPage(pageIndex() - 1)"
+      aria-label="Page précédente">
+      ‹
+    </button>
+
+    <!-- Aller à la page -->
+    <div class="flex items-center gap-1">
+      <select
+        class="select select-bordered select-sm w-20"
+        [value]="pageIndex() + 1"
+        (change)="handlePageSelectChange($event)">
+        @for (p of pageList(); track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      <span class="text-sm text-base-content/60 whitespace-nowrap">/ {{ totalPages() }}</span>
+    </div>
+
+    <!-- Page suivante -->
+    <button
+      class="btn btn-sm btn-ghost btn-square"
+      [disabled]="pageIndex() >= totalPages() - 1"
+      (click)="goToPage(pageIndex() + 1)"
+      aria-label="Page suivante">
+      ›
+    </button>
+
+    <!-- Dernière page -->
+    @if (showFirstLastButtons()) {
+      <button
+        class="btn btn-sm btn-ghost btn-square"
+        [disabled]="pageIndex() >= totalPages() - 1"
+        (click)="goToPage(totalPages() - 1)"
+        aria-label="Dernière page">
+        »
+      </button>
+    }
+  </div>
+
 </div>
