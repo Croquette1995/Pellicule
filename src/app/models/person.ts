@@ -65,3 +65,35 @@ export interface PersonSearchResponse {
   total_pages: number;
   total_results: number;
 }
+
+// À ajouter dans @models/person — credits filmographie
+
+export interface PersonMovieCredit {
+  id: number;
+  title: string;
+  character: string;
+  poster_path: string | null;
+  release_date: string;
+  vote_average: number;
+  popularity: number;
+}
+
+export interface PersonMovieCreditsResponse {
+  id: number;
+  cast: PersonMovieCredit[];
+}
+
+export interface PersonTvCredit {
+  id: number;
+  name: string;
+  character: string;
+  poster_path: string | null;
+  first_air_date: string;
+  vote_average: number;
+  popularity: number;
+}
+
+export interface PersonTvCreditsResponse {
+  id: number;
+  cast: PersonTvCredit[];
+}
