@@ -39,10 +39,15 @@ export class PeopleService {
     stream: ({ params }) => {
       if (!params.id) return of(null);
       return this.api.getPersonMovieCredits(params.id).pipe(
-        map(r => r.cast
-          .filter(m => m.release_date)
-          .sort((a, b) => new Date(b.release_date).getTime() - new Date(a.release_date).getTime())
-        )
+        map(r => {
+          const cast = r.cast.map(m => ({ ...m, role: m.character || null }));
+          const crew = r.crew.map(m => ({ ...m, role: m.job || null }));
+          const merged = [...cast, ...crew];
+          const unique = [...new Map(merged.map(m => [m.id, m])).values()];
+          return unique
+            .filter(m => m.release_date)
+            .sort((a, b) => new Date(b.release_date).getTime() - new Date(a.release_date).getTime());
+        })
       );
     }
   });

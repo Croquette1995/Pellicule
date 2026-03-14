@@ -76,11 +76,13 @@ export interface PersonMovieCredit {
   release_date: string;
   vote_average: number;
   popularity: number;
+  job?: string;
 }
 
 export interface PersonMovieCreditsResponse {
   id: number;
   cast: PersonMovieCredit[];
+  crew: PersonMovieCredit[];
 }
 
 export interface PersonTvCredit {
