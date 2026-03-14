@@ -29,5 +29,9 @@ export const routes: Routes = [
   {
     path: 'unresolved',
     loadComponent: () => import("./features/unresolved-movies/unresolved-movies").then(m => m.UnresolvedMovies),
+  },
+  {
+    path: 'people/details/:id',
+    loadComponent: () => import('./features/person-details/person-details').then(m => m.PersonDetailsComponent)
   }
 ];

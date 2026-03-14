@@ -1,0 +1,132 @@
+@if (person.isLoading()) {
+  <div class="flex flex-col items-center justify-center min-h-screen gap-4">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+    <p class="text-base-content/60">Chargement…</p>
+  </div>
+
+} @else if (person.hasValue() && person.value(); as p) {
+
+  <!-- Hero : collage d'affiches -->
+  <div class="relative w-full h-56 sm:h-72 overflow-hidden bg-base-300">
+    <div class="absolute inset-0 flex gap-1">
+      @for (movie of heroPosters(); track movie.id) {
+        <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+             [alt]="movie.title"
+             class="h-full flex-1 object-cover opacity-60" />
+      }
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-base-100"></div>
+  </div>
+
+  <!-- Identité -->
+  <div class="container mx-auto px-4 -mt-16 pb-0 relative z-10">
+    <div class="flex gap-4 items-end">
+      <div class="shrink-0 w-28 sm:w-36 shadow-2xl rounded-xl overflow-hidden">
+        <img [src]="tmdbApi.getProfileUrl(p.profile_path, 'w185')"
+             [alt]="p.name"
+             class="w-full h-auto object-cover" />
+      </div>
+      <div class="flex flex-col gap-1 pb-1 min-w-0">
+        <h1 class="text-xl sm:text-2xl font-bold leading-tight">{{ p.name }}</h1>
+        <span class="text-base-content/50 text-sm">{{ p.known_for_department }}</span>
+        @if (p.birthday) {
+          <span class="text-base-content/40 text-xs">
+            {{ p.birthday | date:'d MMMM yyyy' }}
+            @if (p.deathday) { — {{ p.deathday | date:'d MMMM yyyy' }} }
+          </span>
+        }
+        @if (p.place_of_birth) {
+          <span class="text-base-content/40 text-xs truncate">📍 {{ p.place_of_birth }}</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 mt-5 pb-24 flex flex-col gap-5">
+
+    <!-- Biographie -->
+    @if (p.biography) {
+      <div class="card bg-base-200 shadow">
+        <div class="card-body p-4 gap-2">
+          <h2 class="card-title text-base">Biographie</h2>
+          <p class="text-sm text-base-content/80 leading-relaxed"
+             [class.line-clamp-4]="!showFullBio()">
+            {{ p.biography }}
+          </p>
+          <button class="btn btn-ghost btn-xs self-start" (click)="showFullBio.set(!showFullBio())">
+            {{ showFullBio() ? 'Réduire' : 'Lire la suite' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Films -->
+    @if (movieCredits.value()?.length) {
+      <div class="flex flex-col gap-3">
+        <h2 class="text-base font-bold">
+          Films
+          <span class="text-base-content/40 font-normal text-sm ml-1">{{ movieCredits.value()!.length }}</span>
+        </h2>
+        <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+          @for (movie of movieCredits.value()!; track movie.id) {
+            <div class="shrink-0 w-28 flex flex-col gap-1 cursor-pointer"
+                 (click)="movieService.navigateToMovie(movie.id)">
+              <div class="rounded-xl overflow-hidden shadow aspect-[2/3] bg-base-300">
+                @if (movie.poster_path) {
+                  <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+                       [alt]="movie.title"
+                       class="w-full h-full object-cover" />
+                } @else {
+                  <div class="w-full h-full flex items-center justify-center text-base-content/20 text-xs text-center p-2">
+                    {{ movie.title }}
+                  </div>
+                }
+              </div>
+              <p class="text-xs font-semibold leading-tight line-clamp-2">{{ movie.title }}</p>
+              <p class="text-xs text-base-content/40">{{ movie.release_date | slice:0:4 }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Séries -->
+    @if (tvCredits.value()?.length) {
+      <div class="flex flex-col gap-3">
+        <h2 class="text-base font-bold">
+          Séries
+          <span class="text-base-content/40 font-normal text-sm ml-1">{{ tvCredits.value()!.length }}</span>
+        </h2>
+        <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+          @for (serie of tvCredits.value()!; track serie.id) {
+            <div class="shrink-0 w-28 flex flex-col gap-1 cursor-pointer">
+              <div class="rounded-xl overflow-hidden shadow aspect-[2/3] bg-base-300">
+                @if (serie.poster_path) {
+                  <img [src]="tmdbApi.getPosterUrl(serie.poster_path, 'w185')"
+                       [alt]="serie.name"
+                       class="w-full h-full object-cover" />
+                } @else {
+                  <div class="w-full h-full flex items-center justify-center text-base-content/20 text-xs text-center p-2">
+                    {{ serie.name }}
+                  </div>
+                }
+              </div>
+              <p class="text-xs font-semibold leading-tight line-clamp-2">{{ serie.name }}</p>
+              <p class="text-xs text-base-content/40">{{ serie.first_air_date | slice:0:4 }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- IMDb -->
+    @if (p.imdb_id) {
+      <a [href]="'https://www.imdb.com/name/' + p.imdb_id" target="_blank"
+         class="btn btn-outline btn-sm self-start gap-2">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        Voir sur IMDb
+      </a>
+    }
+
+  </div>
+}
