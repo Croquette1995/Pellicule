@@ -1,6 +1,10 @@
-<app-featured-movie [movie]="featuredMovie()" />
-<div class="container">
-  <app-popular-movies [resource]="moviesPopular" />
-  <app-trending-people [resource]="trendingPeople" />
-  <app-now-playing [resource]="moviesInBelgium" />
-</div>
+<app-search-bar (isOpenChange)="searchBarOpen.set($event)" />
+
+@if (!searchBarOpen()) {
+  <app-featured-movie [movie]="featuredMovie()" />
+  <div class="container">
+    <app-popular-movies [resource]="moviesPopular" />
+    <app-trending-people [resource]="trendingPeople" />
+    <app-now-playing [resource]="moviesInBelgium" />
+  </div>
+}
