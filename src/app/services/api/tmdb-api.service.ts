@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Movie, MovieDetails, MovieSearchResponse } from '@models/movie';
-import { Credits, PersonDetails, PersonSearchResponse } from '@models/person';
+import {
+  Credits,
+  PersonDetails,
+  PersonMovieCreditsResponse,
+  PersonSearchResponse,
+  PersonTvCreditsResponse
+} from '@models/person';
 import { Videos } from '@models/media';
 import { MovieWatchProvidersResponse } from '@models/watch-provider';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -142,6 +148,20 @@ export class TmdbApi {
   getGenres(): Observable<{ genres: { id: number; name: string }[] }> {
     return this.http.get<{ genres: { id: number; name: string }[] }>(
       `${this.BASE_URL}/genre/movie/list`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getPersonMovieCredits(personId: number): Observable<PersonMovieCreditsResponse> {
+    return this.http.get<PersonMovieCreditsResponse>(
+      `${this.BASE_URL}/person/${personId}/movie_credits`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getPersonTvCredits(personId: number): Observable<PersonTvCreditsResponse> {
+    return this.http.get<PersonTvCreditsResponse>(
+      `${this.BASE_URL}/person/${personId}/tv_credits`,
       { params: { language: this.LANGUAGE }, headers: this.headers }
     );
   }
