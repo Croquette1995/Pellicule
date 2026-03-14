@@ -63,30 +63,71 @@
     <!-- Films -->
     @if (movieCredits.value()?.length) {
       <div class="flex flex-col gap-3">
-        <h2 class="text-base font-bold">
-          Films
-          <span class="text-base-content/40 font-normal text-sm ml-1">{{ movieCredits.value()!.length }}</span>
-        </h2>
-        <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-          @for (movie of movieCredits.value()!; track movie.id) {
-            <div class="shrink-0 w-28 flex flex-col gap-1 cursor-pointer"
-                 (click)="movieService.navigateToMovie(movie.id)">
-              <div class="rounded-xl overflow-hidden shadow aspect-[2/3] bg-base-300">
-                @if (movie.poster_path) {
-                  <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
-                       [alt]="movie.title"
-                       class="w-full h-full object-cover" />
-                } @else {
-                  <div class="w-full h-full flex items-center justify-center text-base-content/20 text-xs text-center p-2">
-                    {{ movie.title }}
-                  </div>
-                }
-              </div>
-              <p class="text-xs font-semibold leading-tight line-clamp-2">{{ movie.title }}</p>
-              <p class="text-xs text-base-content/40">{{ movie.release_date | slice:0:4 }}</p>
-            </div>
-          }
+
+        <!-- Header sticky avec toggle -->
+        <div class="flex items-center justify-between sticky top-0 z-10 bg-base-100 py-2">
+          <h2 class="text-base font-bold">
+            Films
+            <span class="text-base-content/40 font-normal text-sm ml-1">{{ movieCredits.value()!.length }}</span>
+          </h2>
+          <div class="join">
+            <button class="join-item btn btn-xs"
+                    [class.btn-primary]="viewMode() === 'grid'"
+                    [class.btn-ghost]="viewMode() !== 'grid'"
+                    (click)="viewMode.set('grid')">
+              <i class="fa-solid fa-grip"></i>
+            </button>
+            <button class="join-item btn btn-xs"
+                    [class.btn-primary]="viewMode() === 'list'"
+                    [class.btn-ghost]="viewMode() !== 'list'"
+                    (click)="viewMode.set('list')">
+              <i class="fa-solid fa-list"></i>
+            </button>
+          </div>
         </div>
+
+        <!-- Vue grille -->
+        @if (viewMode() === 'grid') {
+          <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+            @for (movie of movieCredits.value()!; track movie.id) {
+              <div class="shrink-0 w-28 flex flex-col gap-1 cursor-pointer"
+                   (click)="movieService.navigateToMovie(movie.id)">
+                <div class="rounded-xl overflow-hidden shadow aspect-[2/3] bg-base-300">
+                  @if (movie.poster_path) {
+                    <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')" [alt]="movie.title"
+                         class="w-full h-full object-cover" />
+                  } @else {
+                    <div class="w-full h-full flex items-center justify-center text-base-content/20 text-xs text-center p-2">
+                      {{ movie.title }}
+                    </div>
+                  }
+                </div>
+                <p class="text-xs font-semibold leading-tight line-clamp-2">{{ movie.title }}</p>
+                <p class="text-xs text-base-content/40">{{ movie.release_date | slice:0:4 }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Vue liste -->
+        @if (viewMode() === 'list') {
+          <div class="flex flex-col divide-y divide-base-200">
+            @for (movie of movieCredits.value()!; track movie.id) {
+              <div class="flex items-center gap-3 py-2 cursor-pointer hover:bg-base-200/50 rounded-lg px-2 transition-colors"
+                   (click)="movieService.navigateToMovie(movie.id)">
+                <div class="shrink-0 w-8 rounded overflow-hidden aspect-[2/3] bg-base-300">
+                  @if (movie.poster_path) {
+                    <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')" [alt]="movie.title"
+                         class="w-full h-full object-cover" />
+                  }
+                </div>
+                <span class="text-xs text-base-content/40 shrink-0 w-8">{{ movie.release_date | slice:0:4 }}</span>
+                <span class="text-sm font-medium truncate">{{ movie.title }}</span>
+              </div>
+            }
+          </div>
+        }
+
       </div>
     }
 
