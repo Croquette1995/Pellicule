@@ -40,6 +40,20 @@
           </div>
           <p class="text-xs font-semibold leading-tight line-clamp-2">{{ movie.title }}</p>
           <p class="text-xs text-base-content/40">{{ movie.release_date | slice:0:4 }}</p>
+          <div class="flex gap-1 shrink-0">
+            <button class="btn btn-xs"
+                    [class.btn-primary]="movieService.allMetadataMap().get(movie.id)?.isOwned"
+                    [class.btn-ghost]="!movieService.allMetadataMap().get(movie.id)?.isOwned"
+                    (click)="$event.stopPropagation();movieService.toggleOwned(movie.id)">
+              <i class="fa-solid fa-box-archive"></i>
+            </button>
+            <button class="btn btn-xs"
+                    [class.btn-success]="movieService.allMetadataMap().get(movie.id)?.isWatched"
+                    [class.btn-ghost]="!movieService.allMetadataMap().get(movie.id)?.isWatched"
+                    (click)="$event.stopPropagation();movieService.toggleWatched(movie.id)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -58,7 +72,21 @@
             }
           </div>
           <span class="text-xs text-base-content/40 shrink-0 w-8">{{ movie.release_date | slice:0:4 }}</span>
-          <span class="text-sm font-medium truncate">{{ movie.title }}</span>
+          <span class="text-sm font-medium truncate flex-1">{{ movie.title }}</span>
+          <div class="flex gap-1">
+            <button class="btn btn-xs"
+                    [class.btn-primary]="movieService.allMetadataMap().get(movie.id)?.isOwned"
+                    [class.btn-ghost]="!movieService.allMetadataMap().get(movie.id)?.isOwned"
+                    (click)="$event.stopPropagation();movieService.toggleOwned(movie.id)">
+              <i class="fa-solid fa-box-archive"></i>
+            </button>
+            <button class="btn btn-xs"
+                    [class.btn-success]="movieService.allMetadataMap().get(movie.id)?.isWatched"
+                    [class.btn-ghost]="!movieService.allMetadataMap().get(movie.id)?.isWatched"
+                    (click)="$event.stopPropagation();movieService.toggleWatched(movie.id)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
       }
     </div>

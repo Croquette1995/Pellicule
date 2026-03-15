@@ -6,6 +6,7 @@ import {MovieRepository} from '../repositories/movie.repository';
 import {TmdbApi} from '@services/api/tmdb-api.service';
 import {MovieDetails} from '@models/movie';
 import {PersonDetails} from '@models/person';
+import {UserMetadata} from '@models/entities/user-metadata';
 
 @Injectable({ providedIn: 'root' })
 export class MovieService {
@@ -283,4 +284,16 @@ export class MovieService {
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
+
+
+  allMetadataResource = rxResource({
+    params: () => ({}),
+    stream: () => this.repo.getAllMetadata$()
+  });
+
+  allMetadataMap = computed(() => {
+    const map = new Map<number, UserMetadata>();
+    (this.allMetadataResource.value() ?? []).forEach(m => map.set(m.tmdbId, m));
+    return map;
+  });
 }
