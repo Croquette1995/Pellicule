@@ -1,0 +1,35 @@
+<!-- Collage d'affiches -->
+<div class="relative w-full h-56 sm:h-72 overflow-hidden bg-base-300">
+  <div class="absolute inset-0 flex gap-1">
+    @for (movie of heroPosters(); track movie.id) {
+      <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+           [alt]="movie.title"
+           class="h-full flex-1 object-cover opacity-60" />
+    }
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-base-100"></div>
+</div>
+
+<!-- Identité -->
+<div class="container mx-auto px-4 -mt-16 pb-0 relative z-10">
+  <div class="flex gap-4 items-end">
+    <div class="shrink-0 w-28 sm:w-36 shadow-2xl rounded-xl overflow-hidden">
+      <img [src]="tmdbApi.getProfileUrl(person().profile_path, 'w185')"
+           [alt]="person().name"
+           class="w-full h-auto object-cover" />
+    </div>
+    <div class="flex flex-col gap-1 pb-1 min-w-0">
+      <h1 class="text-xl sm:text-2xl font-bold leading-tight">{{ person().name }}</h1>
+      <span class="text-base-content/50 text-sm">{{ person().known_for_department }}</span>
+      @if (person().birthday) {
+        <span class="text-base-content/40 text-xs">
+          {{ person().birthday | date:'d MMMM yyyy' }}
+          @if (person().deathday) { — {{ person().deathday | date:'d MMMM yyyy' }} }
+        </span>
+      }
+      @if (person().place_of_birth) {
+        <span class="text-base-content/40 text-xs truncate">📍 {{ person().place_of_birth }}</span>
+      }
+    </div>
+  </div>
+</div>

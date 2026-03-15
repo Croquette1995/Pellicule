@@ -1,0 +1,12 @@
+<div class="card bg-base-200 shadow">
+  <div class="card-body p-4 gap-2">
+    <h2 class="card-title text-base">Biographie</h2>
+    <p class="text-sm text-base-content/80 leading-relaxed"
+       [class.line-clamp-4]="!showFull()">
+      {{ biography() }}
+    </p>
+    <button class="btn btn-ghost btn-xs self-start" (click)="showFull.set(!showFull())">
+      {{ showFull() ? 'Réduire' : 'Lire la suite' }}
+    </button>
+  </div>
+</div>
