@@ -7,6 +7,7 @@ import { liveQuery } from 'dexie';
 import { from, Observable } from 'rxjs';
 import {AppDb} from '@services/database-service';
 import {Genre} from '@models/common';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({ providedIn: 'root' })
 export class MovieRepository {
@@ -26,7 +27,7 @@ export class MovieRepository {
   async upsertMovie(data: Omit<MovieEntity, 'id'>): Promise<void> {
     const existing = await this.getMovieByTmdbId(data.tmdbId);
     if (!existing) {
-      await this.db.movies.add(data);
+      await this.db.movies.add({ ...data, id: uuidv4() });
     }
   }
 
@@ -64,12 +65,13 @@ export class MovieRepository {
     ));
   }
 
+  // upsertMetadata — ajouter l'uuid à l'add
   async upsertMetadata(data: Omit<UserMetadata, 'id'>): Promise<void> {
     const existing = await this.getMetadataByTmdbId(data.tmdbId);
     if (existing?.id) {
       await this.db.userMetadata.update(existing.id, data);
     } else {
-      await this.db.userMetadata.add(data);
+      await this.db.userMetadata.add({ ...data, id: uuidv4() });
     }
   }
 
@@ -86,10 +88,11 @@ export class MovieRepository {
     return from(liveQuery(() => this.db.genres.toArray()));
   }
 
+  // upsertGenres — remplacer genre-${g.id} par uuid
   async upsertGenres(genres: Genre[]): Promise<void> {
     await this.db.genres.bulkPut(
       genres.map(g => ({
-        id: `genre-${g.id}`,
+        id: String(g.id),  // "28" — stable, jamais de doublon
         tmdbId: g.id,
         name: g.name
       }))
@@ -102,8 +105,9 @@ export class MovieRepository {
     return from(liveQuery(() => this.db.unresolvedMovies.toArray()));
   }
 
+  // addUnresolved — ajouter l'uuid
   async addUnresolved(data: Omit<UnresolvedMovieEntity, 'id'>): Promise<void> {
-    await this.db.unresolvedMovies.add(data);
+    await this.db.unresolvedMovies.add({ ...data, id: uuidv4() });
   }
 
   async deleteUnresolved(id: string): Promise<void> {

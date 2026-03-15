@@ -6,11 +6,12 @@ import { App as CapacitorApp, BackButtonListenerEvent } from '@capacitor/app';
 import { NavbarComponent } from './features/shared/navbar/navbar.component';
 import {PlatformService} from './services/platform';
 import {BottomDockComponent} from './features/shared/bottom-dock/bottom-dock';
+import {AuthComponent} from './features/auth/auth';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, BreadcrumbComponent, NavbarComponent, BottomDockComponent],
+  imports: [RouterOutlet, BreadcrumbComponent, NavbarComponent, BottomDockComponent, AuthComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

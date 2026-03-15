@@ -34,8 +34,14 @@
         }
         <a routerLink= "/unresolved" routerLinkActive="active">Unresolved movies</a>
       </li>
-      <li><a>Option 2</a></li>
-      <li><a>Option 3</a></li>
+      @if (user()?.isLoggedIn) {
+        <li><a (click)="auth.logout()">Se déconnecter</a></li>
+      } @else {
+        <li><a (click)="auth.startLogin()">Se connecter</a></li>
+      }
+
     </ul>
   </div>
 </nav>
+
+<app-auth></app-auth>

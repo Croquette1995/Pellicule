@@ -25,18 +25,19 @@ export class AppDb extends Dexie {
     super('MyCinemaDB', {addons : [dexieCloud]});
 
 
-    this.version(23).stores({ // On incrémente la version !
-      movies: '@id, tmdbId, title, *genreIds', // L'astérisque permet de chercher à l'intérieur du tableau
-      genres: '@id, tmdbId, name',
-      actors: '@id, tmdbId, name',
-      movieCast: '@compositeKey, tmdbId, movieId, actorId',
-      userMetadata: '@id, tmdbId, isOwned, isWatched, filePath',
-      unresolvedMovies: '@id, fileName, title, year'
+    this.version(24).stores({ // On incrémente la version !
+      movies: 'id, tmdbId, title, *genreIds', // L'astérisque permet de chercher à l'intérieur du tableau
+      genres: 'id, tmdbId, name',
+      actors: 'id, tmdbId, name',
+      movieCast: 'id, tmdbId, movieId, actorId',
+      userMetadata: 'id, tmdbId, isOwned, isWatched, filePath',
+      unresolvedMovies: 'id, fileName, title, year'
     });
 
     this.cloud.configure({
       databaseUrl: cloudConfig.dbUrl,
-      requireAuth: true
+      requireAuth: false,
+      customLoginGui: true,
     });
   }
 

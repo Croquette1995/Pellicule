@@ -1,6 +1,6 @@
 export interface MovieCast {
-  // Clé unique pour Dexie : "movieId_actorId"
-  compositeKey: string; 
+  id?: string;
+  compositeKey: string;
   movieId: number;
   actorId: number;
   characterName: string;

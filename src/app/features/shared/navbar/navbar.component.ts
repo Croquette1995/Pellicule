@@ -3,16 +3,20 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {AppDb} from '@services/database-service';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {liveQuery} from 'dexie';
+import {AuthComponent} from '../../auth/auth';
+import {AuthService} from '@services/authService';
+import {from} from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, AuthComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {
-  private dbService = inject(AppDb);
+  protected dbService = inject(AppDb);
+  protected auth = inject(AuthService);
 
   isNavbarCollapsed = signal(false);
 
@@ -24,4 +28,8 @@ export class NavbarComponent {
   toggleNavbar() {
     this.isNavbarCollapsed.update(collapsed => !collapsed);
   }
+
+  user = toSignal(from(this.dbService.cloud.currentUser), {
+    initialValue: null
+  });
 }
