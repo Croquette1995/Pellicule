@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import {Component, computed, input} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MovieDetails } from '@models/movie';
 
@@ -10,4 +10,9 @@ import { MovieDetails } from '@models/movie';
 })
 export class MovieStats {
   movie = input.required<MovieDetails>();
+
+  stars = computed(() => {
+    const filled = Math.round(this.movie().vote_average / 2);
+    return Array.from({ length: 5 }, (_, i) => i < filled);
+  });
 }

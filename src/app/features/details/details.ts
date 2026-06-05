@@ -11,6 +11,7 @@ import { MovieStats } from './components/movie-stats/movie-stats';
 import { MovieVideos } from './components/movie-videos/movie-videos';
 import { MovieCast } from './components/movie-cast/movie-cast';
 import { MovieRecommendations } from './components/movie-recommendations/movie-recommendations';
+import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
 
 @Component({
   selector: 'app-details',
@@ -20,7 +21,7 @@ import { MovieRecommendations } from './components/movie-recommendations/movie-r
     WatchProvider, MovieStatus,
     MovieHero, MovieStats,
     MovieVideos, MovieCast,
-    MovieRecommendations
+    MovieRecommendations, GenreBadgesComponent
   ],
   templateUrl: './details.html',
   styleUrl: './details.scss',

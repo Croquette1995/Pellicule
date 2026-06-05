@@ -1,9 +1,12 @@
 <!--<app-breadcrumb></app-breadcrumb>-->
 
 <!-- app.component.html -->
-@if (!platformService.isNative) {
+<!--@if (!platformService.isNative) {
   <app-navbar></app-navbar>
-}
+}-->
+
+<app-navbar></app-navbar>
+
 
 @if (movieService.isScanning()) {
   <div class="toast">

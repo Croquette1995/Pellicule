@@ -1,24 +1,50 @@
-<div class="stats stats-horizontal shadow w-full overflow-x-auto">
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Note</div>
-    <div class="stat-value text-lg text-warning">{{ movie().vote_average.toFixed(1) }}</div>
-    <div class="stat-desc">⭐ /10</div>
-  </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Durée</div>
-    <div class="stat-value text-lg">{{ movie().runtime }}</div>
-    <div class="stat-desc">minutes</div>
-  </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Statut</div>
-    <div class="stat-value text-sm">
-      <span class="badge badge-outline">{{ movie().status }}</span>
+<div class="grid grid-cols-[auto_1fr] gap-2 mt-1">
+
+  <!-- Score pastel à gauche -->
+  <div class="flex flex-col items-center justify-center gap-1 px-4 py-3 rounded-xl row-span-2"
+       style="background:#fefce8; border:0.5px solid #fde68a;">
+    <span class="text-3xl font-semibold leading-none" style="color:#92400e;">
+      {{ movie().vote_average.toFixed(1) }}
+    </span>
+    <span class="text-xs" style="color:#b45309;">sur 10</span>
+    <div class="flex gap-0.5">
+      @for (star of stars(); track $index) {
+        <svg width="10" height="10" viewBox="0 0 10 10">
+          <polygon points="5,1 6.2,3.8 9,4.1 7,6 7.6,9 5,7.5 2.4,9 3,6 1,4.1 3.8,3.8"
+                   [attr.fill]="star ? '#b45309' : '#d1d5db'" />
+        </svg>
+      }
     </div>
   </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Budget</div>
-    <div class="stat-value text-sm">
-      {{ movie().budget | currency:'USD':'symbol':'1.0-0' }}
+
+  <!-- Row 1 : Durée + Budget -->
+  <div class="grid grid-cols-2 gap-2">
+    <div class="flex flex-col gap-0.5 bg-base-200 rounded-lg px-3 py-2">
+      <span class="text-xs text-base-content/40 uppercase tracking-wide">Durée</span>
+      <span class="text-sm font-medium">{{ movie().runtime }}<span class="text-base-content/40 text-xs font-normal"> min</span></span>
+    </div>
+    <div class="flex flex-col gap-0.5 bg-base-200 rounded-lg px-3 py-2">
+      <span class="text-xs text-base-content/40 uppercase tracking-wide">Budget</span>
+      <span class="text-sm font-medium">{{ movie().budget | currency:'USD':'symbol':'1.0-0' }}</span>
     </div>
   </div>
+
+  <!-- Row 2 : Statut full width -->
+  <div class="flex flex-col gap-0.5 bg-base-200 rounded-lg px-3 py-2">
+    <span class="text-xs text-base-content/40 uppercase tracking-wide">Statut</span>
+    @if (movie().status === 'Released') {
+      <span class="self-start inline-flex items-center text-xs font-medium px-2.5 py-1 bg-success/20 text-success border-l-2 border-success rounded-r">
+    Released
+  </span>
+    } @else if (movie().status === 'In Production' || movie().status === 'Post Production') {
+      <span class="self-start inline-flex items-center text-xs font-medium px-2.5 py-1 bg-warning/20 text-warning border-l-2 border-warning rounded-r">
+    {{ movie().status }}
+  </span>
+    } @else {
+      <span class="self-start inline-flex items-center text-xs font-medium px-2.5 py-1 bg-base-200 text-base-content/60 border-l-2 border-base-content/30 rounded-r">
+    {{ movie().status }}
+  </span>
+    }
+  </div>
+
 </div>

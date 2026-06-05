@@ -7,11 +7,13 @@
 
   <app-movie-hero [movie]="m" />
 
-  <div class="container mx-auto px-4 -mt-16 pb-24 relative z-10 flex flex-col gap-5">
 
-    <app-movie-stats [movie]="m" />
+  <div class="container mx-auto px-4  pb-24 relative z-10 flex flex-col gap-5">
 
-    <app-movie-status
+    <app-movie-stats class="mt-6" [movie]="m"/>
+
+
+    <app-movie-status class="mt-6"
       [meta]="movieService.movieMetadataResource.value()"
       [tmdbId]="movieId()" />
 
@@ -33,6 +35,20 @@
       [activeVideoUrl]="activeVideoUrl()"
       (videoSelected)="selectVideo($event)" />
 
+
+
+    <app-movie-cast
+      [credits]="credits.value() ?? null"
+      [visibleCast]="visibleCast()"
+      [visibleCrewDepts]="visibleCrewDepts()"
+      [activeTab]="activeTab()"
+      [showAllCast]="showAllCast()"
+      [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
+      (tabChange)="activeTab.set($event)"
+      (actorClicked)="openActorDetail($event)"
+      (showAllCastChange)="showAllCast.set(true)"
+      (showAllCrewChange)="showAllCrew.set(true)" />
+
     <!-- Studios -->
     <div class="card bg-base-200 shadow">
       <div class="card-body p-4 gap-3">
@@ -50,18 +66,6 @@
         </div>
       </div>
     </div>
-
-    <app-movie-cast
-      [credits]="credits.value() ?? null"
-      [visibleCast]="visibleCast()"
-      [visibleCrewDepts]="visibleCrewDepts()"
-      [activeTab]="activeTab()"
-      [showAllCast]="showAllCast()"
-      [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
-      (tabChange)="activeTab.set($event)"
-      (actorClicked)="openActorDetail($event)"
-      (showAllCastChange)="showAllCast.set(true)"
-      (showAllCrewChange)="showAllCrew.set(true)" />
 
     <app-movie-recommendations
       [recommendations]="recommendations.value() ?? []"
