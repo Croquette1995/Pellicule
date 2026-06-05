@@ -1,4 +1,4 @@
-import { Component, inject, signal, input, computed, effect } from '@angular/core';
+import { Component, inject, signal, input, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { MovieService } from '@services/movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { DatePipe } from '@angular/common';
@@ -24,6 +24,7 @@ import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
     MovieRecommendations, GenreBadgesComponent
   ],
   templateUrl: './details.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './details.scss',
 })
 export class DetailsComponent {

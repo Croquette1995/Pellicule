@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Movie } from '@models/movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
@@ -7,6 +7,7 @@ import { TmdbApi } from '@services/api/tmdb-api.service';
   selector: 'app-movie-recommendations',
   standalone: true,
   imports: [DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './movie-recommendations.html',
 })
 export class MovieRecommendations {

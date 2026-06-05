@@ -1,4 +1,4 @@
-import {Component, computed, input} from '@angular/core';
+import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MovieDetails } from '@models/movie';
 
@@ -6,6 +6,7 @@ import { MovieDetails } from '@models/movie';
   selector: 'app-movie-stats',
   standalone: true,
   imports: [CurrencyPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './movie-stats.html',
 })
 export class MovieStats {

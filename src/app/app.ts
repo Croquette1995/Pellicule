@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { BreadcrumbComponent } from './features/shared/breadcrumb/breadcrumb.component';
 import { MovieService } from './services/movie';
@@ -13,6 +13,7 @@ import {AuthComponent} from './features/auth/auth';
   standalone: true,
   imports: [RouterOutlet, BreadcrumbComponent, NavbarComponent, BottomDockComponent, AuthComponent],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss'
 })
 export class App implements OnInit {

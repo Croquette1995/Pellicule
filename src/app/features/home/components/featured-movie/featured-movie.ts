@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Movie } from '@models/movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieService } from '@services/movie';
@@ -9,6 +9,7 @@ import {DecimalPipe} from '@angular/common';
   imports: [
     DecimalPipe
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './featured-movie.html',
 })
 export class FeaturedMovieComponent {

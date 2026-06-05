@@ -1,4 +1,4 @@
-import { Component, input, signal, inject, ElementRef, viewChild, afterNextRender } from '@angular/core';
+import { Component, input, signal, inject, ElementRef, viewChild, afterNextRender, ChangeDetectionStrategy } from '@angular/core';
 import { SlicePipe } from '@angular/common';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieService } from '@services/movie';
@@ -8,6 +8,7 @@ import { PersonMovieCredit } from '@models/person';
   selector: 'app-person-filmography',
   standalone: true,
   imports: [SlicePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './person-filmography.html',
 })
 export class PersonFilmographyComponent {

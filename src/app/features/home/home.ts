@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,7 @@ import {SearchBarComponent} from './components/search-bar/search-bar';
   selector: 'app-home',
   imports: [MatButtonModule, MatCardModule, MatIconModule, FeaturedMovieComponent, PopularMoviesComponent, NowPlayingComponent, TrendingPeopleComponent, SearchBarComponent],
   templateUrl: './home.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.scss',
 })
 export class HomeComponent {

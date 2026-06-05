@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 
@@ -7,6 +7,7 @@ import { BreadcrumbService } from '@services/breadcrumb.service';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './breadcrumb.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./breadcrumb.component.scss']
 })
 export class BreadcrumbComponent {

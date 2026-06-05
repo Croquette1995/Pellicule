@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { MovieDetails } from '@models/movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import {DatePipe} from '@angular/common';
@@ -13,6 +13,7 @@ import {MovieStats} from '../movie-stats/movie-stats';
     GenreBadgesComponent,
     MovieStats
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './movie-hero.html',
 })
 export class MovieHero {

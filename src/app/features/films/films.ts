@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { MovieService } from '@services/movie';
 import { FileSystemService } from '@services/file-system';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -11,6 +11,7 @@ import {TmdbApi} from '@services/api/tmdb-api.service';
   selector: 'app-films',
   imports: [],
   templateUrl: './films.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './films.scss',
 })
 export class Films {

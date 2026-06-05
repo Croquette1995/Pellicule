@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AppDb } from '@services/database-service';
 import { MovieService } from '@services/movie';
 import { DatePipe } from '@angular/common';
@@ -20,6 +20,7 @@ import {TmdbApi} from '@services/api/tmdb-api.service';
   selector: 'app-library',
   imports: [GridCardComponent, Paginator, LibraryFiltersComponent],
   templateUrl: './library.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './library.scss',
 })
 export class Library {

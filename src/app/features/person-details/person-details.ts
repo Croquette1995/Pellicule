@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { PeopleService } from '@services/people.service';
@@ -18,6 +18,7 @@ import { PersonImdbComponent } from './components/person-imdb/person-imdb';
     PersonTvComponent,
     PersonImdbComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './person-details.html',
 })
 export class PersonDetailsComponent {

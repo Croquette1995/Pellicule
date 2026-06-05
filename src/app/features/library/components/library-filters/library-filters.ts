@@ -1,10 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import {GenreEntity} from '@models/entities/genre.entity';
 
 @Component({
   selector: 'app-library-filters',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './library-filters.html',
 })
 export class LibraryFiltersComponent {

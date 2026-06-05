@@ -1,4 +1,4 @@
-import {Component, inject, Signal, signal} from '@angular/core';
+import {Component, inject, Signal, signal, ChangeDetectionStrategy} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {AppDb} from '@services/database-service';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -12,6 +12,7 @@ import {from} from 'rxjs';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, AuthComponent],
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {

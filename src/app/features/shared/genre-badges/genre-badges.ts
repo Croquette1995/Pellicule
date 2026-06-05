@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type GenreBadgeVariant = 'pastel-pill' | 'neutral-chip';
@@ -23,6 +23,7 @@ const PASTEL_PALETTE = [
   selector: 'app-genre-badges',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './genre-badges.html',
 })
 export class GenreBadgesComponent {

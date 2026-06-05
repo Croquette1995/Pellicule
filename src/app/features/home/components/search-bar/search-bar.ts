@@ -1,4 +1,4 @@
-import {Component, signal, computed, inject, ViewChild, ElementRef, output} from '@angular/core';
+import {Component, signal, computed, inject, ViewChild, ElementRef, output, ChangeDetectionStrategy} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MovieService } from '@services/movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
@@ -12,6 +12,7 @@ export type SearchTag = 'movies' | 'actors';
   selector: 'app-search-bar',
   standalone: true,
   imports: [FormsModule, SlicePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './search-bar.html',
 })
 export class SearchBarComponent {

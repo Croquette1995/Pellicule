@@ -15,7 +15,6 @@
     "target": "ES2022",
     "module": "preserve",
     "resolveJsonModule": true,
-    "allowSyntheticDefaultImports": true,
     "baseUrl": "./",
     "paths": {
       "@models/*": ["src/app/models/*"],
