@@ -1,27 +1,8 @@
-<div class="flex flex-wrap gap-1.5">
-
-  <!-- pastel-pill -->
-  @if (variant === 'pastel-pill') {
-    @for (genre of genres; track genre.id; let i = $index) {
-      <span
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium leading-none tracking-wide"
-        [ngClass]="[paletteAt(i).bg, paletteAt(i).text]">
-            {{ genre.name }}
-          </span>
-    }
+<div class="flex flex-wrap gap-1.5 select-none">
+  @for (genre of genres; track genre.id) {
+    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-riso-paper border border-riso-ink/60 text-riso-ink text-xs font-sans hover:border-riso-rust transition shadow-xs">
+      <span class="text-riso-rust text-[10px]">✦</span>
+      <span>{{ genre.name }}</span>
+    </span>
   }
-
-  <!-- neutral-chip -->
-  @if (variant === 'neutral-chip') {
-    @for (genre of genres; track genre.id; let first = $first) {
-      <span
-        class="inline-flex items-center rounded-md px-2 py-0.5 text-xs leading-none border border-base-content/10"
-        [ngClass]="first
-              ? 'bg-base-content/10 text-base-content font-medium'
-              : 'bg-transparent text-base-content/50 font-normal'">
-            {{ genre.name }}
-          </span>
-    }
-  }
-
 </div>

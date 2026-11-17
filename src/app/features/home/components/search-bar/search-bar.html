@@ -1,93 +1,289 @@
-<!-- Overlay pour fermer au clic extérieur -->
-@if (isOpen()) {
-  <div class="fixed inset-0 z-10 bg-black/40 backdrop-blur-sm" (click)="close()"></div>
+<!-- Overlay sombre avec flou d'ambiance -->
+@if (isMounted()) {
+  <div
+    #backdropRef
+    class="fixed inset-0 z-[998] bg-black/75 backdrop-blur-xs cursor-pointer select-none"
+    (click)="close()"
+  ></div>
 }
 
-<div class="relative z-20 w-full max-w-2xl mx-auto px-4 md:px-0">
+<!-- Conteneur de recherche Gazette -->
+<div class="relative z-[999] w-full">
+  <div
+    #containerRef
+    class="w-full bg-paper-grain border-2 border-riso-ink transition-shadow duration-300 relative"
+    [class.shadow-line-art-rust]="isOpen()"
+    [class.shadow-line-art]="!isOpen()"
+  >
 
-  <!-- Barre de recherche -->
-  <label class="input input-bordered flex items-center gap-3 rounded-2xl transition-all"
-         [class.input-primary]="isOpen()">
-    <svg class="w-4 h-4 opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-    </svg>
-
-    <input #searchInput type="search" class="grow"
-           [placeholder]="placeholder()"
-           [ngModel]="query()"
-           (ngModelChange)="onQueryChange($event)"
-           (focus)="open()"
-           (keydown)="onKeydown($event)" />
-
-    @if (isOpen()) {
-      <button type="button" class="btn btn-ghost btn-xs btn-circle" (click)="close()">✕</button>
-    }
-  </label>
-
-  <!-- Panel ouvert -->
-  @if (isOpen()) {
-    <div class="mt-3 flex flex-col gap-4">
-
-      <!-- Tags -->
-      <div class="flex gap-2">
-        @for (tag of tags; track tag.key) {
-          <button type="button"
-                  class="btn btn-sm rounded-full gap-2 px-4"
-                  [class.btn-primary]="isActive(tag.key)"
-                  [class.btn-outline]="!isActive(tag.key)"
-                  (click)="toggleTag(tag.key)">
-            @if (isActive(tag.key)) {
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            }
-            {{ tag.icon }} {{ tag.label }}
-          </button>
-        }
+    <!-- Barre de recherche Linotype -->
+    <div class="flex items-center gap-3 px-4 py-2.5">
+      <div
+        #searchIconRef
+        class="w-8 h-8 rounded border border-riso-rust bg-riso-rust/20 text-riso-rust flex items-center justify-center shrink-0 select-none"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
       </div>
 
-      <!-- Résultats -->
-      @if (query()) {
-        <div class="flex flex-col gap-2">
+      <input
+        #searchInput
+        type="text"
+        class="grow bg-transparent text-xs sm:text-sm font-mono outline-none placeholder:text-riso-muted text-riso-ink"
+        [placeholder]="placeholder()"
+        [ngModel]="query()"
+        (ngModelChange)="onQueryChange($event)"
+        (focus)="open()"
+        (keydown)="onKeydown($event)"
+      />
 
-          <!-- Films -->
-          @if (showMovies()) {
-            @for (movie of movies.value(); track movie.id) {
-              <div class="card card-side bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
-                <figure class="w-16 shrink-0">
-                  <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
-                       [alt]="movie.title" class="h-full w-full object-cover" />
-                </figure>
-                <div class="card-body py-3 px-4 justify-center gap-0.5">
-                  <h3 class="font-semibold text-sm leading-tight">{{ movie.title }}</h3>
-                  <p class="text-xs text-base-content/50">{{ movie.release_date | slice:0:4 }}</p>
-                </div>
-              </div>
-            }
-          }
-
-          <!-- Acteurs -->
-          @if (showActors()) {
-            @for (person of people.value(); track person.id) {
-              <div class="card card-side bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                   (click)="navigationService.navigateToPerson(person.id)">
-                <figure class="w-16 shrink-0">
-                  <img [src]="tmdbApi.getProfileUrl(person.profile_path, 'w45')"
-                       [alt]="person.name" class="h-full w-full object-cover" />
-                </figure>
-                <div class="card-body py-3 px-4 justify-center gap-0.5">
-                  <h3 class="font-semibold text-sm leading-tight">{{ person.name }}</h3>
-                  <p class="text-xs text-base-content/50">{{ person.known_for_department }}</p>
-                </div>
-              </div>
-            }
-          }
-
-        </div>
-      }
-
+      <div class="flex items-center gap-2">
+        @if (isOpen() && !isClosing()) {
+          <button
+            #closeBtnRef
+            type="button"
+            appMotionPress
+            class="w-6 h-6 border border-riso-ink/40 bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer select-none"
+            (click)="close()"
+            title="Fermer (Échap)"
+          >
+            ✕
+          </button>
+        } @else {
+          <span class="px-1.5 py-0.5 rounded bg-riso-sand text-[10px] font-mono text-riso-muted border border-riso-ink/30 select-none hidden sm:inline">
+            ⌘K
+          </span>
+        }
+      </div>
     </div>
-  }
 
+    <!-- Tiroir déroulant de résultats -->
+    @if (isMounted()) {
+      <div
+        #drawerRef
+        class="p-4 border-t border-dashed border-riso-ink/40 flex flex-col gap-3.5 bg-riso-paper/98 max-h-[68vh] overflow-hidden"
+      >
+
+        <!-- Filtres pilules du registre -->
+        <div class="flex items-center gap-2 border-b border-riso-ink/20 pb-3" appMotionEnter variant="slide-down">
+          <span class="text-[10px] font-mono text-riso-muted uppercase tracking-wider font-bold">FILTRER PAR :</span>
+          @for (tag of tags; track tag.key) {
+            <button
+              type="button"
+              appMotionPress
+              class="px-2.5 py-1 text-xs font-mono border transition-all cursor-pointer select-none"
+              [class]="isActive(tag.key)
+                ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+                : 'border-riso-ink/50 bg-riso-sand/60 text-riso-ink hover:border-riso-rust'"
+              (click)="toggleTag(tag.key)"
+            >
+              {{ tag.icon }} {{ tag.label }}
+            </button>
+          }
+
+          @if (hasValidQuery() && !isLoading()) {
+            <span class="ml-auto text-[10px] font-mono text-riso-muted">
+              {{ totalResultsCount() }} notice(s)
+            </span>
+          }
+        </div>
+
+        <!-- Indication de saisie minimale -->
+        @if (query().trim().length === 1) {
+          <div appMotionEnter variant="fade" class="py-2.5 px-3 text-center text-xs font-mono text-riso-clay italic bg-riso-sand/40 border border-dotted border-riso-ink/20">
+            ℹ Saisissez au moins 2 caractères pour interroger le registre...
+          </div>
+        }
+
+        <!-- État de chargement cinématique Riso -->
+        @if (isLoading()) {
+          <div appMotionEnter variant="fade" class="py-4 flex flex-col gap-4">
+            <!-- Barre scanner linotype -->
+            <div class="search-scanner-bar rounded-xs"></div>
+
+            <div class="flex items-center justify-center gap-2.5 text-riso-rust py-1 select-none">
+              <!-- Bobine 35mm tournante -->
+              <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+              </svg>
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-riso-ink">
+                Dépouillement des archives en cours...
+              </span>
+            </div>
+
+            <!-- Cartes squelettes avec effet microfilm pulsé -->
+            <div class="space-y-2 skeleton-microfilm">
+              <div class="p-2.5 bg-riso-sand/60 border border-riso-ink/30 flex items-center gap-3">
+                <div class="w-10 h-14 bg-riso-ink/15 border border-riso-ink/20 shrink-0"></div>
+                <div class="space-y-2 flex-1">
+                  <div class="h-3 w-1/4 bg-riso-ink/15 rounded-xs"></div>
+                  <div class="h-4 w-1/2 bg-riso-ink/20 rounded-xs"></div>
+                  <div class="h-3 w-3/4 bg-riso-ink/10 rounded-xs"></div>
+                </div>
+              </div>
+              <div class="p-2.5 bg-riso-sand/60 border border-riso-ink/30 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-riso-ink/15 border border-riso-ink/20 shrink-0"></div>
+                <div class="space-y-2 flex-1">
+                  <div class="h-3 w-1/3 bg-riso-ink/15 rounded-xs"></div>
+                  <div class="h-4 w-2/5 bg-riso-ink/20 rounded-xs"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Défilement et résultats -->
+        @if (!isLoading() && hasValidQuery() && totalResultsCount() > 0) {
+          <div class="overflow-y-auto max-h-[52vh] pr-1 search-results-scroll space-y-4">
+
+            <!-- SECTION FILMS -->
+            @if (showMovies() && movieResults().length > 0) {
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono text-riso-muted uppercase tracking-wider border-b border-riso-ink/20 pb-1">
+                  <span class="font-bold text-riso-ink flex items-center gap-1.5">
+                    <span>🎬 NOTICES CINÉMATOGRAPHIQUES</span>
+                    <span class="px-1.5 py-0.2 bg-riso-sand border border-riso-ink/30 text-riso-clay font-mono rounded">
+                      {{ movieResults().length }}
+                    </span>
+                  </span>
+                  <span>REGISTRE TMDB</span>
+                </div>
+
+                <div
+                  class="space-y-2"
+                  appMotionStagger
+                  selector="> .search-result-card"
+                  [trigger]="movieResults()"
+                >
+                  @for (movie of movieResults(); track movie.id) {
+                    <div
+                      appMotionPress
+                      [scale]="0.985"
+                      (click)="navigateToMovie(movie.id)"
+                      class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
+                    >
+                      <div class="flex items-center gap-3 min-w-0">
+                        <img
+                          [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
+                          [alt]="movie.title"
+                          class="w-10 h-14 object-cover border border-riso-ink/40 bg-black/10 shrink-0"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted">
+                            <span>NOTICE CINÉMATOGRAPHIQUE</span>
+                            <span>•</span>
+                            <span>{{ movie.release_date | slice:0:4 }}</span>
+                          </div>
+                          <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
+                            {{ movie.title }}
+                          </h4>
+                          <p class="text-xs font-editorial italic text-riso-clay truncate max-w-md">
+                            {{ movie.overview || 'Notice au registre TMDB' }}
+                          </p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
+                        Consulter →
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- SECTION PERSONNES / ACTEURS -->
+            @if (showActors() && peopleResults().length > 0) {
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono text-riso-muted uppercase tracking-wider border-b border-riso-ink/20 pb-1">
+                  <span class="font-bold text-riso-ink flex items-center gap-1.5">
+                    <span>🎭 PERSONNALITÉS DU 7E ART</span>
+                    <span class="px-1.5 py-0.2 bg-riso-sand border border-riso-ink/30 text-riso-clay font-mono rounded">
+                      {{ peopleResults().length }}
+                    </span>
+                  </span>
+                  <span>RÉPERTOIRE</span>
+                </div>
+
+                <div
+                  class="space-y-2"
+                  appMotionStagger
+                  selector="> .search-result-card"
+                  [trigger]="peopleResults()"
+                >
+                  @for (person of peopleResults(); track person.id) {
+                    <div
+                      appMotionPress
+                      [scale]="0.985"
+                      (click)="navigateToPerson(person.id)"
+                      class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
+                    >
+                      <div class="flex items-center gap-3 min-w-0">
+                        <img
+                          [src]="tmdbApi.getProfileUrl(person.profile_path, 'w45')"
+                          [alt]="person.name"
+                          class="w-10 h-10 object-cover rounded-full border border-riso-ink/40 bg-black/10 shrink-0"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <div class="text-[10px] font-mono text-riso-muted">INTERPRÈTE / AUTEUR</div>
+                          <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
+                            {{ person.name }}
+                          </h4>
+                          <p class="text-xs font-editorial italic text-riso-clay">
+                            {{ person.known_for_department || 'Art dramatique' }}
+                          </p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
+                        Fiche →
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+          </div>
+        }
+
+        <!-- Aucune notice trouvée -->
+        @if (isEmptyResults()) {
+          <div
+            appMotionEnter
+            variant="scale"
+            class="text-center py-10 bg-riso-sand/40 border border-dashed border-riso-ink/40 flex flex-col items-center gap-2 select-none"
+          >
+            <div class="w-10 h-10 border border-riso-ink/40 rounded-full flex items-center justify-center text-riso-rust text-lg font-mono stamp-seal">
+              ∅
+            </div>
+            <p class="font-serifhead font-bold text-sm text-riso-ink">
+              Aucune notice ne correspond à « {{ debouncedQuery() }} »
+            </p>
+            <p class="font-editorial italic text-xs text-riso-muted">
+              Vérifiez l'orthographe du titre ou du nom de l'artiste au registre.
+            </p>
+          </div>
+        }
+
+        <!-- Message d'accueil lorsque le tiroir est ouvert sans saisie -->
+        @if (!query()) {
+          <div appMotionEnter variant="fade" class="py-6 px-4 text-center select-none space-y-1.5">
+            <div class="text-xs font-mono text-riso-muted">
+              Tirages du registre international TMDB
+            </div>
+            <p class="text-xs font-editorial italic text-riso-clay">
+              Saisissez un titre d'œuvre ou un nom d'acteur pour feuilleter les fiches techniques.
+            </p>
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
 </div>
+

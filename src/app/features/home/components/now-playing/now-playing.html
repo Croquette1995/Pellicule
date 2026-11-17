@@ -1,38 +1,63 @@
-<div class="mt-10 pb-10 px-6 py-4">
-  <h2 class="flex items-center gap-3 text-2xl font-bold px-4 mb-4">
-    Au cinéma en Belgique
-    <div class="badge badge-outline badge-sm">BE</div>
-  </h2>
+<section class="space-y-4">
+  <div class="flex items-center justify-between border-b border-riso-ink/30 pb-2">
+    <div class="flex items-center gap-3">
+      <div class="w-2.5 h-2.5 bg-riso-clay"></div>
+      <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink uppercase tracking-tight">
+        À l'affiche en Belgique
+      </h2>
+      <span class="text-[9px] font-mono tracking-widest uppercase bg-riso-sand text-riso-ink px-2 py-0.5 rounded border border-riso-ink/40">
+        SALLES OBSCURÈS • BE
+      </span>
+    </div>
+    <span class="text-[10px] font-mono text-riso-muted hidden sm:inline">DÉFILER LATÉRALEMENT →</span>
+  </div>
 
   @if (resource().isLoading()) {
-    <div class="flex justify-center p-10">
-      <span class="loading loading-dots loading-lg text-primary"></span>
+    <div class="flex justify-center p-8 bg-riso-sand/30 border border-dashed border-riso-ink/30">
+      <div class="flex items-center gap-2 text-xs font-mono text-riso-muted">
+        <svg class="w-5 h-5 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
+        <span>CHARGEMENT DES SÉANCES EN SALLE...</span>
+      </div>
     </div>
   }
 
   @if (resource().hasValue()) {
-    <div class="flex flex-row gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+    <div class="flex flex-row gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
       @for (movie of resource().value(); track movie.id) {
-        <div (click)="movieService.navigateToMovie(movie.id)"
-             class="group relative w-40 md:w-48 shrink-0 snap-start transition-transform hover:scale-105 active:scale-95 cursor-pointer">
-          <div class="aspect-[2/3] rounded-xl overflow-hidden shadow-lg border border-base-300">
-            <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
-                 [alt]="movie.title"
-                 class="object-cover w-full h-full" />
+        <article
+          (click)="movieService.navigateToMovie(movie.id)"
+          class="group relative w-36 sm:w-44 shrink-0 snap-start bg-riso-paper border border-riso-ink/80 hover:border-riso-rust p-2.5 shadow-sm hover:shadow-line-art-sm transition-all duration-300 cursor-pointer select-none"
+        >
+          <!-- Perforations en haut -->
+          <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-riso-ink/20">
+            <span class="w-1.5 h-1.5 bg-riso-ink/50 rounded-xs"></span>
+            <span class="text-[8px] font-mono text-riso-muted">{{ movie.release_date | date:'dd/MM' }}</span>
+            <span class="w-1.5 h-1.5 bg-riso-ink/50 rounded-xs"></span>
           </div>
-          <div class="mt-2 px-1">
-            <h3 class="text-sm font-bold truncate">{{ movie.title }}</h3>
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] opacity-60 italic">
-                Sortie : {{ movie.release_date | date:'dd/MM' }}
-              </span>
-              <span class="text-[10px] font-bold text-secondary">
-                ★ {{ movie.vote_average | number:'1.1-1' }}
-              </span>
+
+          <div class="aspect-[2/3] overflow-hidden border border-riso-ink/30 bg-riso-sand relative">
+            <img
+              [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
+              [alt]="movie.title"
+              class="object-cover w-full h-full filter contrast-105 saturate-[0.9] group-hover:scale-105 transition-transform duration-500"
+              loading="lazy"
+            />
+            <div class="absolute inset-0 bg-riso-rust/5 mix-blend-multiply pointer-events-none"></div>
+          </div>
+
+          <div class="mt-2 space-y-1">
+            <h3 class="text-xs font-serifhead font-bold text-riso-ink truncate group-hover:text-riso-rust transition-colors">
+              {{ movie.title }}
+            </h3>
+            <div class="flex items-center justify-between text-[10px] font-mono text-riso-muted">
+              <span>Sortie salle</span>
+              <span class="text-riso-rust font-bold">★ {{ movie.vote_average | number:'1.1-1' }}</span>
             </div>
           </div>
-        </div>
+        </article>
       }
     </div>
   }
-</div>
+</section>

@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import {GenreEntity} from '@models/entities/genre.entity';
 
 @Component({
@@ -9,6 +9,8 @@ import {GenreEntity} from '@models/entities/genre.entity';
   templateUrl: './library-filters.html',
 })
 export class LibraryFiltersComponent {
+  isDrawerOpen = signal(false);
+
   // ============ INPUTS ============
   genres = input.required<GenreEntity[]>();
   decadeButtons = input.required<number[]>();

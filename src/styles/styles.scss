@@ -1,100 +1,91 @@
 @use "tailwindcss";
-@plugin "daisyui"{
-  themes: nord;
-};
 
-/* Vos styles personnalisés ici */
-.toast {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 320px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: 8px;
-  padding: 16px;
-  z-index: 50;
+@theme {
+  --color-riso-paper: #FAF6EE;
+  --color-riso-ink: #1D1A16;
+  --color-riso-rust: #C44D34;
+  --color-riso-clay: #8C3D28;
+  --color-riso-muted: #766F64;
+  --color-riso-sand: #EFE9DA;
+  --color-riso-border: #38322A;
+
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-editorial: 'Newsreader', serif;
+  --font-serifhead: 'Fraunces', serif;
+  --font-sans: 'Inter', sans-serif;
 }
 
-.toast-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
+/* ========================================================= */
+/* TEXTURES & STYLES SIGNATURES CINÉFOLIO / GAZETTE LINE-ART */
+/* ========================================================= */
+
+/* Grain de papier vergé risographique tactile */
+.bg-paper-grain {
+  background-color: #F8F4EC;
+  background-image: radial-gradient(rgba(45, 35, 25, 0.08) 1px, transparent 0);
+  background-size: 8px 8px;
 }
 
-.toast-icon {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Trame sérigraphique / demi-teinte */
+.riso-dots {
+  background-image: radial-gradient(#C44D34 1px, transparent 1px);
+  background-size: 6px 6px;
 }
 
-.loading {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #3498db;
-  border-radius: 50%;
-  border-top-color: transparent;
-  animation: spin 1s ease-in-out infinite;
+/* Trait Line Art fin & précis */
+.line-art-border {
+  border: 1.25px solid #1D1A16;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.line-art-dashed {
+  border: 1.25px dashed #766F64;
 }
 
-.toast-title {
-  font-weight: bold;
-  font-size: 14px;
+/* Ombres décalées franches style linotype d'imprimerie */
+.shadow-line-art {
+  box-shadow: 3px 3px 0px #1D1A16;
+}
+.shadow-line-art-sm {
+  box-shadow: 2px 2px 0px #1D1A16;
+}
+.shadow-line-art-rust {
+  box-shadow: 3px 3px 0px #C44D34;
 }
 
-.badge {
-  background: #e6f2ff;
-  color: #3498db;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 4px;
+/* Sceau / Tampon artisanal incliné */
+.stamp-seal {
+  transform: rotate(-4deg);
+  border: 2px dashed #C44D34;
 }
 
-.progress {
-  height: 6px;
-  background: #e0e0e0;
-  border-radius: 3px;
-  overflow: hidden;
+/* Masquage de barre de défilement */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
-
-.progress-bar {
-  height: 100%;
-  background: #3498db;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.5;
-  }
-}
-
-.toast-message {
-  color: #666;
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
+.no-scrollbar,
+.scrollbar-hide {
   -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  scrollbar-width: none;
+}
+
+/* Safe areas Capacitor */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+.app-header {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: var(--sat);
+}
+
+.app-footer {
+  display: block;
+  padding-bottom: calc(12px + var(--sab));
 }

@@ -1,18 +1,17 @@
-<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between w-full py-2 px-1">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between w-full py-3 px-2 border-t border-dashed border-riso-ink/30 select-none">
 
   <!-- Infos + taille de page -->
-  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 text-xs font-mono text-riso-muted">
     <!-- Résumé -->
-    <span class="text-sm text-base-content/60">
-      {{ startItem }}–{{ endItem }} sur {{ length() }}
+    <span>
+      Notices <strong class="text-riso-ink">{{ startItem }}–{{ endItem }}</strong> sur <strong class="text-riso-ink">{{ length() }}</strong>
     </span>
 
     <!-- Lignes par page -->
     <div class="flex items-center gap-2">
-      <span class="text-sm text-base-content/60 whitespace-nowrap">Lignes :</span>
+      <span class="whitespace-nowrap">Par page :</span>
       <select
-        class="select select-bordered select-sm w-20"
+        class="bg-riso-sand/70 border border-riso-ink px-2 py-1 text-xs font-mono text-riso-ink focus:outline-none focus:ring-1 focus:ring-riso-rust shadow-xs cursor-pointer"
         [value]="pageSize()"
         (change)="changePageSize($event)">
         @for (opt of pageSizeOptions(); track opt) {
@@ -23,12 +22,13 @@
   </div>
 
   <!-- Navigation -->
-  <div class="flex items-center gap-1 flex-wrap">
+  <div class="flex items-center gap-1.5 flex-wrap">
 
     <!-- Première page -->
     @if (showFirstLastButtons()) {
       <button
-        class="btn btn-sm btn-ghost btn-square"
+        type="button"
+        class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer disabled:opacity-30 disabled:pointer-events-none shadow-xs"
         [disabled]="pageIndex() === 0"
         (click)="goToPage(0)"
         aria-label="Première page">
@@ -38,7 +38,8 @@
 
     <!-- Page précédente -->
     <button
-      class="btn btn-sm btn-ghost btn-square"
+      type="button"
+      class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer disabled:opacity-30 disabled:pointer-events-none shadow-xs"
       [disabled]="pageIndex() === 0"
       (click)="goToPage(pageIndex() - 1)"
       aria-label="Page précédente">
@@ -48,19 +49,20 @@
     <!-- Aller à la page -->
     <div class="flex items-center gap-1">
       <select
-        class="select select-bordered select-sm w-20"
+        class="bg-riso-sand/70 border border-riso-ink px-2 py-1 text-xs font-mono text-riso-ink focus:outline-none focus:ring-1 focus:ring-riso-rust shadow-xs cursor-pointer"
         [value]="pageIndex() + 1"
         (change)="handlePageSelectChange($event)">
         @for (p of pageList(); track p) {
           <option [value]="p">{{ p }}</option>
         }
       </select>
-      <span class="text-sm text-base-content/60 whitespace-nowrap">/ {{ totalPages() }}</span>
+      <span class="text-xs font-mono text-riso-muted whitespace-nowrap">/ {{ totalPages() }}</span>
     </div>
 
     <!-- Page suivante -->
     <button
-      class="btn btn-sm btn-ghost btn-square"
+      type="button"
+      class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer disabled:opacity-30 disabled:pointer-events-none shadow-xs"
       [disabled]="pageIndex() >= totalPages() - 1"
       (click)="goToPage(pageIndex() + 1)"
       aria-label="Page suivante">
@@ -70,7 +72,8 @@
     <!-- Dernière page -->
     @if (showFirstLastButtons()) {
       <button
-        class="btn btn-sm btn-ghost btn-square"
+        type="button"
+        class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer disabled:opacity-30 disabled:pointer-events-none shadow-xs"
         [disabled]="pageIndex() >= totalPages() - 1"
         (click)="goToPage(totalPages() - 1)"
         aria-label="Dernière page">

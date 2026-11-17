@@ -1,6 +1,8 @@
-import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, input, ChangeDetectionStrategy, inject} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MovieDetails } from '@models/movie';
+import {MovieService} from '@services/movie';
+import {UserMetadata} from '@models/entities/user-metadata';
 
 @Component({
   selector: 'app-movie-stats',
@@ -11,6 +13,10 @@ import { MovieDetails } from '@models/movie';
 })
 export class MovieStats {
   movie = input.required<MovieDetails>();
+
+  meta = input<UserMetadata | null>();
+
+  protected movieService = inject(MovieService);
 
   stars = computed(() => {
     const filled = Math.round(this.movie().vote_average / 2);

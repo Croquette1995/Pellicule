@@ -1,74 +1,114 @@
-<div class="p-6 max-w-6xl mx-auto">
-  <div class="flex items-center justify-between mb-8">
-    <h1 class="text-3xl font-bold italic underline decoration-primary">Films à identifier</h1>
-    <div class="badge badge-secondary p-4">{{ unresolvedMoviesResource.value()!.length }} fichiers restants</div>
+<div class="max-w-6xl mx-auto space-y-8 select-none">
+
+  <!-- En-tête -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-riso-ink pb-6">
+    <div>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">RAPPROCHEMENT D'ARCHIVE</span>
+      <h1 class="text-3xl sm:text-4xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
+        Fichiers à Identifier
+      </h1>
+      <p class="text-xs font-editorial italic text-riso-clay mt-1">
+        Rapprochement des fichiers de votre disque avec les notices officielles du registre TMDB.
+      </p>
+    </div>
+
+    <div class="px-3 py-1.5 bg-riso-sand border border-riso-ink text-xs font-mono text-riso-rust font-bold shadow-line-art-sm">
+      {{ unresolvedMoviesResource.value()?.length || 0 }} fichiers restants
+    </div>
   </div>
 
   @if (unresolvedMoviesResource.isLoading()) {
-    <div class="flex justify-center py-20">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
+    <div class="flex flex-col items-center justify-center py-20 gap-3 text-riso-muted">
+      <svg class="w-8 h-8 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+      </svg>
+      <span class="text-xs font-mono uppercase tracking-wider">Chargement des fichiers non résolus...</span>
     </div>
-  } @else if (unresolvedMoviesResource.value()!.length === 0) {
-    <div class="hero bg-base-200 rounded-box py-20">
-      <div class="hero-content text-center">
-        <div class="max-w-md">
-          <h2 class="text-2xl font-bold text-success">Tout est propre !</h2>
-          <p class="py-6">Tous vos fichiers ont été associés à un film.</p>
-        </div>
+  } @else if (unresolvedMoviesResource.value()?.length === 0) {
+    <div class="p-12 bg-riso-sand/40 border-2 border-dashed border-riso-ink/40 text-center space-y-3">
+      <div class="w-12 h-12 rounded-full border border-emerald-800 bg-emerald-800/20 text-emerald-800 flex items-center justify-center mx-auto text-xl font-bold font-mono">
+        ✓
       </div>
+      <h2 class="text-2xl font-serifhead font-bold text-riso-ink">Registre Parfaitement Rapproché</h2>
+      <p class="text-xs font-editorial italic text-riso-muted max-w-md mx-auto">
+        Tous vos fichiers locaux ont été formellement associés à une notice cinématographique officielle.
+      </p>
     </div>
   }
 
-  <div class="grid gap-8">
+  <div class="grid gap-6">
     @for (item of unresolvedMoviesResource.value(); track item.id) {
-      <div class="card bg-base-100 shadow-xl border border-base-300">
-        <div class="card-body">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h2 class="card-title text-error italic">
-                <span class="font-mono text-sm opacity-70">Fichier :</span> {{ item.filename }}
-              </h2>
-              <p class="text-sm opacity-60">Interprété comme : <strong>{{ item.title }}</strong> ({{ item.year || 'Année inconnue' }})</p>
+      <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-riso-ink/20 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.2 text-[9px] font-mono uppercase bg-red-900/10 text-red-900 border border-red-900/30 font-bold">
+                FICHIER SOURCE
+              </span>
+              <span class="font-mono text-xs font-bold text-riso-ink">{{ item.filename }}</span>
             </div>
-
-            <div class="join">
-              <input #manualQuery class="input input-bordered join-item input-sm" placeholder="Recherche manuelle..."/>
-              <button class="btn btn-primary join-item btn-sm"
-                      (click)="movieService.searchQuery.set(manualQuery.value)">
-                🔍
-              </button>
-            </div>
+            <p class="text-xs font-editorial italic text-riso-clay mt-1">
+              Interprété comme : <strong class="text-riso-ink">{{ item.title }}</strong> ({{ item.year || 'Année inconnue' }})
+            </p>
           </div>
 
-          <div class="divider">Suggestions TMDB</div>
+          <!-- Recherche manuelle -->
+          <div class="flex items-center">
+            <input
+              #manualQuery
+              type="text"
+              class="bg-riso-sand border border-riso-ink px-3 py-1.5 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust w-48 sm:w-64"
+              placeholder="Recherche manuelle TMDB..."
+            />
+            <button
+              type="button"
+              class="px-3 py-1.5 bg-riso-rust text-white font-mono text-xs border border-riso-ink border-l-0 hover:bg-riso-clay transition cursor-pointer"
+              (click)="movieService.searchQuery.set(manualQuery.value)"
+            >
+              🔍
+            </button>
+          </div>
+        </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Suggestions TMDB -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-riso-muted block">
+            SUGGESTIONS DU REGISTRE TMDB :
+          </span>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             @for (movie of getMergedSuggestions(item); track movie.id) {
-              <div class="flex bg-base-200 rounded-lg overflow-hidden border border-transparent hover:border-primary transition-all">
-                <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
-                     class="w-16 h-24 object-cover bg-neutral"
-                     [alt]="movie.title">
+              <div class="flex gap-2.5 bg-riso-sand/40 border border-riso-ink/40 hover:border-riso-rust p-2 transition-all">
+                <img
+                  [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
+                  class="w-14 h-20 object-cover border border-riso-ink/30 bg-black/10 shrink-0"
+                  [alt]="movie.title"
+                />
 
-                <div class="p-3 flex flex-col justify-between flex-1">
+                <div class="flex flex-col justify-between flex-1 min-w-0">
                   <div>
-                    <h3 class="font-bold text-sm leading-tight line-clamp-1">{{ movie.title }}</h3>
-                    <span class="text-xs opacity-50">{{ movie.release_date | date:'yyyy' }}</span>
+                    <h4 class="font-serifhead font-bold text-xs leading-tight text-riso-ink truncate">{{ movie.title }}</h4>
+                    <span class="text-[10px] font-mono text-riso-muted">{{ movie.release_date | date:'yyyy' }}</span>
                   </div>
 
                   @if(isAlreadyInDb(movie.id)) {
-                    <div class="badge badge-warning gap-2 text-[10px] mt-1">
-                      ⚠️ Déjà en base
-                    </div>
+                    <span class="text-[9px] font-mono text-amber-700 font-bold">
+                      ⚠ Déjà en base
+                    </span>
                   }
 
-                  <button class="btn btn-xs btn-outline btn-success mt-2" (click)="confirmSelection(item, movie)">
+                  <button
+                    type="button"
+                    class="px-2 py-1 bg-emerald-800 hover:bg-emerald-900 text-white font-mono text-[10px] uppercase tracking-wider border border-riso-ink transition mt-1 cursor-pointer"
+                    (click)="confirmSelection(item, movie)"
+                  >
                     Choisir ce film
                   </button>
                 </div>
               </div>
             } @empty {
-              <div class="col-span-full text-center py-4 italic opacity-40 text-sm">
-                Aucune suggestion trouvée pour ce titre.
+              <div class="col-span-full text-center py-4 font-editorial italic text-xs text-riso-muted bg-riso-sand/20 border border-dashed border-riso-ink/20">
+                Aucune suggestion trouvée pour ce titre de fichier. Utilisez la recherche manuelle ci-dessus.
               </div>
             }
           </div>
@@ -76,4 +116,5 @@
       </div>
     }
   </div>
+
 </div>

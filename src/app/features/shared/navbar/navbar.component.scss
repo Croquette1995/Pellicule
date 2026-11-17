@@ -1,1 +1,3 @@
-/* Supprimez les styles personnalisés précédents et utilisez DaisyUI */
+.app-header {
+  padding-top: calc(var(--safe-top) + 1rem);
+}

@@ -1,134 +1,241 @@
 @if (movie.isLoading()) {
-  <div class="flex flex-col items-center justify-center min-h-screen gap-4">
-    <span class="loading loading-spinner loading-lg text-primary"></span>
-    <p class="text-base-content/60">Chargement du film...</p>
+  <div class="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-riso-muted">
+    <svg class="w-10 h-10 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+    </svg>
+    <p class="font-mono text-xs uppercase tracking-wider">Extraction de la notice du registre...</p>
   </div>
 } @else if (movie.hasValue() && movie.value(); as m) {
 
   <app-movie-hero [movie]="m" />
 
+  <div class="max-w-5xl mx-auto px-4 pb-24 relative z-10 flex flex-col gap-6 select-none">
 
-  <div class="container mx-auto px-4  pb-24 relative z-10 flex flex-col gap-5">
+    <!-- Onglets de navigation Linotype -->
+    <div class="sticky top-14 z-30 flex justify-center w-full px-2">
+      <div class="flex items-center gap-1 p-1 bg-riso-sand border border-riso-ink shadow-line-art-sm">
 
-    <app-movie-stats class="mt-6" [movie]="m"/>
+        <!-- Tab 1 : Aperçu -->
+        <button
+          type="button"
+          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'overview'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('overview')"
+        >
+          <i class="fa-solid fa-circle-info mr-1"></i>
+          <span>Aperçu</span>
+        </button>
 
+        <!-- Tab 2 : Casting -->
+        <button
+          type="button"
+          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'cast'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('cast')"
+        >
+          <i class="fa-solid fa-users mr-1"></i>
+          <span>Casting</span>
+        </button>
 
-    <app-movie-status class="mt-6"
-      [meta]="movieService.movieMetadataResource.value()"
-      [tmdbId]="movieId()" />
+        <!-- Tab 3 : Médias -->
+        <button
+          type="button"
+          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'media'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('media')"
+        >
+          <i class="fa-solid fa-film mr-1"></i>
+          <span>Médias</span>
+        </button>
 
-    <app-watch-provider
-      [providers]="watchProviders.value() ?? null"
-      [isLoading]="watchProviders.isLoading()" />
-
-    <!-- Synopsis -->
-    <div class="card bg-base-200 shadow">
-      <div class="card-body p-4 gap-2">
-        <h2 class="card-title text-base">Synopsis</h2>
-        <p class="text-sm text-base-content/80 leading-relaxed">{{ m.overview }}</p>
       </div>
     </div>
 
-    <app-movie-videos
-      [videos]="videos.value() ?? []"
-      [activeVideoIndex]="activeVideoIndex()"
-      [activeVideoUrl]="activeVideoUrl()"
-      (videoSelected)="selectVideo($event)" />
+    <!-- Switch sur l'onglet actif -->
+    @switch (activeMainTab()) {
 
+      <!-- ONGLET 1 : APERÇU -->
+      @case ('overview') {
+        <div class="flex flex-col gap-6">
+          <app-movie-stats [movie]="m"/>
 
+          <app-movie-status
+            [meta]="movieService.movieMetadataResource.value()"
+            [tmdbId]="movieId()" />
 
-    <app-movie-cast
-      [credits]="credits.value() ?? null"
-      [visibleCast]="visibleCast()"
-      [visibleCrewDepts]="visibleCrewDepts()"
-      [activeTab]="activeTab()"
-      [showAllCast]="showAllCast()"
-      [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
-      (tabChange)="activeTab.set($event)"
-      (actorClicked)="openActorDetail($event)"
-      (showAllCastChange)="showAllCast.set(true)"
-      (showAllCrewChange)="showAllCrew.set(true)" />
+          <app-watch-provider
+            [providers]="watchProviders.value() ?? null"
+            [isLoading]="watchProviders.isLoading()" />
 
-    <!-- Studios -->
-    <div class="card bg-base-200 shadow">
-      <div class="card-body p-4 gap-3">
-        <h2 class="card-title text-base">Studios de production</h2>
-        <div class="flex flex-wrap gap-4 items-center">
-          @for (company of m.production_companies; track company.id) {
-            @if (company.logo_path) {
-              <img [src]="tmdbApi.getImageUrl(company.logo_path, 'w185')"
-                   [title]="company.name"
-                   class="h-8 object-contain opacity-70 dark:invert" />
-            } @else {
-              <span class="badge badge-ghost">{{ company.name }}</span>
-            }
-          }
-        </div>
-      </div>
-    </div>
+          <!-- Synopsis / Notice critique -->
+          <div class="bg-riso-paper border border-riso-ink/80 p-5 sm:p-6 shadow-line-art-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-riso-ink flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+                EXTRAIT DE LA CHRONIQUE OFFICIELLE
+              </span>
+              <span class="text-[10px] font-mono text-riso-rust">TIRAGE NUMÉRIQUE</span>
+            </div>
 
-    <app-movie-recommendations
-      [recommendations]="recommendations.value() ?? []"
-      (movieClicked)="showMovieDetails($event)" />
+            <p class="text-sm font-editorial italic text-riso-ink/90 leading-relaxed bg-riso-sand/40 p-4 border-l-2 border-riso-rust shadow-xs">
+              « {{ m.overview }} »
+            </p>
+          </div>
 
-  </div>
-
-  <!-- Modal acteur -->
-  @if (selectedActor(); as actor) {
-    <div class="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
-         (click)="closeActorDetail()">
-      <div class="bg-base-100 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md max-h-[85vh] overflow-y-auto shadow-2xl"
-           (click)="$event.stopPropagation()">
-        <div class="flex justify-center pt-3 pb-1 sm:hidden">
-          <div class="w-10 h-1 rounded-full bg-base-content/20"></div>
-        </div>
-        <div class="p-5 flex flex-col gap-4">
-          <div class="flex items-center gap-4">
-            @if (actor.profile_path) {
-              <div class="avatar shrink-0">
-                <div class="w-20 rounded-xl shadow">
-                  <img [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w185')" [alt]="actor.name" />
-                </div>
-              </div>
-            }
-            <div class="flex flex-col gap-1 min-w-0">
-              <h2 class="font-bold text-lg leading-tight">{{ actor.name }}</h2>
-              @if (actor.birthday) {
-                <span class="text-xs text-base-content/50">
-                  Né(e) le {{ actor.birthday | date:'d MMMM yyyy' }}
-                </span>
-              }
-              @if (actor.place_of_birth) {
-                <span class="text-xs text-base-content/50 truncate">📍 {{ actor.place_of_birth }}</span>
-              }
-              @if (actor.deathday) {
-                <span class="text-xs text-error/70">
-                  Décédé(e) le {{ actor.deathday | date:'d MMMM yyyy' }}
-                </span>
+          <!-- Studios de production -->
+          <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+              <h3 class="font-serifhead font-bold text-sm text-riso-ink uppercase">
+                Maisons de Production & Ateliers
+              </h3>
+              <span class="text-[10px] font-mono text-riso-muted">STUDIOS RECONNUS</span>
+            </div>
+            <div class="flex flex-wrap gap-4 items-center pt-1">
+              @for (company of m.production_companies; track company.id) {
+                @if (company.logo_path) {
+                  <div class="p-2 border border-riso-ink/30 bg-riso-sand/60">
+                    <img
+                      [src]="tmdbApi.getImageUrl(company.logo_path, 'w185')"
+                      [title]="company.name"
+                      [alt]="company.name"
+                      class="h-7 object-contain filter contrast-125"
+                    />
+                  </div>
+                } @else {
+                  <span class="px-2.5 py-1 text-xs font-mono border border-dashed border-riso-ink/50 bg-riso-sand/40 text-riso-clay">
+                    {{ company.name }}
+                  </span>
+                }
               }
             </div>
           </div>
-          @if (actor.biography) {
-            <p class="text-sm text-base-content/70 leading-relaxed">{{ actor.biography }}</p>
-          } @else {
-            <p class="text-sm text-base-content/40 italic">Aucune biographie disponible.</p>
+
+          <!-- Films similaires -->
+          <app-movie-recommendations
+            [recommendations]="recommendations.value() ?? []"
+            (movieClicked)="showMovieDetails($event)" />
+        </div>
+      }
+
+      <!-- ONGLET 2 : CASTING & ÉQUIPE -->
+      @case ('cast') {
+        <div>
+          <app-movie-cast
+            [credits]="credits.value() ?? null"
+            [visibleCast]="visibleCast()"
+            [visibleCrewDepts]="visibleCrewDepts()"
+            [activeTab]="activeTab()"
+            [showAllCast]="showAllCast()"
+            [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
+            (tabChange)="activeTab.set($event)"
+            (actorClicked)="navigationService.navigateToPerson($event)"
+            (showAllCastChange)="showAllCast.set(true)"
+            (showAllCrewChange)="showAllCrew.set(true)" />
+        </div>
+      }
+
+      <!-- ONGLET 3 : MÉDIAS / VIDÉOS -->
+      @case ('media') {
+        <div>
+          <app-movie-videos
+            [videos]="videos.value() ?? []"
+            [activeVideoIndex]="activeVideoIndex()"
+            [activeVideoUrl]="activeVideoUrl()"
+            (videoSelected)="selectVideo($event)" />
+        </div>
+      }
+    }
+
+  </div>
+
+  <!-- Modal acteur au format Gazette d'imprimerie -->
+  @if (selectedActor(); as actor) {
+    <div
+      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      (click)="closeActorDetail()"
+    >
+      <div
+        class="bg-paper-grain line-art-border rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-6 text-riso-ink shadow-2xl relative space-y-4"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Bouton fermer -->
+        <button
+          type="button"
+          (click)="closeActorDetail()"
+          class="absolute top-4 right-4 w-7 h-7 border border-riso-ink/40 bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer select-none"
+        >
+          ✕
+        </button>
+
+        <div class="flex items-start gap-4 border-b border-riso-ink/20 pb-4 pr-6">
+          @if (actor.profile_path) {
+            <div class="w-20 h-28 border border-riso-ink/60 bg-riso-sand overflow-hidden shrink-0 shadow-xs">
+              <img [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w185')" [alt]="actor.name" class="w-full h-full object-cover" />
+            </div>
           }
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="text-[9px] font-mono uppercase text-riso-rust font-bold">FICHE BIOGRAPHIQUE</span>
+            <h3 class="font-serifhead font-bold text-xl text-riso-ink leading-tight">{{ actor.name }}</h3>
+            @if (actor.birthday) {
+              <span class="text-xs font-mono text-riso-muted">
+                Naissance : {{ actor.birthday | date:'d MMMM yyyy' }}
+              </span>
+            }
+            @if (actor.place_of_birth) {
+              <span class="text-xs font-mono text-riso-muted truncate">Lieu : {{ actor.place_of_birth }}</span>
+            }
+            @if (actor.deathday) {
+              <span class="text-xs font-mono text-red-800">
+                Décès : {{ actor.deathday | date:'d MMMM yyyy' }}
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (actor.biography) {
+          <p class="text-xs font-editorial italic text-riso-ink/90 leading-relaxed bg-riso-sand/30 p-3 border-l-2 border-riso-rust">
+            « {{ actor.biography }} »
+          </p>
+        } @else {
+          <p class="text-xs font-editorial italic text-riso-muted">Aucune notice biographique disponible au registre.</p>
+        }
+
+        <div class="flex items-center justify-between pt-2 border-t border-riso-ink/20">
           @if (actor.imdb_id) {
-            <a [href]="'https://www.imdb.com/name/' + actor.imdb_id" target="_blank"
-               class="btn btn-outline btn-sm self-start gap-2">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              Voir sur IMDb
+            <a
+              [href]="'https://www.imdb.com/name/' + actor.imdb_id"
+              target="_blank"
+              class="px-3 py-1.5 border border-riso-ink bg-riso-sand text-xs font-mono text-riso-ink hover:bg-riso-rust hover:text-white transition shadow-line-art-sm"
+            >
+              Consulter sur IMDb ↗
             </a>
           }
-          <button class="btn btn-ghost btn-sm self-end" (click)="closeActorDetail()">Fermer</button>
+          <button
+            type="button"
+            class="px-3 py-1.5 bg-riso-rust text-white font-mono text-xs uppercase border border-riso-ink shadow-line-art-sm hover:bg-riso-clay transition ml-auto cursor-pointer"
+            (click)="closeActorDetail()"
+          >
+            Fermer la notice
+          </button>
         </div>
       </div>
     </div>
   }
 
   @if (isLoadingActorDetail()) {
-    <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+      <div class="p-4 bg-paper-grain border border-riso-ink shadow-2xl flex items-center gap-3 text-riso-ink font-mono text-xs">
+        <svg class="w-5 h-5 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
+        <span>Chargement de la biographie...</span>
+      </div>
     </div>
   }
 }

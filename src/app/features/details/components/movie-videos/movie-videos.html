@@ -1,35 +1,50 @@
 @if (videos().length > 0) {
-  <div class="card bg-base-200 shadow">
-    <div class="card-body p-4 gap-3">
-      <h2 class="card-title text-base">Vidéos</h2>
-
-      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
-        @for (v of videos(); track v.id; let i = $index) {
-          <button
-            class="btn btn-sm shrink-0 gap-1 transition-all"
-            [class.btn-primary]="activeVideoIndex() === i"
-            [class.btn-ghost]="activeVideoIndex() !== i"
-            (click)="videoSelected.emit(i)">
-            <i [class]="activeVideoIndex() === i ? 'fa-solid fa-pause' : 'fa-solid fa-play'"></i>
-            <span class="max-w-[120px] truncate text-xs">{{ v.name }}</span>
-          </button>
-        }
+  <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4 select-none">
+    <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+        <h2 class="text-sm font-serifhead font-bold uppercase tracking-tight text-riso-ink">
+          Documents Audiovisuels & Bandes-Annonces
+        </h2>
       </div>
+      <span class="text-[10px] font-mono text-riso-muted">SALLE DE VISIONNAGE</span>
+    </div>
 
-      <div class="w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-black">
-        @if (activeVideoUrl()) {
-          <iframe [src]="activeVideoUrl()!"
-                  class="w-full h-full"
-                  frameborder="0"
-                  allowfullscreen
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
-          </iframe>
-        } @else {
-          <div class="w-full h-full flex items-center justify-center">
-            <span class="loading loading-spinner loading-md text-primary"></span>
-          </div>
-        }
-      </div>
+    <!-- Puces de sélection de vidéo -->
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      @for (v of videos(); track v.id; let i = $index) {
+        <button
+          type="button"
+          class="px-3 py-1 text-xs font-mono border transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+          [class]="activeVideoIndex() === i
+            ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+            : 'border-riso-ink/50 bg-riso-sand/60 text-riso-ink hover:border-riso-rust'"
+          (click)="videoSelected.emit(i)"
+        >
+          <i [class]="activeVideoIndex() === i ? 'fa-solid fa-play text-[10px]' : 'fa-solid fa-film text-[10px]'"></i>
+          <span class="max-w-[150px] truncate">{{ v.name }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Écran de projection avec encadrement Line-Art -->
+    <div class="w-full aspect-video border-2 border-riso-ink bg-black overflow-hidden shadow-line-art relative">
+      @if (activeVideoUrl()) {
+        <iframe
+          [src]="activeVideoUrl()!"
+          class="w-full h-full"
+          frameborder="0"
+          allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        ></iframe>
+      } @else {
+        <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-neutral-400 font-mono text-xs">
+          <svg class="w-6 h-6 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+          </svg>
+          <span>CHARGEMENT DE LA BOBINE...</span>
+        </div>
+      }
     </div>
   </div>
 }

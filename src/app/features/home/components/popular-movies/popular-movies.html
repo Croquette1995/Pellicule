@@ -1,64 +1,89 @@
-<h2 class="flex items-center gap-3 text-2xl font-bold px-4 mb-2">
-  Films Populaires
-  <span class="badge badge-primary badge-sm">Tendance</span>
-</h2>
-
-@if (resource().isLoading()) {
-  <div class="flex justify-center p-6">
-    <span class="loading loading-spinner loading-lg text-primary"></span>
+<section class="space-y-4">
+  <div class="flex items-center justify-between border-b border-riso-ink/30 pb-2">
+    <div class="flex items-center gap-3">
+      <div class="w-2.5 h-2.5 bg-riso-rust"></div>
+      <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink uppercase tracking-tight">
+        Les Parutions Populaires
+      </h2>
+      <span class="text-[9px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30">
+        TENDANCE REGISTRE
+      </span>
+    </div>
+    <span class="text-[10px] font-mono text-riso-muted hidden sm:inline">DÉFILER LATÉRALEMENT →</span>
   </div>
-}
 
-@if (resource().error()) {
-  <div class="alert alert-error mx-4">
-    Impossible de charger les films.
-    <button class="btn btn-sm" (click)="resource().reload()">Réessayer</button>
-  </div>
-}
+  @if (resource().isLoading()) {
+    <div class="flex justify-center p-8 bg-riso-sand/30 border border-dashed border-riso-ink/30">
+      <div class="flex items-center gap-2 text-xs font-mono text-riso-muted">
+        <svg class="w-5 h-5 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
+        <span>CHARGEMENT DES PARUTIONS...</span>
+      </div>
+    </div>
+  }
 
-@if (resource().hasValue()) {
-  <div class="flex flex-row gap-6 p-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
-    @for (movie of resource().value(); track movie.id) {
-      <div class="card card-side bg-base-100 shadow-xl w-4/5 shrink-0 h-64 snap-center border border-base-300">
-        <figure class="w-1/3 h-full">
-          <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
-               [alt]="movie.title"
-               class="object-cover h-full w-full" />
-        </figure>
-        <div class="card-body w-2/3 p-4 justify-between">
-          <div>
-            <div class="flex justify-between items-start gap-2">
-              <h2 class="card-title text-sm lg:text-base leading-tight line-clamp-2">{{ movie.title }}</h2>
-              <div class="badge badge-secondary text-xs font-bold">
-                {{ movie.vote_average | number:'1.1-1' }}
+  @if (resource().error()) {
+    <div class="p-3 bg-red-900/10 border border-red-900/40 text-red-900 text-xs font-mono flex items-center justify-between">
+      <span>Impossible de charger les films depuis le registre TMDB.</span>
+      <button class="underline hover:text-red-950 font-bold" (click)="resource().reload()">Réessayer</button>
+    </div>
+  }
+
+  @if (resource().hasValue()) {
+    <div class="flex flex-row gap-5 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
+      @for (movie of resource().value(); track movie.id; let idx = $index) {
+        <article
+          class="group flex flex-row gap-3 bg-riso-paper p-3 border border-riso-ink/80 hover:border-riso-rust w-80 md:w-96 shrink-0 h-44 snap-start transition-all duration-300 shadow-sm hover:shadow-line-art cursor-pointer select-none relative"
+          (click)="movieService.navigateToMovie(movie.id)"
+        >
+          <!-- Affiche 35mm avec bordure -->
+          <div class="h-full aspect-[2/3] shrink-0 border border-riso-ink/40 bg-riso-sand overflow-hidden relative">
+            <img
+              [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w342')"
+              [alt]="movie.title"
+              class="w-full h-full object-cover filter contrast-105 saturate-[0.9] group-hover:scale-105 transition-transform duration-500"
+              loading="lazy"
+            />
+            <div class="absolute inset-0 bg-riso-rust/5 mix-blend-multiply pointer-events-none"></div>
+          </div>
+
+          <!-- Détails de la notice -->
+          <div class="flex flex-col justify-between overflow-hidden grow py-0.5">
+            <div>
+              <div class="flex items-center justify-between text-[10px] font-mono text-riso-muted">
+                <div class="flex items-center gap-1.5">
+                  <span>{{ movie.release_date | date:'yyyy' }}</span>
+                  <span>•</span>
+                  <span class="text-riso-rust font-bold">★ {{ movie.vote_average | number:'1.1-1' }}</span>
+                </div>
+                <span class="bg-riso-sand border border-riso-ink/40 px-1.5 py-0.5 text-[8px] font-mono text-riso-muted shrink-0">
+                  FRAME 0{{ idx + 1 }}
+                </span>
               </div>
+
+              <h3 class="font-serifhead font-bold text-sm leading-tight text-riso-ink group-hover:text-riso-rust transition-colors truncate mt-1">
+                {{ movie.title }}
+              </h3>
+
+              <div class="w-6 h-[1px] bg-riso-rust my-1"></div>
+
+              <p class="text-[11px] font-editorial italic text-riso-ink/80 line-clamp-2 leading-relaxed">
+                « {{ movie.overview || 'Notice au catalogue officiel.' }} »
+              </p>
             </div>
-            <p class="text-xs text-base-content/60 mt-1 italic">{{ movie.release_date | date:'yyyy' }}</p>
-            <p class="text-xs mt-3 line-clamp-3 leading-relaxed">
-              {{ movie.overview || 'Aucun synopsis disponible.' }}
-            </p>
-            <div class="flex flex-nowrap gap-1 overflow-x-auto scrollbar-hide mt-2">
-              @for (id of movie.genre_ids; track id) {
-                @if (movieService.genresMap().get(id); as name) {
-                  <span class="badge badge-ghost badge-xs text-[9px] uppercase font-extrabold text-white border-none bg-black/40 backdrop-blur-md whitespace-nowrap">
-                    {{ name }}
-                  </span>
-                }
+
+            <!-- Badges de genres -->
+            <div class="flex gap-1 flex-wrap mt-1">
+              @for (id of movie.genre_ids.slice(0, 2); track id) {
+                <span class="px-1.5 py-0.2 border border-dashed border-riso-ink/40 text-[9px] font-mono text-riso-clay bg-riso-sand/40">
+                  ✦ {{ movieService.genresMap().get(id) }}
+                </span>
               }
             </div>
           </div>
-          <div class="card-actions justify-end">
-            <button class="btn btn-primary btn-xs sm:btn-sm"
-                    (click)="movieService.navigateToMovie(movie.id)">
-              Détails
-            </button>
-          </div>
-        </div>
-      </div>
-    } @empty {
-      @if (!resource().isLoading()) {
-        <div class="alert alert-info">Aucun film trouvé.</div>
+        </article>
       }
-    }
-  </div>
-}
+    </div>
+  }
+</section>

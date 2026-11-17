@@ -1,19 +1,23 @@
-<div class="flex gap-2">
+<div class="flex flex-wrap gap-2.5 items-center select-none">
   <button
-    class="btn btn-sm gap-2"
-    [class.btn-primary]="meta()?.isOwned"
-    [class.btn-ghost]="!meta()?.isOwned"
+    type="button"
+    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5"
+    [class]="meta()?.isOwned
+      ? 'bg-riso-rust text-white border-riso-ink font-bold'
+      : 'bg-riso-sand/70 text-riso-ink border-riso-ink/70 hover:border-riso-rust'"
     (click)="movieService.toggleOwned(tmdbId())">
-    <i [class]="meta()?.isOwned ? 'fa-solid fa-box-archive' : 'fa-solid fa-plus'"></i>
-    {{ meta()?.isOwned ? 'Possédé' : 'Non possédé' }}
+    <i [class]="meta()?.isOwned ? 'fa-solid fa-check text-xs' : 'fa-solid fa-plus text-xs'"></i>
+    <span>{{ meta()?.isOwned ? 'En rayon (Possédé)' : 'Ajouter à la collection' }}</span>
   </button>
 
   <button
-    class="btn btn-sm gap-2"
-    [class.btn-success]="meta()?.isWatched"
-    [class.btn-ghost]="!meta()?.isWatched"
+    type="button"
+    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5"
+    [class]="meta()?.isWatched
+      ? 'bg-emerald-800 text-white border-riso-ink font-bold'
+      : 'bg-riso-sand/70 text-riso-ink border-riso-ink/70 hover:border-riso-rust'"
     (click)="movieService.toggleWatched(tmdbId())">
-    <i [class]="meta()?.isWatched ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
-    {{ meta()?.isWatched ? 'Vu' : 'Non vu' }}
+    <i [class]="meta()?.isWatched ? 'fa-solid fa-eye text-xs' : 'fa-solid fa-eye-slash text-xs'"></i>
+    <span>{{ meta()?.isWatched ? 'Visionné en salle' : 'Marquer comme vu' }}</span>
   </button>
 </div>

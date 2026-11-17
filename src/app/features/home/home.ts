@@ -1,7 +1,4 @@
 import {Component, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
 import {MovieService} from '@services/movie';
 import {FeaturedMovieComponent} from './components/featured-movie/featured-movie';
 import {PopularMoviesComponent} from './components/popular-movies/popular-movies';
@@ -11,7 +8,7 @@ import {SearchBarComponent} from './components/search-bar/search-bar';
 
 @Component({
   selector: 'app-home',
-  imports: [MatButtonModule, MatCardModule, MatIconModule, FeaturedMovieComponent, PopularMoviesComponent, NowPlayingComponent, TrendingPeopleComponent, SearchBarComponent],
+  imports: [FeaturedMovieComponent, PopularMoviesComponent, NowPlayingComponent, TrendingPeopleComponent, SearchBarComponent],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.scss',

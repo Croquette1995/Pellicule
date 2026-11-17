@@ -12,6 +12,9 @@ import { MovieVideos } from './components/movie-videos/movie-videos';
 import { MovieCast } from './components/movie-cast/movie-cast';
 import { MovieRecommendations } from './components/movie-recommendations/movie-recommendations';
 import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
+import {NavigationService} from '@services/navigation';
+
+export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
 
 @Component({
   selector: 'app-details',
@@ -21,7 +24,7 @@ import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
     WatchProvider, MovieStatus,
     MovieHero, MovieStats,
     MovieVideos, MovieCast,
-    MovieRecommendations, GenreBadgesComponent
+    MovieRecommendations
   ],
   templateUrl: './details.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -30,6 +33,7 @@ import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
 export class DetailsComponent {
   protected movieService = inject(MovieService);
   protected tmdbApi = inject(TmdbApi);
+  protected navigationService = inject(NavigationService);
 
   id = input.required<string>();
   movieId = computed(() => Number(this.id()));
@@ -146,5 +150,13 @@ export class DetailsComponent {
   // ============ NAVIGATION ============
   showMovieDetails(movieId: number): void {
     this.movieService.navigateToMovie(movieId);
+  }
+
+
+  activeMainTab = signal<MovieTab>('overview');
+
+  // Méthode pour changer d'onglet
+  setMainTab(tab: MovieTab): void {
+    this.activeMainTab.set(tab);
   }
 }

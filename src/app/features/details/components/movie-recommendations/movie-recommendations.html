@@ -1,27 +1,45 @@
 @if (recommendations().length > 0) {
-  <div class="card bg-base-200 shadow">
-    <div class="card-body p-4 gap-3">
-      <h2 class="card-title text-base">Vous aimerez aussi</h2>
-      <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-        @for (movie of recommendations(); track movie.id) {
-          <div class="shrink-0 w-28 cursor-pointer group"
-               (click)="movieClicked.emit(movie.id)">
-            <div class="rounded-xl overflow-hidden shadow group-hover:scale-105 transition-transform duration-200">
-              @if (movie.poster_path) {
-                <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
-                     [alt]="movie.title"
-                     class="w-full aspect-[2/3] object-cover" />
-              } @else {
-                <div class="w-full aspect-[2/3] bg-base-300 flex items-center justify-center">
-                  <span class="text-xs text-center px-1 opacity-40">Pas d'affiche</span>
-                </div>
-              }
-            </div>
-            <p class="text-xs font-medium mt-1 line-clamp-2 leading-tight">{{ movie.title }}</p>
-            <p class="text-xs text-base-content/40">{{ movie.release_date | date:'yyyy' }}</p>
-          </div>
-        }
+  <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4 select-none">
+    <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-riso-clay"></span>
+        <h2 class="text-sm font-serifhead font-bold uppercase tracking-tight text-riso-ink">
+          Dans le Sillage de cette Œuvre (Films Liés)
+        </h2>
       </div>
+      <span class="text-[10px] font-mono text-riso-muted">DÉFILER →</span>
+    </div>
+
+    <div class="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+      @for (movie of recommendations(); track movie.id) {
+        <article
+          class="shrink-0 w-28 sm:w-32 cursor-pointer group bg-riso-sand/40 border border-riso-ink/60 hover:border-riso-rust p-1.5 shadow-xs transition-all duration-200"
+          (click)="movieClicked.emit(movie.id)"
+        >
+          <div class="aspect-[2/3] overflow-hidden border border-riso-ink/30 bg-riso-sand relative">
+            @if (movie.poster_path) {
+              <img
+                [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+                [alt]="movie.title"
+                class="w-full h-full object-cover filter contrast-105 group-hover:scale-105 transition-transform duration-300"
+              />
+            } @else {
+              <div class="w-full h-full flex items-center justify-center font-mono text-xs text-riso-muted/40">
+                ∅
+              </div>
+            }
+          </div>
+
+          <div class="mt-1.5">
+            <h4 class="text-xs font-serifhead font-bold text-riso-ink line-clamp-1 group-hover:text-riso-rust transition-colors leading-tight">
+              {{ movie.title }}
+            </h4>
+            <p class="text-[10px] font-mono text-riso-muted">
+              {{ movie.release_date | date:'yyyy' }}
+            </p>
+          </div>
+        </article>
+      }
     </div>
   </div>
 }

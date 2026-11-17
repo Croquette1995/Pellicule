@@ -4,21 +4,13 @@
     <span class="text-base-content/40 font-normal text-sm ml-1">{{ series().length }}</span>
   </h2>
   <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-    @for (serie of series(); track serie.id) {
-      <div class="shrink-0 w-28 flex flex-col gap-1 cursor-pointer">
-        <div class="rounded-xl overflow-hidden shadow aspect-[2/3] bg-base-300">
-          @if (serie.poster_path) {
-            <img [src]="tmdbApi.getPosterUrl(serie.poster_path, 'w185')"
-                 [alt]="serie.name"
-                 class="w-full h-full object-cover" />
-          } @else {
-            <div class="w-full h-full flex items-center justify-center text-base-content/20 text-xs text-center p-2">
-              {{ serie.name }}
-            </div>
-          }
-        </div>
-        <p class="text-xs font-semibold leading-tight line-clamp-2">{{ serie.name }}</p>
-        <p class="text-xs text-base-content/40">{{ serie.first_air_date | slice:0:4 }}</p>
+    @for (card of seriesCards(); track card.id) {
+      <div class="shrink-0 w-32">
+        <app-media-card
+          [item]="card"
+          variant="poster"
+          [clickable]="false"
+        />
       </div>
     }
   </div>

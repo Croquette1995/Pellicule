@@ -1,36 +1,58 @@
 @if (auth.ui(); as ui) {
-  <dialog class="modal modal-open">
-    <div class="modal-box">
-      <h3 class="font-bold text-lg text-primary">{{ ui.title }}</h3>
+  <div class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in select-none">
+    <div class="bg-paper-grain line-art-border rounded-xl max-w-md w-full p-6 text-riso-ink shadow-2xl relative space-y-4">
+      
+      <!-- En-tête -->
+      <div class="border-b border-riso-ink/20 pb-3">
+        <span class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">SAUF-CONDUIT D'ARCHIVAGE</span>
+        <h3 class="font-serifhead font-bold text-xl uppercase text-riso-ink mt-0.5">
+          {{ ui.title }}
+        </h3>
+      </div>
 
+      <!-- Alertes -->
       @for (alert of ui.alerts; track $index) {
-        <div class="alert">{{ alert.message }}</div>
+        <div class="p-2.5 bg-red-900/10 border border-red-900/40 text-red-900 text-xs font-mono">
+          {{ alert.message }}
+        </div>
       }
 
-      <div class="py-4">
+      <!-- Formulaire -->
+      <div class="space-y-3 py-1">
         @for (entry of objectEntries(ui.fields); track entry[0]) {
-          <div class="form-control mb-3">
-            <label class="label">
-              <span class="label-text">{{ entry[1].label }}</span>
+          <div class="flex flex-col gap-1">
+            <label class="text-[10px] font-mono text-riso-muted uppercase tracking-wider">
+              {{ entry[1].label }}
             </label>
             <input
               [type]="entry[1].type || 'text'"
               [placeholder]="entry[1].placeholder || ''"
-              class="input input-bordered w-full"
+              class="w-full bg-riso-paper border border-riso-ink px-3 py-2 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust transition shadow-xs"
               (input)="params[entry[0]] = $any($event.target).value"
-            >
+            />
           </div>
         }
       </div>
 
-      <div class="modal-action">
-        <button class="btn btn-primary" (click)="auth.submit(params)">
-          {{ ui.submitLabel }}
-        </button>
-        <button class="btn" (click)="auth.cancel()">
+      <!-- Actions -->
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-riso-ink/20">
+        <button
+          type="button"
+          class="px-3.5 py-2 border border-riso-ink bg-riso-sand/60 hover:bg-riso-sand text-riso-ink font-mono text-xs uppercase tracking-wider transition cursor-pointer"
+          (click)="auth.cancel()"
+        >
           {{ ui.cancelLabel }}
         </button>
+
+        <button
+          type="button"
+          class="px-4 py-2 bg-riso-rust hover:bg-riso-clay text-white font-mono text-xs uppercase tracking-wider border border-riso-ink shadow-line-art transition cursor-pointer"
+          (click)="auth.submit(params)"
+        >
+          {{ ui.submitLabel }}
+        </button>
       </div>
+
     </div>
-  </dialog>
+  </div>
 }

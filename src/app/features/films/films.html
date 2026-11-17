@@ -1,122 +1,178 @@
-<div class="container mx-auto p-4 flex flex-col gap-6">
+<div class="max-w-6xl mx-auto space-y-8 select-none">
 
-  <!-- Header -->
-  <div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold">Ajouter des films</h1>
-    <button class="btn btn-outline btn-sm gap-2" (click)="loadLibrary()"
-            [disabled]="movieService.isScanning()">
-      @if (movieService.isScanning()) {
-        <span class="loading loading-spinner loading-xs"></span>
-        {{ movieService.scanProgress().percentage }}%
+  <!-- ============================================== -->
+  <!-- 1. EN-TÊTE & IMPORT FICHIER                   -->
+  <!-- ============================================== -->
+  <div appMotionEnter variant="slide-down" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-riso-ink pb-6">
+    <div>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">ACQUISITION & INVENTAIRE</span>
+      <h1 class="text-3xl sm:text-4xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
+        Ajouter des Œuvres
+      </h1>
+      <p class="text-xs font-editorial italic text-riso-clay mt-1">
+        Consultez le registre international TMDB ou numérisez votre bibliothèque de fichiers locaux.
+      </p>
+    </div>
+
+    <!-- Bouton Ticket détachable pour importation -->
+    <button
+      type="button"
+      class="relative px-4 py-2.5 bg-riso-sand border line-art-border text-riso-ink font-mono text-xs tracking-wider uppercase shadow-line-art hover:bg-riso-sand/80 active:translate-x-0.5 active:translate-y-0.5 transition-transform flex items-center gap-3 cursor-pointer shrink-0 disabled:opacity-50"
+      (click)="manager.loadLibrary()"
+      [disabled]="manager.vm().isScanning"
+    >
+      <span class="w-2 h-2 border-r border-b border-riso-ink transform rotate-45"></span>
+      @if (manager.vm().isScanning) {
+        <svg class="w-3.5 h-3.5 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
+        <span>SCAN EN COURS ({{ manager.vm().scanProgress.percentage }}%)</span>
       } @else {
-        <i class="fa-solid fa-folder-open"></i>
-        Importer depuis fichier
+        <i class="fa-solid fa-folder-open text-riso-rust"></i>
+        <span>IMPORTER DEPUIS DOSSIER</span>
+        <span class="text-[9px] text-riso-rust border-l border-dashed border-riso-ink/50 pl-2">№ SCAN</span>
       }
     </button>
   </div>
 
-  <!-- Barre de recherche -->
-  <label class="input input-bordered flex items-center gap-2 w-full">
-    <i class="fa-solid fa-magnifying-glass opacity-50"></i>
-    <input
-      type="text"
-      class="grow"
-      placeholder="Rechercher un film à ajouter..."
-      [value]="movieTitle()"
-      (input)="movieTitle.set($any($event.target).value)"
-    />
-    @if (movieTitle().length > 0) {
-      <button class="btn btn-ghost btn-xs" (click)="clearSearch()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+  <!-- ============================================== -->
+  <!-- 2. BARRE DE RECHERCHE GAZETTE                   -->
+  <!-- ============================================== -->
+  <div class="space-y-2">
+    <div class="relative flex items-center">
+      <div class="absolute left-3 text-riso-rust">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
+
+      <input
+        type="text"
+        class="w-full bg-riso-sand/70 border border-riso-ink pl-10 pr-12 py-3 text-xs sm:text-sm font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust focus:bg-riso-paper transition shadow-line-art-sm"
+        placeholder="Rechercher une œuvre au registre TMDB..."
+        [value]="manager.vm().query"
+        (input)="manager.setQuery($any($event.target).value)"
+      />
+
+      @if (manager.vm().query.length > 0) {
+        <button
+          type="button"
+          class="absolute right-3 w-6 h-6 border border-riso-ink/40 bg-riso-paper hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer"
+          (click)="manager.clearSearch()"
+          title="Effacer"
+        >
+          ✕
+        </button>
+      }
+    </div>
+
+    <!-- Indication de saisie minimale -->
+    @if (manager.vm().query.length > 0 && !manager.vm().isValid) {
+      <p class="text-[11px] font-mono text-riso-clay">
+        ℹ Veuillez saisir encore {{ 3 - manager.vm().query.length }} caractère(s) pour interroger le registre...
+      </p>
     }
-  </label>
+  </div>
 
-  <!-- Hint -->
-  @if (movieTitle().length > 0 && !isSearchValid()) {
-    <p class="text-xs text-base-content/50 -mt-4">
-      Encore {{ 3 - movieTitle().length }} caractère(s)...
-    </p>
-  }
-
-  <!-- Loader -->
-  @if (isSearchLoading()) {
-    <div class="flex justify-center py-8">
-      <span class="loading loading-dots loading-md text-primary"></span>
+  <!-- État de chargement -->
+  @if (manager.vm().isLoading) {
+    <div class="flex flex-col items-center justify-center py-12 gap-2 text-riso-muted">
+      <svg class="w-8 h-8 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+      </svg>
+      <span class="text-xs font-mono uppercase tracking-wider">Interrogation des archives en cours...</span>
     </div>
   }
 
-  <!-- Résultats -->
-  @if (isSearchValid() && !isSearchLoading()) {
-    @let results = searchResults();
+  <!-- ============================================== -->
+  <!-- 3. ACTIONS PROJETÉES DANS LES CARTES MÉDIA    -->
+  <!-- ============================================== -->
+  <ng-template #searchActions let-cardItem>
+    <div class="flex items-center gap-2">
+      <!-- Bouton Consulter -->
+      <button
+        type="button"
+        class="w-8 h-8 border border-riso-ink bg-riso-sand/60 hover:bg-riso-sand flex items-center justify-center text-riso-ink shadow-line-art-sm cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5"
+        (click)="manager.navigateToDetails(+cardItem.id)"
+        title="Consulter la notice"
+      >
+        <i class="fa-solid fa-circle-info text-xs"></i>
+      </button>
+
+      <!-- Bouton Ajouter / Possédé -->
+      <button
+        type="button"
+        class="px-3 py-1.5 font-mono text-xs uppercase tracking-wider border shadow-line-art-sm cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
+        [class]="cardItem.isOwned
+          ? 'bg-riso-rust text-white border-riso-ink font-bold'
+          : 'bg-riso-sand text-riso-ink border-riso-ink hover:bg-riso-rust hover:text-white'"
+        (click)="manager.addToCollection(+cardItem.id)"
+      >
+        @if (cardItem.isOwned) {
+          <i class="fa-solid fa-check text-[10px]"></i>
+          <span>Possédé</span>
+        } @else {
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>Ajouter</span>
+        }
+      </button>
+    </div>
+  </ng-template>
+
+  <!-- ============================================== -->
+  <!-- 4. RÉSULTATS VIA MEDIACARDCOMPONENT (ROW)      -->
+  <!-- ============================================== -->
+  @if (manager.vm().isValid && !manager.vm().isLoading) {
+    @let results = manager.vm().data;
 
     @if (results.length === 0) {
-      <div class="text-center py-12 text-base-content/40">
-        <i class="fa-solid fa-film text-4xl mb-3"></i>
-        <p>Aucun résultat pour "{{ movieTitle() }}"</p>
+      <div class="text-center py-16 bg-riso-sand/40 border border-dashed border-riso-ink/40 flex flex-col items-center gap-2">
+        <div class="w-10 h-10 border border-riso-ink/40 rounded-full flex items-center justify-center text-riso-rust text-lg font-mono">
+          ∅
+        </div>
+        <p class="font-serifhead font-bold text-base text-riso-ink">Aucun titre ne correspond à cette recherche.</p>
+        <p class="font-editorial italic text-xs text-riso-muted">Vérifiez les critères ou le titre saisi.</p>
       </div>
     } @else {
-      <div class="flex flex-col gap-3">
-        @for (movie of results; track movie.id) {
-          <div class="card card-side bg-base-200 shadow-sm border border-base-300 hover:border-primary/30 transition-colors">
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1 mb-3">
+          <span>{{ results.length }} NOTICES TROUVÉES</span>
+          <span>SÉLECTIONNEZ POUR CONSULTER OU AJOUTER AU RAYON</span>
+        </div>
 
-            <!-- Poster -->
-            <figure class="w-16 shrink-0">
-              @if (tmdbApi.getPosterUrl(movie.poster_path, 'w92'); as url) {
-                <img [src]="url" [alt]="movie.title" class="h-full w-full object-cover rounded-l-2xl" />
-              } @else {
-                <div class="h-full w-full bg-base-300 flex items-center justify-center rounded-l-2xl">
-                  <i class="fa-solid fa-image opacity-30"></i>
-                </div>
-              }
-            </figure>
-
-            <div class="card-body p-3 gap-1">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="font-semibold text-sm leading-tight">{{ movie.title }}</h3>
-                  <p class="text-xs text-base-content/50">
-                    {{ movie.release_date?.substring(0, 4) }}
-                    &nbsp;·&nbsp;
-                    <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
-                    {{ movie.vote_average?.toFixed(1) }}
-                  </p>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex gap-1 shrink-0">
-                  <button class="btn btn-ghost btn-xs" (click)="navigateToDetails(movie.id)">
-                    <i class="fa-solid fa-circle-info"></i>
-                  </button>
-
-                  <button
-                    class="btn btn-xs"
-                    [class.btn-success]="isOwned(movie.id)"
-                    [class.btn-primary]="!isOwned(movie.id)"
-                    (click)="addToCollection(movie.id)">
-                    @if (isOwned(movie.id)) {
-                      <i class="fa-solid fa-check"></i> Possédé
-                    } @else {
-                      <i class="fa-solid fa-plus"></i> Ajouter
-                    }
-                  </button>
-                </div>
-              </div>
-
-              <p class="text-xs text-base-content/60 line-clamp-2">{{ movie.overview }}</p>
-            </div>
-
-          </div>
-        }
+        <div
+          class="flex flex-col gap-3"
+          appMotionStagger
+          selector="> app-media-card"
+          [trigger]="manager.vm().data"
+        >
+          @for (item of results; track item.id) {
+            <app-media-card
+              [item]="item"
+              variant="row"
+              (cardClick)="manager.navigateToDetails(+item.id)"
+              [actionsTpl]="searchActions"
+            />
+          }
+        </div>
       </div>
     }
   }
 
-  <!-- État vide (pas encore de recherche) -->
-  @if (!isSearchValid() && movieTitle().length === 0) {
-    <div class="text-center py-16 text-base-content/30 flex flex-col items-center gap-3">
-      <i class="fa-solid fa-magnifying-glass text-5xl"></i>
-      <p class="text-sm">Recherchez un film pour l'ajouter à votre collection</p>
+  <!-- ============================================== -->
+  <!-- 5. ÉTAT INITIAL VIDE                           -->
+  <!-- ============================================== -->
+  @if (!manager.vm().isValid && manager.vm().query.length === 0) {
+    <div class="text-center py-16 bg-riso-sand/30 border border-dashed border-riso-ink/30 flex flex-col items-center gap-3">
+      <div class="w-12 h-12 rounded-full border border-riso-rust bg-riso-rust/20 flex items-center justify-center text-riso-rust">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-serifhead font-bold text-base text-riso-ink">Le Registre est prêt pour une recherche</h3>
+        <p class="font-editorial italic text-xs text-riso-muted mt-1">Saisissez le nom d'un film ou scannez un répertoire local pour l'archiver.</p>
+      </div>
     </div>
   }
 

@@ -1,34 +1,57 @@
-<!-- Collage d'affiches -->
-<div class="relative w-full h-56 sm:h-72 overflow-hidden bg-base-300">
+<!-- Collage d'affiches avec effet pellicule -->
+<div class="relative w-full h-56 sm:h-72 overflow-hidden border-b-2 border-riso-ink bg-riso-sand select-none">
   <div class="absolute inset-0 flex gap-1">
     @for (movie of heroPosters(); track movie.id) {
-      <img [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
-           [alt]="movie.title"
-           class="h-full flex-1 object-cover opacity-60" />
+      <img
+        [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w185')"
+        [alt]="movie.title"
+        class="h-full flex-1 object-cover opacity-60 filter contrast-110 saturate-[0.8]"
+      />
     }
   </div>
-  <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-base-100"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/40 to-black/30"></div>
+  <div class="absolute inset-0 bg-riso-rust/5 mix-blend-multiply pointer-events-none"></div>
+
+  <!-- Repère 35mm -->
+  <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-riso-ink">
+    <div class="flex items-center gap-2 bg-riso-paper/90 px-2 py-0.5 border border-riso-ink/40 shadow-xs">
+      <span class="w-1.5 h-1.5 rounded-full bg-riso-rust"></span>
+      <span class="font-bold">NOTICE BIOGRAPHIQUE ARCHIVÉE</span>
+    </div>
+    <div class="bg-riso-paper/90 px-2 py-0.5 border border-riso-ink/40 shadow-xs">
+      <span>REF #{{ person().id }}</span>
+    </div>
+  </div>
 </div>
 
 <!-- Identité -->
-<div class="container mx-auto px-4 -mt-16 pb-0 relative z-10">
-  <div class="flex gap-4 items-end">
-    <div class="shrink-0 w-28 sm:w-36 shadow-2xl rounded-xl overflow-hidden">
-      <img [src]="tmdbApi.getProfileUrl(person().profile_path, 'w185')"
-           [alt]="person().name"
-           class="w-full h-auto object-cover" />
+<div class="max-w-5xl mx-auto px-4 -mt-16 sm:-mt-20 pb-2 relative z-10 select-none">
+  <div class="flex flex-col sm:flex-row items-center sm:items-end gap-5">
+    <!-- Portrait encadré -->
+    <div class="shrink-0 w-28 sm:w-36 border-2 border-riso-ink bg-riso-sand shadow-line-art overflow-hidden relative">
+      <img
+        [src]="tmdbApi.getProfileUrl(person().profile_path, 'w185')"
+        [alt]="person().name"
+        class="w-full h-auto object-cover filter contrast-105"
+      />
     </div>
-    <div class="flex flex-col gap-1 pb-1 min-w-0">
-      <h1 class="text-xl sm:text-2xl font-bold leading-tight">{{ person().name }}</h1>
-      <span class="text-base-content/50 text-sm">{{ person().known_for_department }}</span>
+
+    <!-- Noms & Détails -->
+    <div class="flex flex-col gap-1 pb-1 text-center sm:text-left min-w-0">
+      <span class="text-[10px] font-mono uppercase text-riso-rust tracking-wider font-bold">
+        {{ person().known_for_department }}
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-serifhead font-bold text-riso-ink uppercase leading-tight truncate">
+        {{ person().name }}
+      </h1>
       @if (person().birthday) {
-        <span class="text-base-content/40 text-xs">
+        <span class="text-riso-muted text-xs font-mono">
           {{ person().birthday | date:'d MMMM yyyy' }}
           @if (person().deathday) { — {{ person().deathday | date:'d MMMM yyyy' }} }
         </span>
       }
       @if (person().place_of_birth) {
-        <span class="text-base-content/40 text-xs truncate">📍 {{ person().place_of_birth }}</span>
+        <span class="text-riso-muted text-xs font-mono truncate">📍 {{ person().place_of_birth }}</span>
       }
     </div>
   </div>

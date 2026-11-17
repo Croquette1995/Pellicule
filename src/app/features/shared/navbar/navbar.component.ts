@@ -20,6 +20,7 @@ export class NavbarComponent {
   protected auth = inject(AuthService);
 
   isNavbarCollapsed = signal(false);
+  isUserMenuOpen = signal(false);
 
   protected unresolvedMovieNotification : Signal<number> = toSignal(
     liveQuery(() => this.dbService.unresolvedMovies.count()), {
@@ -28,6 +29,10 @@ export class NavbarComponent {
 
   toggleNavbar() {
     this.isNavbarCollapsed.update(collapsed => !collapsed);
+  }
+
+  toggleUserMenu() {
+    this.isUserMenuOpen.update(open => !open);
   }
 
   user = toSignal(from(this.dbService.cloud.currentUser), {
