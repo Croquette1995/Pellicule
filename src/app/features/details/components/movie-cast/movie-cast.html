@@ -1,99 +1,115 @@
 @if (credits()) {
   @let c = credits()!;
-  <div class="card bg-base-200 shadow">
-    <div class="card-body p-4 gap-3">
 
-      <div role="tablist" class="tabs tabs-boxed bg-base-300">
-        <button role="tab" class="tab transition-all gap-1"
-                [class.tab-active]="activeTab() === 'cast'"
-                (click)="tabChange.emit('cast')">
-          🎭 Acteurs
-          <span class="badge badge-sm">{{ c.cast.length }}</span>
-        </button>
-        <button role="tab" class="tab transition-all gap-1"
-                [class.tab-active]="activeTab() === 'crew'"
-                (click)="tabChange.emit('crew')">
-          🎬 Équipe
-          <span class="badge badge-sm">{{ c.crew.length }}</span>
-        </button>
-      </div>
+  <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-6 select-none">
 
-      @if (activeTab() === 'cast') {
-        <div class="flex flex-col divide-y divide-base-300">
-          @for (actor of visibleCast(); track actor.id) {
-            <button class="flex items-center gap-3 py-3 text-left w-full hover:bg-base-300/50 rounded-lg px-2 transition-colors"
-                    (click)="actorClicked.emit(actor.id)">
-              @if (actor.profile_path) {
-                <div class="avatar shrink-0">
-                  <div class="w-12 rounded-full ring ring-base-300">
-                    <img [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w45')" [alt]="actor.name" />
-                  </div>
-                </div>
-              } @else {
-                <div class="avatar placeholder shrink-0">
-                  <div class="bg-neutral text-neutral-content w-12 rounded-full">
-                    <span class="text-sm">{{ actor.name[0] }}</span>
-                  </div>
-                </div>
-              }
-              <div class="flex flex-col min-w-0 flex-1">
-                <span class="text-sm font-semibold truncate">{{ actor.name }}</span>
-                <span class="text-xs text-base-content/50 truncate italic">{{ actor.character }}</span>
-              </div>
-              <i class="fa-solid fa-chevron-right text-base-content/30 shrink-0"></i>
-            </button>
-          }
+    <!-- SECTION 1 : CAST (Portraits Photogrammes 35mm) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+          <h2 class="text-sm font-serifhead font-bold uppercase tracking-tight text-riso-ink">
+            Tête d'Affiche & Interprètes
+          </h2>
         </div>
 
         @if (!showAllCast() && c.cast.length > 10) {
-          <button class="btn btn-ghost btn-sm w-full mt-1" (click)="showAllCastChange.emit()">
-            <i class="fa-solid fa-chevron-down"></i>
-            Voir les {{ c.cast.length - 10 }} autres acteurs
+          <button
+            type="button"
+            class="text-[10px] font-mono text-riso-rust hover:underline cursor-pointer"
+            (click)="showAllCastChange.emit()"
+          >
+            Consulter l'intégralité ({{ c.cast.length }}) →
           </button>
         }
-      }
+      </div>
 
-      @if (activeTab() === 'crew') {
-        <div class="flex flex-col gap-5">
-          @for (dept of visibleCrewDepts(); track dept.department) {
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-widest text-base-content/40 mb-2 px-1">
-                {{ dept.department }}
-              </h3>
-              <div class="flex flex-col divide-y divide-base-300">
-                @for (member of dept.members; track member.credit_id) {
-                  <div class="flex items-center gap-3 py-2 px-1">
-                    @if (member.profile_path) {
-                      <div class="avatar shrink-0">
-                        <div class="w-8 rounded-full opacity-80">
-                          <img [src]="tmdbApi.getProfileUrl(member.profile_path, 'w45')" [alt]="member.name" />
-                        </div>
-                      </div>
-                    } @else {
-                      <div class="avatar placeholder shrink-0">
-                        <div class="bg-base-300 text-base-content/50 w-8 rounded-full">
-                          <span class="text-xs">{{ member.name[0] }}</span>
-                        </div>
-                      </div>
-                    }
-                    <div class="flex flex-col min-w-0 flex-1">
-                      <span class="text-sm font-medium truncate">{{ member.name }}</span>
-                      <span class="text-xs text-base-content/50 truncate">{{ member.job }}</span>
-                    </div>
-                  </div>
-                }
-              </div>
+      <!-- Défilement horizontal avec portraits encadrés -->
+      <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1 snap-x snap-mandatory">
+        @for (actor of visibleCast(); track actor.id) {
+          <button
+            type="button"
+            class="group snap-start shrink-0 w-28 flex flex-col bg-riso-sand/40 border border-riso-ink/60 hover:border-riso-rust transition-all duration-200 text-left focus:outline-none shadow-xs cursor-pointer"
+            (click)="actorClicked.emit(actor.id)"
+          >
+            <!-- Photo format 2:3 avec line-art border -->
+            <div class="relative w-full h-36 bg-black/10 overflow-hidden border-b border-riso-ink/30 shrink-0">
+              @if (actor.profile_path) {
+                <img
+                  [src]="tmdbApi.getProfileUrl(actor.profile_path, 'w185')"
+                  [alt]="actor.name"
+                  class="w-full h-full object-cover filter contrast-105 saturate-[0.9] group-hover:scale-105 transition-transform duration-300"
+                />
+              } @else {
+                <div class="w-full h-full flex items-center justify-center font-mono text-riso-muted text-lg">
+                  {{ actor.name[0] }}
+                </div>
+              }
             </div>
-          }
-          @if (hiddenCrewDeptsCount() > 0) {
-            <button class="btn btn-ghost btn-sm w-full" (click)="showAllCrewChange.emit()">
-              <i class="fa-solid fa-chevron-down"></i>
-              Voir {{ hiddenCrewDeptsCount() }} autre{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }} département{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }}
-            </button>
-          }
-        </div>
-      }
 
-    </div>
+            <!-- Infos Acteur -->
+            <div class="p-2 flex flex-col gap-0.5 min-w-0">
+              <span class="text-xs font-serifhead font-bold text-riso-ink line-clamp-1 group-hover:text-riso-rust transition-colors" [title]="actor.name">
+                {{ actor.name }}
+              </span>
+              <span class="text-[10px] font-editorial italic text-riso-clay line-clamp-1" [title]="actor.character">
+                {{ actor.character }}
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- SECTION 2 : CREW (Répertoire Technique d'Époque) -->
+    <section class="space-y-3 pt-3 border-t border-dashed border-riso-ink/30">
+      <div class="flex items-center justify-between border-b border-riso-ink/20 pb-1">
+        <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-riso-muted">
+          DIRECTION TECHNIQUE & ARTISTIQUE
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-riso-sand/30 p-3 border border-riso-ink/30">
+        @for (dept of visibleCrewDepts(); track dept.department) {
+          <div class="space-y-2">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-riso-rust block border-b border-riso-ink/10 pb-0.5">
+              {{ dept.department }}
+            </span>
+
+            <div class="space-y-1.5">
+              @for (member of dept.members; track member.credit_id) {
+                <div class="flex items-center gap-2 text-xs py-1 px-1.5 hover:bg-riso-sand/60 transition-colors">
+                  @if (member.profile_path) {
+                    <div class="w-7 h-7 rounded border border-riso-ink/40 overflow-hidden shrink-0">
+                      <img [src]="tmdbApi.getProfileUrl(member.profile_path, 'w45')" [alt]="member.name" class="w-full h-full object-cover" />
+                    </div>
+                  } @else {
+                    <div class="w-7 h-7 rounded border border-riso-ink/30 bg-riso-sand text-riso-muted text-[10px] font-mono flex items-center justify-center shrink-0">
+                      {{ member.name[0] }}
+                    </div>
+                  }
+
+                  <div class="flex flex-col min-w-0 flex-1">
+                    <span class="font-serifhead font-bold text-xs text-riso-ink truncate leading-tight">{{ member.name }}</span>
+                    <span class="text-[10px] font-mono text-riso-muted truncate leading-tight">{{ member.job }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (hiddenCrewDeptsCount() > 0) {
+        <button
+          type="button"
+          class="w-full py-1.5 border border-dashed border-riso-ink/40 text-xs font-mono text-riso-muted hover:text-riso-ink hover:bg-riso-sand/40 transition cursor-pointer"
+          (click)="showAllCrewChange.emit()"
+        >
+          ▼ Afficher {{ hiddenCrewDeptsCount() }} autre{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }} département{{ hiddenCrewDeptsCount() > 1 ? 's' : '' }}
+        </button>
+      }
+    </section>
+
   </div>
 }

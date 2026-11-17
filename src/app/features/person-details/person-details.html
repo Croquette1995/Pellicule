@@ -1,14 +1,15 @@
 @if (person.isLoading()) {
-  <div class="flex flex-col items-center justify-center min-h-screen gap-4">
-    <span class="loading loading-spinner loading-lg text-primary"></span>
-    <p class="text-base-content/60">Chargement…</p>
+  <div class="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-riso-muted">
+    <svg class="w-10 h-10 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+    </svg>
+    <p class="font-mono text-xs uppercase tracking-wider">Chargement de la notice biographique...</p>
   </div>
-
 } @else if (person.hasValue() && person.value(); as p) {
 
   <app-person-hero [person]="p" [heroPosters]="heroPosters()" />
 
-  <div class="container mx-auto px-4 mt-5 pb-24 flex flex-col gap-5">
+  <div class="max-w-5xl mx-auto px-4 mt-5 pb-24 flex flex-col gap-6 select-none">
 
     @if (p.biography) {
       <app-person-bio [biography]="p.biography" />

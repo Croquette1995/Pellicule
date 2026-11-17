@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Credits, Crew } from '@models/person';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 
@@ -6,6 +6,7 @@ import { TmdbApi } from '@services/api/tmdb-api.service';
   selector: 'app-movie-cast',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './movie-cast.html',
 })
 export class MovieCast {

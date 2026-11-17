@@ -1,33 +1,68 @@
 @if (movie(); as movie) {
-  <div class="hero min-h-[60vh] relative mb-8 overflow-hidden"
-       [style.background-image]="'url(' + tmdbApi.getBackdropUrl(movie.backdrop_path, 'original') + ')'">
+  <article class="relative border-2 border-riso-ink overflow-hidden bg-riso-sand shadow-line-art transition-all">
 
-    <div class="hero-overlay bg-gradient-to-t from-base-100 via-base-100/20 to-transparent"></div>
+    <!-- Cadrage 35mm supérieur -->
+    <div class="bg-[#1C1916] text-[10px] font-mono text-neutral-400 px-3 py-1.5 flex items-center justify-between border-b border-riso-ink select-none">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-riso-rust"></span>
+        <span class="font-bold text-riso-paper uppercase">ÉPREUVE MAÎTRESSE • SÉLECTION DU MOIS</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-3">
+        <span>RATIO 2.39:1 CINÉMASCOPE</span>
+        <span>•</span>
+        <span class="text-amber-300">NOTE : {{ movie.vote_average | number:'1.1-1' }} / 10</span>
+      </div>
+    </div>
 
-    <div class="hero-content text-start justify-start w-full px-4 lg:px-10">
-      <div class="max-w-2xl mt-20">
-        <div class="flex gap-2 mb-2">
-          <span class="badge badge-primary font-bold">À L'AFFICHE</span>
-          <span class="badge badge-ghost backdrop-blur-md text-white border-none bg-black/40">
-            {{ movie.vote_average | number:'1.1-1' }} ⭐
+    <!-- Image de fond avec dégradé d'imprimerie -->
+    <div class="relative min-h-[380px] sm:min-h-[460px] flex items-end p-6 sm:p-10 overflow-hidden">
+      <img
+        [src]="tmdbApi.getBackdropUrl(movie.backdrop_path, 'original')"
+        [alt]="movie.title"
+        class="absolute inset-0 w-full h-full object-cover filter contrast-115 saturate-[0.9]"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#161412] via-[#161412]/60 to-transparent"></div>
+      <div class="absolute inset-0 bg-riso-rust/10 mix-blend-multiply pointer-events-none"></div>
+
+      <!-- Sceau tampon incliné en coin supérieur droit -->
+      <div class="absolute top-4 right-4 sm:top-6 sm:right-6 w-20 h-20 rounded-full border-2 border-dashed border-riso-rust flex flex-col items-center justify-center text-center p-1 transform rotate-6 select-none bg-black/40 backdrop-blur-xs shadow-md">
+        <span class="text-[8px] font-mono tracking-widest text-riso-rust uppercase font-bold">TIRAGE</span>
+        <span class="text-[10px] font-serifhead font-bold text-amber-200 leading-none">OFFICIEL</span>
+        <span class="text-[7px] font-mono text-neutral-300">TMDB</span>
+      </div>
+
+      <!-- Contenu éditorial -->
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold tracking-wider bg-riso-rust text-white border border-riso-ink">
+            À L'AFFICHE DU REGARD
+          </span>
+          <span class="px-2 py-0.5 text-[9px] font-mono tracking-wider bg-black/70 text-amber-300 border border-white/20">
+            ★ {{ movie.vote_average | number:'1.1-1' }} / 10
           </span>
         </div>
-        <h1 class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl">
+
+        <h2 class="text-3xl sm:text-5xl md:text-6xl font-serifhead font-bold text-riso-paper uppercase tracking-tight leading-none drop-shadow-md">
           {{ movie.title }}
-        </h1>
-        <p class="py-4 text-sm md:text-base text-white/80 line-clamp-3 max-w-lg drop-shadow">
-          {{ movie.overview }}
+        </h2>
+
+        <div class="w-16 h-[2px] bg-riso-rust"></div>
+
+        <p class="font-editorial italic text-xs sm:text-sm text-neutral-200 line-clamp-3 leading-relaxed max-w-2xl drop-shadow">
+          « {{ movie.overview }} »
         </p>
-        <div class="flex gap-3 mt-2">
-          <button class="btn btn-primary shadow-lg">
-            <i class="fa-solid fa-play"></i> Bande-annonce
-          </button>
-          <button class="btn btn-ghost backdrop-blur-md bg-white/10 text-white"
-                  (click)="movieService.navigateToMovie(movie.id)">
-            Plus d'infos
+
+        <!-- Boutons d'actions -->
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button
+            type="button"
+            (click)="movieService.navigateToMovie(movie.id)"
+            class="px-4 py-2 bg-riso-rust text-white font-mono text-xs uppercase tracking-wider border border-riso-ink shadow-line-art hover:bg-riso-clay active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            Consulter la notice critique →
           </button>
         </div>
       </div>
     </div>
-  </div>
+  </article>
 }

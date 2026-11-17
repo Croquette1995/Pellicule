@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { inject } from '@angular/core';
 import { PersonDetails } from '@models/person';
@@ -9,6 +9,7 @@ import { DatePipe } from '@angular/common';
   selector: 'app-person-hero',
   standalone: true,
   imports: [DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './person-hero.html',
 })
 export class PersonHeroComponent {

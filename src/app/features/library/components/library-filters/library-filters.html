@@ -1,151 +1,227 @@
 <!-- Barre de recherche toujours visible -->
-<div class="flex flex-col gap-3 mb-4">
-  <label class="input input-bordered flex items-center gap-2 w-full">
-    <i class="fa-solid fa-magnifying-glass opacity-40 text-sm"></i>
+<div class="flex flex-col gap-3 mb-4 select-none">
+  <div class="relative flex items-center">
+    <div class="absolute left-3 text-riso-rust">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+
     <input
       type="text"
-      class="grow text-sm"
-      placeholder="Rechercher dans ma collection..."
+      class="w-full bg-riso-sand/70 border border-riso-ink pl-10 pr-10 py-2.5 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust focus:bg-riso-paper transition shadow-line-art-sm"
+      placeholder="Rechercher dans le registre de la collection..."
       [value]="searchTerm()"
       (input)="searchChange.emit($any($event.target).value)"
     />
+
     @if (searchTerm()) {
-      <button class="btn btn-ghost btn-xs p-0" (click)="searchChange.emit('')">
-        <i class="fa-solid fa-xmark opacity-50"></i>
+      <button
+        type="button"
+        class="absolute right-3 text-riso-muted hover:text-riso-rust text-xs font-mono cursor-pointer"
+        (click)="searchChange.emit('')"
+        title="Effacer"
+      >
+        ✕
       </button>
     }
-  </label>
+  </div>
 
-  <!-- Chips filtres actifs + bouton drawer -->
-  <div class="flex items-center gap-2">
-
-    <div class="flex gap-2 overflow-x-auto flex-1 no-scrollbar pb-0.5">
+  <!-- Chips filtres actifs + bouton tiroir filtres -->
+  <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex gap-1.5 overflow-x-auto flex-1 no-scrollbar py-0.5 items-center">
       @for (genre of genres(); track genre.tmdbId) {
         @if (isGenreSelected(genre.tmdbId)) {
-          <div class="badge badge-secondary gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
-               (click)="removeGenre.emit(genre.tmdbId)">
-            {{ genre.name }} <i class="fa-solid fa-xmark text-xs ml-1"></i>
-          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-dashed border-riso-ink/60 text-xs font-mono bg-riso-sand/70 text-riso-clay shrink-0">
+            <span>✦ {{ genre.name }}</span>
+            <button
+              type="button"
+              (click)="removeGenre.emit(genre.tmdbId)"
+              class="hover:text-riso-rust font-bold cursor-pointer ml-1"
+            >
+              ✕
+            </button>
+          </span>
         }
       }
+
       @for (decade of selectedDecades(); track decade) {
-        <div class="badge badge-accent gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
-             (click)="decadeToggle.emit(decade)">
-          {{ decade }}s <i class="fa-solid fa-xmark text-xs ml-1"></i>
-        </div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-dashed border-riso-ink/60 text-xs font-mono bg-riso-sand/70 text-riso-clay shrink-0">
+          <span>{{ decade }}s</span>
+          <button
+            type="button"
+            (click)="decadeToggle.emit(decade)"
+            class="hover:text-riso-rust font-bold cursor-pointer ml-1"
+          >
+            ✕
+          </button>
+        </span>
       }
+
       @if (startYear() || endYear()) {
-        <div class="badge badge-accent gap-1 whitespace-nowrap shrink-0 py-3 px-3 cursor-pointer"
-             (click)="clearYears.emit()">
-          {{ startYear() || minYear() }}–{{ endYear() || maxYear() }}
-          <i class="fa-solid fa-xmark text-xs ml-1"></i>
-        </div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-dashed border-riso-ink/60 text-xs font-mono bg-riso-sand/70 text-riso-clay shrink-0">
+          <span>{{ startYear() || minYear() }}–{{ endYear() || maxYear() }}</span>
+          <button
+            type="button"
+            (click)="clearYears.emit()"
+            class="hover:text-riso-rust font-bold cursor-pointer ml-1"
+          >
+            ✕
+          </button>
+        </span>
       }
     </div>
 
-    <button class="btn btn-sm shrink-0 gap-2"
-            [class.btn-primary]="activeFiltersCount() > 0"
-            [class.btn-outline]="activeFiltersCount() === 0"
-            onclick="document.getElementById('filter-drawer').checked = true">
-      <i class="fa-solid fa-sliders"></i>
-      <span class="hidden sm:inline">Filtres</span>
+    <!-- Bouton Déclencheur du Tiroir de Filtres -->
+    <button
+      type="button"
+      class="px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider border shadow-line-art-sm flex items-center gap-2 cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5 shrink-0"
+      [class]="activeFiltersCount() > 0
+        ? 'border-riso-ink bg-riso-rust text-white font-bold'
+        : 'border-riso-ink/60 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+      (click)="isDrawerOpen.set(true)"
+    >
+      <i class="fa-solid fa-sliders text-xs"></i>
+      <span>Filtres</span>
       @if (activeFiltersCount() > 0) {
-        <span class="badge badge-sm">{{ activeFiltersCount() }}</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-white text-riso-rust text-[10px] font-bold">
+          {{ activeFiltersCount() }}
+        </span>
       }
     </button>
-
   </div>
 </div>
 
-<!-- Drawer -->
-<div class="drawer drawer-end">
-  <input id="filter-drawer" type="checkbox" class="drawer-toggle" />
-  <div class="drawer-side z-50">
-    <label for="filter-drawer" class="drawer-overlay"></label>
+<!-- Tiroir de filtres latéral (Slide-over) -->
+@if (isDrawerOpen()) {
+  <div class="fixed inset-0 z-50 overflow-hidden">
+    <!-- Backdrop -->
+    <div
+      class="absolute inset-0 bg-black/80 backdrop-blur-xs transition-opacity"
+      (click)="isDrawerOpen.set(false)"
+    ></div>
 
-    <div class="bg-base-100 min-h-full w-80 p-5 flex flex-col gap-5 shadow-2xl">
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-sm bg-paper-grain border-l-2 border-riso-ink shadow-2xl p-6 flex flex-col justify-between overflow-y-auto text-riso-ink">
 
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg">Filtres</h3>
-        <div class="flex items-center gap-2">
-          @if (activeFiltersCount() > 0) {
-            <button class="btn btn-ghost btn-xs text-error" (click)="reset.emit()">
-              Tout effacer
-            </button>
-          }
-          <label for="filter-drawer" class="btn btn-ghost btn-sm btn-circle">
-            <i class="fa-solid fa-xmark"></i>
-          </label>
-        </div>
-      </div>
+        <div class="space-y-6">
+          <!-- En-tête Tiroir -->
+          <div class="flex items-center justify-between border-b-2 border-riso-ink pb-3">
+            <div>
+              <span class="text-[9px] font-mono text-riso-muted uppercase">CRITÈRES DU REGISTRE</span>
+              <h3 class="font-serifhead font-bold text-xl uppercase">Filtres</h3>
+            </div>
+            <div class="flex items-center gap-3">
+              @if (activeFiltersCount() > 0) {
+                <button
+                  type="button"
+                  class="text-xs font-mono text-riso-rust hover:underline cursor-pointer"
+                  (click)="reset.emit()"
+                >
+                  Tout effacer
+                </button>
+              }
+              <button
+                type="button"
+                class="w-7 h-7 border border-riso-ink/40 bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center font-mono text-xs transition cursor-pointer"
+                (click)="isDrawerOpen.set(false)"
+                title="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
 
-      <div class="divider my-0"></div>
-
-      <!-- Genres -->
-      <div class="flex flex-col gap-3">
-        <span class="text-xs font-bold uppercase tracking-widest opacity-50">Genres</span>
-        <div class="flex flex-wrap gap-2">
-          @for (genre of genres(); track genre.tmdbId) {
-            <button
-              class="btn btn-xs"
-              [class.btn-primary]="isGenreSelected(genre.tmdbId)"
-              [class.btn-outline]="!isGenreSelected(genre.tmdbId)"
-              (click)="genreToggle.emit(genre.tmdbId)">
-              {{ genre.name }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="divider my-0"></div>
-
-      <!-- Décennies -->
-      <div class="flex flex-col gap-3">
-        <span class="text-xs font-bold uppercase tracking-widest opacity-50">Décennies</span>
-        <div class="flex flex-wrap gap-2">
-          @for (decade of decadeButtons(); track decade) {
-            <button
-              class="btn btn-xs"
-              [class.btn-primary]="isDecadeSelected(decade)"
-              [class.btn-outline]="!isDecadeSelected(decade)"
-              (click)="decadeToggle.emit(decade)">
-              {{ decade }}s
-            </button>
-          }
-        </div>
-      </div>
-
-      <!-- Slider années -->
-      @if (selectedDecades().length === 0) {
-        <div class="divider my-0"></div>
-        <div class="flex flex-col gap-3">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold uppercase tracking-widest opacity-50">Années</span>
-            <span class="font-mono text-xs opacity-70">
-              {{ startYear() || minYear() }} – {{ endYear() || maxYear() }}
+          <!-- Section Genres -->
+          <div class="space-y-2">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-riso-muted block">
+              GENRES CINÉMATOGRAPHIQUES
             </span>
+            <div class="flex flex-wrap gap-1.5">
+              @for (genre of genres(); track genre.tmdbId) {
+                <button
+                  type="button"
+                  class="px-2.5 py-1 text-xs font-mono border transition-all cursor-pointer select-none"
+                  [class]="isGenreSelected(genre.tmdbId)
+                    ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+                    : 'border-riso-ink/40 bg-riso-sand/40 text-riso-ink hover:border-riso-rust'"
+                  (click)="genreToggle.emit(genre.tmdbId)"
+                >
+                  ✦ {{ genre.name }}
+                </button>
+              }
+            </div>
           </div>
-          <div class="flex flex-col gap-2">
-            <input type="range"
-                   [min]="minYear()" [max]="maxYear()" step="1"
-                   [value]="startYear() || minYear()"
-                   class="range range-primary range-sm"
-                   (input)="startYearChange.emit(+$any($event.target).value)" />
-            <input type="range"
-                   [min]="minYear()" [max]="maxYear()" step="1"
-                   [value]="endYear() || maxYear()"
-                   class="range range-primary range-sm"
-                   (input)="endYearChange.emit(+$any($event.target).value)" />
+
+          <div class="border-t border-dashed border-riso-ink/30"></div>
+
+          <!-- Section Décennies -->
+          <div class="space-y-2">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-riso-muted block">
+              DÉCENNIES DE SORTIE
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              @for (decade of decadeButtons(); track decade) {
+                <button
+                  type="button"
+                  class="px-2.5 py-1 text-xs font-mono border transition-all cursor-pointer select-none"
+                  [class]="isDecadeSelected(decade)
+                    ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+                    : 'border-riso-ink/40 bg-riso-sand/40 text-riso-ink hover:border-riso-rust'"
+                  (click)="decadeToggle.emit(decade)"
+                >
+                  {{ decade }}s
+                </button>
+              }
+            </div>
           </div>
+
+          <!-- Section Années précises -->
+          @if (selectedDecades().length === 0) {
+            <div class="border-t border-dashed border-riso-ink/30"></div>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center text-xs font-mono">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-riso-muted">INTERVALLE D'ANNÉES</span>
+                <strong class="text-riso-rust font-bold">
+                  {{ startYear() || minYear() }} – {{ endYear() || maxYear() }}
+                </strong>
+              </div>
+              <div class="flex flex-col gap-2">
+                <input
+                  type="range"
+                  [min]="minYear()"
+                  [max]="maxYear()"
+                  step="1"
+                  [value]="startYear() || minYear()"
+                  class="accent-riso-rust cursor-pointer"
+                  (input)="startYearChange.emit(+$any($event.target).value)"
+                />
+                <input
+                  type="range"
+                  [min]="minYear()"
+                  [max]="maxYear()"
+                  step="1"
+                  [value]="endYear() || maxYear()"
+                  class="accent-riso-rust cursor-pointer"
+                  (input)="endYearChange.emit(+$any($event.target).value)"
+                />
+              </div>
+            </div>
+          }
         </div>
-      }
 
-      <div class="mt-auto">
-        <label for="filter-drawer" class="btn btn-primary w-full">
-          Voir {{ filteredMoviesCount() }} films
-        </label>
+        <!-- Pied de tiroir : Bouton de validation -->
+        <div class="pt-6 border-t-2 border-riso-ink mt-6">
+          <button
+            type="button"
+            (click)="isDrawerOpen.set(false)"
+            class="w-full py-2.5 bg-riso-rust hover:bg-riso-clay text-white font-mono text-xs uppercase tracking-wider border border-riso-ink shadow-line-art transition cursor-pointer"
+          >
+            Consulter {{ filteredMoviesCount() }} notices →
+          </button>
+        </div>
+
       </div>
-
     </div>
   </div>
-</div>
+}

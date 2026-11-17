@@ -1,0 +1,65 @@
+/* Barre de défilement d'imprimerie risographique */
+.search-results-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #C44D34 rgba(239, 233, 218, 0.5);
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: rgba(239, 233, 218, 0.5);
+    border-left: 1px dashed rgba(29, 26, 22, 0.2);
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #C44D34;
+    border-radius: 2px;
+    &:hover {
+      background-color: #8C3D28;
+    }
+  }
+}
+
+/* Ligne de balayage scanner linotype d'archive */
+@keyframes linotypeScan {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(120%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.search-scanner-bar {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  background: rgba(29, 26, 22, 0.15);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #C44D34, transparent);
+    animation: linotypeScan 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Effet de respiration / microfilm pour les squelettes de chargement */
+@keyframes microfilmPulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+.skeleton-microfilm {
+  animation: microfilmPulse 1.2s ease-in-out infinite;
+}

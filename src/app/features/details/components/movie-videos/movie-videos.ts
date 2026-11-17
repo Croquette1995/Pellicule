@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { Video } from '@models/media';
 
@@ -6,6 +6,7 @@ import { Video } from '@models/media';
   selector: 'app-movie-videos',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './movie-videos.html',
 })
 export class MovieVideos {

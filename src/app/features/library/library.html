@@ -1,71 +1,325 @@
-<div class="container mx-auto p-4">
+<div class="max-w-6xl mx-auto space-y-8 select-none">
 
-  <!-- Header -->
-  <div class="flex justify-between items-center mb-4">
-    <h2 class="text-2xl font-bold">
-      {{ activeTab() === 'owned' ? 'Ma Collection' : 'Films à voir' }}
-      ({{ filteredMovies().length }} / {{ movies().length }})
-    </h2>  </div>
+  <!-- ============================================== -->
+  <!-- 1. EN-TÊTE & COMMUTATEUR DE DISPOSITION        -->
+  <!-- ============================================== -->
+  <div appMotionEnter variant="slide-down" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-riso-ink pb-6">
+    <div>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">CORPUS PERSONNEL</span>
+      <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
+        {{ manager.vm().activeTab === 'owned' ? 'Le Registre en Rayon' : 'Le Registre des Souhaits' }}
+      </h1>
+      <p class="text-xs font-editorial italic text-riso-clay mt-1">
+        {{ manager.vm().totalCount }} notice(s) répertoriée(s) sur {{ manager.vm().totalMoviesCount }} au corpus global.
+      </p>
+    </div>
 
-  <!-- Tabs -->
-  <div class="tabs tabs-boxed mb-4 w-fit">
+    <!-- Sélecteur de vue (Planches vs Feuilletoir) -->
+    <div class="flex flex-col items-end gap-1">
+      <span class="text-[10px] font-mono text-riso-muted uppercase">DISPOSITION VISUELLE</span>
+      <div class="flex border border-riso-ink p-0.5 bg-riso-sand/40 select-none">
+        <button
+          type="button"
+          class="px-3 py-1 text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer"
+          [class]="manager.vm().displayMode === 'grid'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="manager.setDisplayMode('grid')"
+          title="Planches-contacts"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Planches</span>
+        </button>
+
+        <button
+          type="button"
+          class="px-3 py-1 text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer"
+          [class]="manager.vm().displayMode === 'table'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="manager.setDisplayMode('table')"
+          title="Feuilletoir de registre"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <span>Feuilletoir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. ONGLETS DE COLLECTION                       -->
+  <!-- ============================================== -->
+  <div class="flex items-center gap-2 border-b border-riso-ink/30 pb-3">
     <button
-      class="tab gap-2"
-      [class.tab-active]="activeTab() === 'owned'"
-      (click)="activeTab.set('owned'); currentPage.set(0)">
-      <i class="fa-solid fa-box-archive"></i>
-      Ma collection
-      <span class="badge badge-sm">{{ ownedTmdbIds().size }}</span>
+      type="button"
+      class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
+      [class]="manager.vm().activeTab === 'owned'
+        ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+        : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+      (click)="manager.setTab('owned')"
+    >
+      <i class="fa-solid fa-box-archive text-xs"></i>
+      <span>Copie Physique / 4K</span>
+      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'owned' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
+        {{ manager.vm().ownedCount }}
+      </span>
     </button>
+
     <button
-      class="tab gap-2"
-      [class.tab-active]="activeTab() === 'watchlist'"
-      (click)="activeTab.set('watchlist'); currentPage.set(0)">
-      <i class="fa-solid fa-eye"></i>
-      À voir
-      <span class="badge badge-sm">{{ watchlistTmdbIds().size }}</span>
+      type="button"
+      class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
+      [class]="manager.vm().activeTab === 'watchlist'
+        ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+        : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+      (click)="manager.setTab('watchlist')"
+    >
+      <i class="fa-solid fa-eye text-xs"></i>
+      <span>À Voir (Watchlist)</span>
+      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'watchlist' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
+        {{ manager.vm().watchlistCount }}
+      </span>
     </button>
   </div>
 
-  <!-- Filtres -->
+  <!-- ============================================== -->
+  <!-- 3. FILTRES DE LA BIBLIOTHÈQUE                 -->
+  <!-- ============================================== -->
   <app-library-filters
-    [genres]="allGenres()"
-    [decadeButtons]="decadeButtons()"
-    [minYear]="minYear()"
-    [maxYear]="maxYear()"
-    [activeFiltersCount]="activeFiltersCount()"
-    [filteredMoviesCount]="filteredMovies().length"
-    [selectedGenreIds]="selectedGenreIds()"
-    [selectedDecades]="selectedDecades()"
-    [startYear]="startYear()"
-    [endYear]="endYear()"
-    [searchTerm]="searchTerm()"
-    (searchChange)="searchTerm.set($event); currentPage.set(0)"
-    (genreToggle)="toggleGenre($event)"
-    (decadeToggle)="selectDecade($event)"
-    (startYearChange)="updateStartYear2($event)"
-    (endYearChange)="updateEndYear2($event)"
-    (reset)="resetFilters()"
-    (removeGenre)="removeGenre($event)"
-    (clearYears)="startYear.set(null); endYear.set(null)"
+    [genres]="manager.allGenres()"
+    [decadeButtons]="manager.decadeButtons()"
+    [minYear]="manager.minYear()"
+    [maxYear]="manager.maxYear()"
+    [activeFiltersCount]="manager.vm().activeFiltersCount"
+    [filteredMoviesCount]="manager.vm().totalCount"
+    [selectedGenreIds]="manager.selectedGenreIds()"
+    [selectedDecades]="manager.selectedDecades()"
+    [startYear]="manager.startYear()"
+    [endYear]="manager.endYear()"
+    [searchTerm]="manager.searchTerm()"
+    (searchChange)="manager.setSearch($event)"
+    (genreToggle)="manager.toggleGenre($event)"
+    (decadeToggle)="manager.selectDecade($event)"
+    (startYearChange)="manager.setStartYear($event)"
+    (endYearChange)="manager.setEndYear($event)"
+    (reset)="manager.resetFilters()"
+    (removeGenre)="manager.removeGenre($event)"
+    (clearYears)="manager.clearYears()"
   />
 
-  <!-- Grille de films via GridCardComponent -->
-  <app-grid-card
-    [items]="movieCardItems()"
-    (itemClicked)="showMovieDetails($event.id)"
-  />
+  <!-- ============================================== -->
+  <!-- 4. MODÈLES DE CELLULES POUR LE TABLEAU DESKTOP  -->
+  <!-- ============================================== -->
+  <ng-template #titleCell let-item>
+    <div
+      class="flex items-center gap-3 cursor-pointer group py-1"
+      (click)="manager.navigateToDetails(item.tmdbId)"
+    >
+      <div class="w-8 h-11 shrink-0 border border-riso-ink/50 overflow-hidden bg-riso-sand shadow-xs">
+        @if (item.posterUrl) {
+          <img [src]="item.posterUrl" [alt]="item.title" class="w-full h-full object-cover filter contrast-105" loading="lazy" />
+        } @else {
+          <div class="w-full h-full flex items-center justify-center text-riso-muted/40 text-xs">
+            <i class="fa-solid fa-film"></i>
+          </div>
+        }
+      </div>
+      <span class="font-serifhead font-bold text-sm text-riso-ink group-hover:text-riso-rust transition-colors truncate max-w-xs">
+        {{ item.title }}
+      </span>
+    </div>
+  </ng-template>
 
-  <!-- Pagination -->
-  <div class="mt-6">
+  <ng-template #ratingCell let-item>
+    @if (item.votes) {
+      <span class="inline-flex items-center gap-1 font-mono font-bold text-riso-rust text-xs">
+        <span>★</span>
+        <span>{{ item.votes }}</span>
+      </span>
+    } @else {
+      <span class="text-riso-muted/50 text-xs font-mono">—</span>
+    }
+  </ng-template>
+
+  <ng-template #genresCell let-item>
+    <div class="flex flex-wrap gap-1 max-w-xs">
+      @for (g of item.genres.slice(0, 2); track g) {
+        <span class="px-1.5 py-0.2 border border-dashed border-riso-ink/40 text-[9px] font-mono text-riso-clay bg-riso-sand/40">
+          ✦ {{ g }}
+        </span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #statusCell let-item>
+    <div class="flex gap-1 items-center">
+      @if (item.isOwned) {
+        <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold bg-riso-paper text-riso-ink border border-riso-ink">
+          POSSÉDÉ
+        </span>
+      }
+      @if (item.isWatched) {
+        <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold bg-riso-rust text-white border border-riso-clay">
+          VU
+        </span>
+      }
+      @if (!item.isOwned && !item.isWatched) {
+        <span class="px-2 py-0.5 text-[9px] font-mono uppercase text-riso-muted border border-riso-ink/30 bg-riso-sand/30">
+          SOUHAIT
+        </span>
+      }
+    </div>
+  </ng-template>
+
+  <!-- ============================================== -->
+  <!-- 5. TEMPLATES D'ACTIONS (DESKTOP & MOBILE)      -->
+  <!-- ============================================== -->
+  <!-- Actions Tableau Desktop -->
+  <ng-template #desktopActions let-item>
+    <div class="flex items-center justify-end gap-1.5">
+      <button
+        type="button"
+        class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center text-riso-ink text-xs transition cursor-pointer shadow-xs"
+        (click)="manager.navigateToDetails(item.tmdbId)"
+        title="Consulter la fiche"
+      >
+        <i class="fa-solid fa-circle-info"></i>
+      </button>
+
+      <button
+        type="button"
+        class="w-7 h-7 border flex items-center justify-center text-xs transition cursor-pointer shadow-xs"
+        [class]="item.isOwned
+          ? 'bg-riso-rust text-white border-riso-ink'
+          : 'bg-riso-sand/60 text-riso-ink border-riso-ink hover:border-riso-rust'"
+        (click)="manager.toggleOwned(item.tmdbId)"
+        [title]="item.isOwned ? 'Retirer de la collection' : 'Ajouter à la collection'"
+      >
+        <i class="fa-solid fa-box-archive"></i>
+      </button>
+
+      <button
+        type="button"
+        class="w-7 h-7 border flex items-center justify-center text-xs transition cursor-pointer shadow-xs"
+        [class]="item.isWatched
+          ? 'bg-emerald-800 text-white border-riso-ink'
+          : 'bg-riso-sand/60 text-riso-ink border-riso-ink hover:border-riso-rust'"
+        (click)="manager.toggleWatched(item.tmdbId)"
+        [title]="item.isWatched ? 'Marquer comme non vu' : 'Marquer comme vu'"
+      >
+        <i class="fa-solid fa-eye"></i>
+      </button>
+    </div>
+  </ng-template>
+
+  <!-- Actions Mobile & Grille -->
+  <ng-template #cardActions let-cardItem>
+    <div class="flex gap-1.5 items-center">
+      <button
+        type="button"
+        class="px-2.5 py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
+        [class]="cardItem.isOwned
+          ? 'bg-riso-rust text-white border-riso-ink'
+          : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
+        (click)="manager.toggleOwned(+cardItem.id)"
+        title="Possédé"
+      >
+        <i class="fa-solid fa-box-archive mr-1"></i>
+        <span>{{ cardItem.isOwned ? 'Possédé' : 'Ajouter' }}</span>
+      </button>
+      <button
+        type="button"
+        class="px-2.5 py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
+        [class]="cardItem.isWatched
+          ? 'bg-emerald-800 text-white border-riso-ink'
+          : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
+        (click)="manager.toggleWatched(+cardItem.id)"
+        title="Vu"
+      >
+        <i class="fa-solid fa-eye mr-1"></i>
+        <span>{{ cardItem.isWatched ? 'Vu' : 'À voir' }}</span>
+      </button>
+    </div>
+  </ng-template>
+
+  <!-- Template Mobile : Carte tactile dédiée pour app-generic-list -->
+  <ng-template #mobileCard let-item>
+    <app-media-card
+      [item]="item.mediaCard"
+      variant="row"
+      (cardClick)="manager.navigateToDetails(item.tmdbId)"
+      [actionsTpl]="cardActions"
+    />
+  </ng-template>
+
+  <!-- ============================================== -->
+  <!-- 6. AFFICHAGE PRINCIPAL (TABLEAU OU GRILLE)     -->
+  <!-- ============================================== -->
+  @if (manager.vm().displayMode === 'table') {
+    <!-- Conteneur Générique : Tableau Feuilletoir sur Desktop, Cartes tactiles sur Mobile -->
+    <app-generic-list
+      [vm]="manager.vm()"
+      [columns]="columns"
+      [cardTpl]="mobileCard"
+      [actionsTpl]="desktopActions"
+      emptyMessage="Aucune notice ne correspond aux filtres appliqués."
+      (sortChange)="manager.toggleSort($event)"
+    />
+  } @else {
+    <!-- Mode Grille Desktop (Planches-contacts 35mm) -->
+    <div
+      class="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+      appMotionStagger
+      selector="> app-media-card"
+      [trigger]="manager.vm().data"
+    >
+      @for (item of manager.vm().data; track item.id) {
+        <app-media-card
+          [item]="item.mediaCard"
+          variant="poster"
+          (cardClick)="manager.navigateToDetails(item.tmdbId)"
+          [actionsTpl]="cardActions"
+        />
+      }
+    </div>
+
+    <!-- Vue Mobile (Lignes pour fluidité tactile) -->
+    <div
+      class="flex flex-col gap-3 md:hidden"
+      appMotionStagger
+      selector="> div"
+      [trigger]="manager.vm().data"
+    >
+      @for (item of manager.vm().data; track item.id) {
+        <div class="transition-transform active:scale-[0.99] touch-manipulation">
+          <app-media-card
+            [item]="item.mediaCard"
+            variant="row"
+            (cardClick)="manager.navigateToDetails(item.tmdbId)"
+            [actionsTpl]="cardActions"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ============================================== -->
+  <!-- 7. PAGINATION GAZETTE                          -->
+  <!-- ============================================== -->
+  <div class="mt-4">
     <app-paginator
-      [length]="filteredMovies().length"
-      [pageSize]="pageSize()"
-      [pageIndex]="currentPage()"
-      [pageSizeOptions]="[10, 20, 50]"
+      [length]="manager.vm().totalCount"
+      [pageSize]="manager.vm().pageSize"
+      [pageIndex]="manager.vm().pageIndex"
+      [pageSizeOptions]="[20, 50, 100]"
       [showFirstLastButtons]="true"
-      [totalPages]="totalPages()"
-      [pageList]="pageList()"
+      [totalPages]="manager.vm().totalPages"
+      [pageList]="manager.vm().pageList"
       (pageChange)="handlePageEvent($event)"
       (pageSelectChange)="handlePageSelectChange($event)"
     />

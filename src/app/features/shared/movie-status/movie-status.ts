@@ -1,4 +1,4 @@
-import {Component, inject, input} from '@angular/core';
+import {Component, inject, input, ChangeDetectionStrategy} from '@angular/core';
 import {MovieService} from '@services/movie';
 import {UserMetadata} from '@models/entities/user-metadata';
 
@@ -6,6 +6,7 @@ import {UserMetadata} from '@models/entities/user-metadata';
   selector: 'app-movie-status',
   imports: [],
   templateUrl: './movie-status.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './movie-status.scss',
 })
 export class MovieStatus {

@@ -1,4 +1,4 @@
-import {Component, inject, Signal, signal} from '@angular/core';
+import {Component, inject, Signal, signal, ChangeDetectionStrategy} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {AppDb} from '@services/database-service';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -12,6 +12,7 @@ import {from} from 'rxjs';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, AuthComponent],
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {
@@ -19,6 +20,7 @@ export class NavbarComponent {
   protected auth = inject(AuthService);
 
   isNavbarCollapsed = signal(false);
+  isUserMenuOpen = signal(false);
 
   protected unresolvedMovieNotification : Signal<number> = toSignal(
     liveQuery(() => this.dbService.unresolvedMovies.count()), {
@@ -27,6 +29,10 @@ export class NavbarComponent {
 
   toggleNavbar() {
     this.isNavbarCollapsed.update(collapsed => !collapsed);
+  }
+
+  toggleUserMenu() {
+    this.isUserMenuOpen.update(open => !open);
   }
 
   user = toSignal(from(this.dbService.cloud.currentUser), {

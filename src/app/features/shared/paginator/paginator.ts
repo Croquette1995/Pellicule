@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -12,6 +12,7 @@ export interface PageEvent {
   selector: 'app-paginator',
   imports: [CommonModule, FormsModule],
   templateUrl: './paginator.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './paginator.scss',
 })
 export class Paginator {

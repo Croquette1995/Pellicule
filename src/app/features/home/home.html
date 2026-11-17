@@ -1,10 +1,18 @@
-<app-search-bar (isOpenChange)="searchBarOpen.set($event)" />
+<div class="max-w-6xl mx-auto space-y-8 select-none">
 
-@if (!searchBarOpen()) {
+  <!-- Barre de recherche -->
+  <div class="w-full flex justify-center">
+    <app-search-bar class="w-full max-w-3xl" (isOpenChange)="searchBarOpen.set($event)" />
+  </div>
+
+  <!-- Film à la une -->
   <app-featured-movie [movie]="featuredMovie()" />
-  <div class="container">
+
+  <!-- Sections du Registre -->
+  <div class="space-y-10">
     <app-popular-movies [resource]="moviesPopular" />
     <app-trending-people [resource]="trendingPeople" />
     <app-now-playing [resource]="moviesInBelgium" />
   </div>
-}
+
+</div>

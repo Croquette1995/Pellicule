@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-1.5 select-none">
+  @for (genre of genres; track genre.id) {
+    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-riso-paper border border-riso-ink/60 text-riso-ink text-xs font-sans hover:border-riso-rust transition shadow-xs">
+      <span class="text-riso-rust text-[10px]">✦</span>
+      <span>{{ genre.name }}</span>
+    </span>
+  }
+</div>

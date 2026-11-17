@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { BreadcrumbComponent } from './features/shared/breadcrumb/breadcrumb.component';
 import { MovieService } from './services/movie';
@@ -6,13 +6,14 @@ import { App as CapacitorApp, BackButtonListenerEvent } from '@capacitor/app';
 import { NavbarComponent } from './features/shared/navbar/navbar.component';
 import {PlatformService} from './services/platform';
 import {BottomDockComponent} from './features/shared/bottom-dock/bottom-dock';
-import {AuthComponent} from './features/auth/auth';
+import { ToastComponent } from './ui/toast/toast.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, BreadcrumbComponent, NavbarComponent, BottomDockComponent, AuthComponent],
+  imports: [RouterOutlet, NavbarComponent, BottomDockComponent, ToastComponent],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss'
 })
 export class App implements OnInit {

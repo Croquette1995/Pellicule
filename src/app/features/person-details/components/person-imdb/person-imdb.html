@@ -1,5 +1,10 @@
-<a [href]="'https://www.imdb.com/name/' + imdbId()" target="_blank"
-   class="btn btn-outline btn-sm self-start gap-2">
-  <i class="fa-solid fa-arrow-up-right-from-square"></i>
-  Voir sur IMDb
-</a>
+<div class="pt-2 select-none">
+  <a
+    [href]="'https://www.imdb.com/name/' + imdbId()"
+    target="_blank"
+    class="inline-flex items-center gap-2 px-4 py-2 bg-riso-sand border line-art-border text-riso-ink font-mono text-xs tracking-wider uppercase shadow-line-art hover:bg-riso-rust hover:text-white active:translate-x-0.5 active:translate-y-0.5 transition-all"
+  >
+    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+    <span>Consulter le dossier complet sur IMDb ↗</span>
+  </a>
+</div>

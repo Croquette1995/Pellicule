@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 export interface GridCardItem {
   id: any;
@@ -15,6 +15,7 @@ export interface GridCardItem {
   standalone: true,
   imports: [],
   templateUrl: './grid-card.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./grid-card.scss'],
 })
 export class GridCardComponent {

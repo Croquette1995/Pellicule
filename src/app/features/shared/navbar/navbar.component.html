@@ -1,47 +1,120 @@
-<nav class="navbar bg-base-100 shadow-lg">
-  <div class="navbar-start">
-    <div class="dropdown">
-      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
-        </svg>
-      </div>
-      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
-        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a></li>
-        <li><a routerLink="/films" routerLinkActive="active">Films</a></li>
-        <li><a routerLink="/library" routerLinkActive="active">Library</a></li>
-      </ul>
+<header
+  class="bg-riso-paper border-b-2 border-riso-ink sticky top-0 z-50 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 shadow-sm"
+  style="padding-top: max(env(safe-area-inset-top, 0px), 0.625rem); padding-left: max(env(safe-area-inset-left, 0px), 1rem); padding-right: max(env(safe-area-inset-right, 0px), 1rem);"
+>
+  <!-- Identité Gazette -->
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 rounded border border-riso-rust bg-riso-rust/15 flex items-center justify-center text-riso-rust shrink-0">
+      <!-- Glyphe Bobine Film Line-Art -->
+      <svg class="w-4 h-4 text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+      </svg>
     </div>
-    <a class="btn btn-ghost text-xl">Mon App Exercice</a>
+    <div>
+      <a routerLink="/" class="text-sm font-serifhead font-bold tracking-wide text-riso-ink flex items-center gap-2">
+        PELLICULE
+        <span class="text-[10px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30">
+          Line-Art
+        </span>
+      </a>
+      <p class="text-[11px] font-mono text-riso-muted hidden sm:block">Revue critique, tirages physiques & registre</p>
+    </div>
   </div>
-  <div class="navbar-center hidden lg:flex">
-    <ul class="menu menu-horizontal px-1">
-      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a></li>
-      <li><a routerLink="/films" routerLinkActive="active">Films</a></li>
-      <li><a routerLink="/library" routerLinkActive="active">Library</a></li>
-    </ul>
-  </div>
-  <div class="dropdown dropdown-bottom dropdown-end navbar-end">
-    <label tabindex="0" class="btn btn-circle btn-ghost">
-      <i class="fa-solid fa-user text-lg"></i>
-    </label>
-    <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
-      <li class="indicator">
-        @if (unresolvedMovieNotification() > 0) {
-          <span class="badge badge-error badge-xs indicator-item text-white">
-                {{ unresolvedMovieNotification() }}
-              </span>
-        }
-        <a routerLink= "/unresolved" routerLinkActive="active">Unresolved movies</a>
-      </li>
-      @if (user()?.isLoggedIn) {
-        <li><a (click)="auth.logout()">Se déconnecter</a></li>
-      } @else {
-        <li><a (click)="auth.startLogin()">Se connecter</a></li>
-      }
 
-    </ul>
+  <!-- Navigation principale -->
+  <nav class="flex items-center gap-1.5 bg-riso-sand/70 p-1 border border-riso-ink/40">
+    <a
+      routerLink="/"
+      routerLinkActive="bg-riso-rust text-white shadow-line-art-sm font-bold"
+      [routerLinkActiveOptions]="{exact: true}"
+      class="px-3.5 py-1.5 text-xs font-mono transition-all text-riso-ink/70 hover:text-riso-ink hover:bg-riso-paper flex items-center gap-2"
+    >
+      <span>Accueil</span>
+    </a>
+    <a
+      routerLink="/films"
+      routerLinkActive="bg-riso-rust text-white shadow-line-art-sm font-bold"
+      class="px-3.5 py-1.5 text-xs font-mono transition-all text-riso-ink/70 hover:text-riso-ink hover:bg-riso-paper flex items-center gap-2"
+    >
+      <span>Films</span>
+    </a>
+    <a
+      routerLink="/library"
+      routerLinkActive="bg-riso-rust text-white shadow-line-art-sm font-bold"
+      class="px-3.5 py-1.5 text-xs font-mono transition-all text-riso-ink/70 hover:text-riso-ink hover:bg-riso-paper flex items-center gap-2"
+    >
+      <span>Bibliothèque</span>
+    </a>
+  </nav>
+
+  <!-- Actions & Profil -->
+  <div class="flex items-center gap-2 relative">
+    @if (unresolvedMovieNotification() > 0) {
+      <a
+        routerLink="/unresolved"
+        class="px-2.5 py-1.5 text-xs font-mono rounded border border-riso-rust/60 bg-riso-rust/20 text-riso-rust hover:bg-riso-rust hover:text-white transition flex items-center gap-1.5"
+        title="Films à identifier"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-riso-rust animate-pulse"></span>
+        <span class="hidden sm:inline">À identifier</span>
+        <span class="px-1.5 py-0.2 rounded bg-riso-rust text-white text-[10px] font-bold">
+          {{ unresolvedMovieNotification() }}
+        </span>
+      </a>
+    }
+
+    <!-- Bouton Menu Utilisateur -->
+    <button
+      type="button"
+      (click)="toggleUserMenu()"
+      class="w-8 h-8 border border-riso-ink bg-riso-sand/60 hover:bg-riso-sand flex items-center justify-center text-riso-ink transition cursor-pointer shadow-xs"
+      title="Compte"
+    >
+      <i class="fa-solid fa-user text-xs"></i>
+    </button>
+
+    <!-- Dropdown Utilisateur -->
+    @if (isUserMenuOpen()) {
+      <div
+        class="absolute right-0 top-10 w-48 bg-paper-grain line-art-border shadow-2xl p-2 text-riso-ink z-50 rounded-xs space-y-1"
+      >
+        <div class="px-3 py-1.5 border-b border-riso-ink/20 text-[10px] font-mono text-riso-muted">
+          COMPTE ARCHIVE
+        </div>
+        <a
+          routerLink="/unresolved"
+          (click)="isUserMenuOpen.set(false)"
+          class="flex items-center justify-between px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 transition"
+        >
+          <span>Non résolus</span>
+          @if (unresolvedMovieNotification() > 0) {
+            <span class="px-1.5 py-0.2 rounded bg-riso-rust text-white text-[9px] font-bold">
+              {{ unresolvedMovieNotification() }}
+            </span>
+          }
+        </a>
+        @if (user()?.isLoggedIn) {
+          <button
+            type="button"
+            (click)="auth.logout(); isUserMenuOpen.set(false)"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 text-riso-rust transition cursor-pointer"
+          >
+            Se déconnecter
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="auth.startLogin(); isUserMenuOpen.set(false)"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 font-bold transition cursor-pointer"
+          >
+            Se connecter
+          </button>
+        }
+      </div>
+    }
   </div>
-</nav>
+</header>
 
 <app-auth></app-auth>

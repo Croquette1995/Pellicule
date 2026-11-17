@@ -1,38 +1,43 @@
-<!--<app-breadcrumb></app-breadcrumb>-->
-
-<!-- app.component.html -->
-@if (!platformService.isNative) {
-  <app-navbar></app-navbar>
-}
+<app-navbar class="app-header"></app-navbar>
 
 @if (movieService.isScanning()) {
-  <div class="toast">
-    <div class="toast-header">
-      <div class="toast-icon">
-        <div class="loading"></div>
-        <span class="toast-title">Indexation de votre vidéothèque...</span>
+  <div class="fixed bottom-6 right-6 max-w-sm bg-paper-grain border-2 border-riso-ink p-4 shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-4">
+    <div class="flex items-start gap-3">
+      <div class="w-8 h-8 rounded-full border border-riso-rust bg-riso-rust/20 flex items-center justify-center text-riso-rust shrink-0 font-mono text-sm font-bold">
+        <svg class="w-4 h-4 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
       </div>
-      <span class="badge">{{ movieService.scanProgress().percentage }}%</span>
-    </div>
-
-    <div class="progress">
-      <div class="progress-bar" [style.width.%]="movieService.scanProgress().percentage"></div>
-    </div>
-
-    <div class="toast-message">
-      Traitement de {{ movieService.scanProgress().current }} / {{ movieService.scanProgress().total }} films
+      <div class="space-y-1 text-xs text-riso-ink flex-1">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] text-riso-rust uppercase font-bold tracking-wider">INDEXATION DU REGISTRE</span>
+          <span class="font-mono text-xs font-bold text-riso-clay">{{ movieService.scanProgress().percentage }}%</span>
+        </div>
+        <p class="font-serifhead font-bold text-sm text-riso-ink leading-tight">Traitement de votre vidéothèque...</p>
+        <div class="w-full bg-riso-sand border border-riso-ink/40 h-2 p-0.5 mt-1">
+          <div class="bg-riso-rust h-full transition-all duration-300" [style.width.%]="movieService.scanProgress().percentage"></div>
+        </div>
+        <p class="font-editorial italic text-riso-muted text-[11px]">
+          Fichier {{ movieService.scanProgress().current }} / {{ movieService.scanProgress().total }}
+        </p>
+      </div>
     </div>
   </div>
 }
 
-<div class="container">
+<main
+  class="flex-1 overflow-y-auto relative p-3 sm:p-6 md:p-8"
+  [class.pb-28]="platformService.isNative"
+  style="padding-left: max(env(safe-area-inset-left, 0px), 0.75rem); padding-right: max(env(safe-area-inset-right, 0px), 0.75rem);"
+>
   <router-outlet />
-</div>
-
-
+</main>
 
 @if (platformService.isNative) {
-  <app-bottom-dock></app-bottom-dock>
+  <app-bottom-dock class="app-footer"></app-bottom-dock>
 }
+
+<ui-toast />
 
 

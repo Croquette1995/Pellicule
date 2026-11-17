@@ -1,13 +1,25 @@
-import { Component, input, signal, inject, ElementRef, viewChild, afterNextRender } from '@angular/core';
-import { SlicePipe } from '@angular/common';
+import {
+  Component,
+  input,
+  signal,
+  inject,
+  computed,
+  ElementRef,
+  viewChild,
+  afterNextRender,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieService } from '@services/movie';
 import { PersonMovieCredit } from '@models/person';
+import { MediaCardComponent } from '../../../shared/media-card/media-card.component';
+import { toMediaCardFromMovie } from '@models/media-card.model';
 
 @Component({
   selector: 'app-person-filmography',
   standalone: true,
-  imports: [SlicePipe],
+  imports: [MediaCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-filmography.html',
 })
 export class PersonFilmographyComponent {
@@ -19,6 +31,20 @@ export class PersonFilmographyComponent {
   protected viewMode = signal<'grid' | 'list'>('grid');
   protected toggleVisible = signal(true);
   protected toggleRef = viewChild<ElementRef>('toggleRef');
+
+  readonly movieCards = computed(() => {
+    const metaMap = this.movieService.allMetadataMap();
+    return this.movies().map(m => {
+      const posterUrl = this.tmdbApi.getPosterUrl(m.poster_path, 'w185');
+      const meta = metaMap.get(m.id);
+      return toMediaCardFromMovie(
+        m,
+        undefined,
+        { isOwned: meta?.isOwned ?? false, isWatched: meta?.isWatched ?? false },
+        posterUrl
+      );
+    });
+  });
 
   constructor() {
     afterNextRender(() => {

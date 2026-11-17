@@ -1,12 +1,26 @@
-<div class="card bg-base-200 shadow">
-  <div class="card-body p-4 gap-2">
-    <h2 class="card-title text-base">Biographie</h2>
-    <p class="text-sm text-base-content/80 leading-relaxed"
-       [class.line-clamp-4]="!showFull()">
-      {{ biography() }}
-    </p>
-    <button class="btn btn-ghost btn-xs self-start" (click)="showFull.set(!showFull())">
-      {{ showFull() ? 'Réduire' : 'Lire la suite' }}
-    </button>
+<div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-3 select-none">
+  <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+      <h2 class="font-serifhead font-bold text-sm text-riso-ink uppercase">
+        Notice Biographique & Carrière
+      </h2>
+    </div>
+    <span class="text-[10px] font-mono text-riso-muted">ARCHIVE DU 7E ART</span>
   </div>
+
+  <p
+    class="text-xs sm:text-sm font-editorial italic text-riso-ink/90 leading-relaxed bg-riso-sand/40 p-4 border-l-2 border-riso-rust shadow-xs"
+    [class.line-clamp-4]="!showFull()"
+  >
+    « {{ biography() }} »
+  </p>
+
+  <button
+    type="button"
+    class="text-xs font-mono text-riso-rust hover:underline cursor-pointer"
+    (click)="showFull.set(!showFull())"
+  >
+    {{ showFull() ? '▲ Réduire la notice' : '▼ Déplier l\'intégralité de la biographie' }}
+  </button>
 </div>

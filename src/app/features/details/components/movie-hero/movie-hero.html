@@ -1,25 +1,64 @@
-<div class="relative w-full h-56 sm:h-72 overflow-hidden">
-  <img [src]="tmdbApi.getBackdropUrl(movie().backdrop_path, 'original')"
-       [alt]="movie().title"
-       class="w-full h-full object-cover" />
-  <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-base-100"></div>
+<!-- Bannière 35mm avec dégradé d'imprimerie -->
+<div class="relative w-full h-56 sm:h-72 overflow-hidden border-b-2 border-riso-ink bg-riso-sand select-none">
+  <img
+    [src]="tmdbApi.getBackdropUrl(movie().backdrop_path, 'original')"
+    [alt]="movie().title"
+    class="w-full h-full object-cover filter contrast-110 saturate-[0.85]"
+  />
+  <div class="absolute inset-0 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/40 to-black/30"></div>
+  <div class="absolute inset-0 bg-riso-rust/5 mix-blend-multiply pointer-events-none"></div>
+
+  <!-- Repères 35mm en haut de l'épreuve -->
+  <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-riso-ink">
+    <div class="flex items-center gap-2 bg-riso-paper/90 px-2 py-0.5 border border-riso-ink/40 shadow-xs">
+      <span class="w-1.5 h-1.5 rounded-full bg-riso-rust"></span>
+      <span class="font-bold">NOTICE CRITIQUE ARCHIVÉE</span>
+    </div>
+    <div class="bg-riso-paper/90 px-2 py-0.5 border border-riso-ink/40 shadow-xs">
+      <span>TMDB REF #{{ movie().id }}</span>
+    </div>
+  </div>
 </div>
 
-<div class="container mx-auto px-4 -mt-16 pb-0 relative z-10">
-  <div class="flex gap-4 items-end">
-    <div class="shrink-0 w-28 sm:w-36 shadow-2xl rounded-xl overflow-hidden">
-      <img [src]="tmdbApi.getPosterUrl(movie().poster_path)"
-           [alt]="movie().title"
-           class="w-full h-auto object-cover" />
-    </div>
-    <div class="flex flex-col gap-1 pb-1">
-      <h1 class="text-xl sm:text-2xl font-bold leading-tight">{{ movie().title }}</h1>
-      <span class="text-base-content/50 text-sm">{{ movie().release_date | date:'yyyy' }}</span>
-      <div class="flex flex-wrap gap-1 mt-1">
-        @for (genre of movie().genres; track genre.id) {
-          <span class="badge badge-primary badge-sm">{{ genre.name }}</span>
-        }
+<!-- En-tête de la fiche de film -->
+<div class="max-w-5xl mx-auto px-4 -mt-16 sm:-mt-20 pb-2 relative z-10 select-none">
+  <div class="flex flex-col sm:flex-row items-center sm:items-end gap-5">
+
+    <!-- Affiche encadrée Line-Art 35mm -->
+    <div class="w-32 sm:w-44 shrink-0 border-2 border-riso-ink bg-riso-sand shadow-line-art overflow-hidden relative group">
+      <img
+        [src]="tmdbApi.getPosterUrl(movie().poster_path)"
+        [alt]="movie().title"
+        class="w-full h-auto object-cover filter contrast-105"
+      />
+      <!-- Tampon de ratio -->
+      <div class="absolute bottom-1 right-1 bg-riso-paper/90 border border-riso-ink px-1.5 py-0.2 text-[8px] font-mono text-riso-ink">
+        35MM
       </div>
     </div>
+
+    <!-- Titres & Métadonnées -->
+    <div class="flex flex-col gap-1.5 pb-2 text-center sm:text-left flex-1 min-w-0">
+      <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-riso-muted">
+        <span>ANNÉE {{ movie().release_date | date:'yyyy' }}</span>
+        <span>•</span>
+        <span class="text-riso-rust font-bold">★ {{ movie().vote_average | number:'1.1-1' }} / 10</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-serifhead font-bold text-riso-ink uppercase leading-tight truncate">
+        {{ movie().title }}
+      </h1>
+
+      @if (movie().tagline) {
+        <p class="font-editorial italic text-xs sm:text-sm text-riso-clay line-clamp-1">
+          « {{ movie().tagline }} »
+        </p>
+      }
+
+      <div class="pt-1 flex justify-center sm:justify-start">
+        <app-genre-badges [genres]="movie().genres" />
+      </div>
+    </div>
+
   </div>
 </div>

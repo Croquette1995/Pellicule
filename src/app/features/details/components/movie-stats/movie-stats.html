@@ -1,24 +1,123 @@
-<div class="stats stats-horizontal shadow w-full overflow-x-auto">
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Note</div>
-    <div class="stat-value text-lg text-warning">{{ movie().vote_average.toFixed(1) }}</div>
-    <div class="stat-desc">⭐ /10</div>
+<div class="grid grid-rows-2 grid-flow-col auto-cols-[140px] md:auto-cols-fr overflow-x-auto no-scrollbar gap-2.5 pb-2 md:pb-0 select-none">
+
+  <!-- 1. TUILE SCORE LINOTYPE -->
+  <div class="row-span-2 flex flex-col items-center justify-center gap-1 bg-riso-paper border border-riso-ink p-3 shadow-line-art-sm text-center">
+    <span class="text-[9px] font-mono uppercase text-riso-muted">ÉVALUATION REGISTRE</span>
+    <span class="text-3xl font-serifhead font-bold text-riso-rust leading-none">
+      {{ movie().vote_average.toFixed(1) }}
+    </span>
+    <span class="text-[10px] font-mono text-riso-muted">sur 10</span>
+
+    <div class="flex gap-0.5 my-1">
+      @for (star of stars(); track $index) {
+        <svg width="12" height="12" viewBox="0 0 24 24" class="fill-current text-riso-rust">
+          <circle cx="12" cy="12" r="10" stroke="#1D1A16" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="3" fill="#1D1A16"/>
+          <path d="M12 2v7M12 15v7M2 12h7M15 12h7" stroke="#1D1A16" stroke-width="1.5"/>
+        </svg>
+      }
+    </div>
+
+    <span class="text-[9px] font-mono text-riso-muted">
+      {{ movie().vote_count }} suffrages
+    </span>
   </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Durée</div>
-    <div class="stat-value text-lg">{{ movie().runtime }}</div>
-    <div class="stat-desc">minutes</div>
-  </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Statut</div>
-    <div class="stat-value text-sm">
-      <span class="badge badge-outline">{{ movie().status }}</span>
+
+  <!-- 2. COLLECTION / POSSÉDÉ (TAMPO D'INVENTAIRE) -->
+  <button
+    type="button"
+    (click)="movieService.toggleOwned(movie().id)"
+    class="flex flex-col justify-between border p-2.5 text-left transition-all active:translate-x-0.5 active:translate-y-0.5 cursor-pointer shadow-line-art-sm"
+    [class]="meta()?.isOwned
+      ? 'bg-riso-rust text-white border-riso-ink'
+      : 'bg-riso-sand/60 border-riso-ink text-riso-ink hover:border-riso-rust'"
+  >
+    <div class="flex items-center justify-between w-full text-[9px] font-mono uppercase">
+      <span>CORPUS PHYSIQUE</span>
+      <i [class]="meta()?.isOwned ? 'fa-solid fa-check' : 'fa-solid fa-plus'"></i>
+    </div>
+    <span class="text-xs font-serifhead font-bold mt-1 truncate">
+      {{ meta()?.isOwned ? 'En Rayon (4K / BD)' : 'Non acquis' }}
+    </span>
+  </button>
+
+  <!-- 3. VISIONNAGE / VU -->
+  <button
+    type="button"
+    (click)="movieService.toggleWatched(movie().id)"
+    class="flex flex-col justify-between border p-2.5 text-left transition-all active:translate-x-0.5 active:translate-y-0.5 cursor-pointer shadow-line-art-sm"
+    [class]="meta()?.isWatched
+      ? 'bg-emerald-800 text-white border-riso-ink'
+      : 'bg-riso-sand/60 border-riso-ink text-riso-ink hover:border-riso-rust'"
+  >
+    <div class="flex items-center justify-between w-full text-[9px] font-mono uppercase">
+      <span>PROJECTION</span>
+      <i [class]="meta()?.isWatched ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
+    </div>
+    <span class="text-xs font-serifhead font-bold mt-1 truncate">
+      {{ meta()?.isWatched ? 'Visionné' : 'À projeter' }}
+    </span>
+  </button>
+
+  <!-- 4. DURÉE -->
+  @if (movie().runtime && movie().runtime! > 0) {
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">DURÉE BOBINE</span>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xs font-serifhead font-bold text-riso-ink">{{ movie().runtime }}</span>
+        <span class="text-[10px] font-mono text-riso-muted">minutes</span>
+      </div>
+    </div>
+  }
+
+  <!-- 5. STATUT PRODUCTION -->
+  <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+    <span class="text-[9px] font-mono uppercase text-riso-muted">STATUT ARCHIVE</span>
+    <div>
+      <span class="inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 bg-riso-sand border border-riso-ink text-riso-ink">
+        {{ movie().status }}
+      </span>
     </div>
   </div>
-  <div class="stat place-items-center p-3">
-    <div class="stat-title text-xs">Budget</div>
-    <div class="stat-value text-sm">
-      {{ movie().budget | currency:'USD':'symbol':'1.0-0' }}
+
+  <!-- 6. BUDGET -->
+  @if (movie().budget > 0) {
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">COÛT DU TOURNAGE</span>
+      <span class="text-xs font-mono font-bold text-riso-ink truncate">
+        {{ movie().budget | currency:'USD':'symbol':'1.0-0' }}
+      </span>
     </div>
-  </div>
+  }
+
+  <!-- 7. RECETTES -->
+  @if (movie().revenue > 0) {
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">RECETTES SALLES</span>
+      <span class="text-xs font-mono font-bold text-riso-rust truncate">
+        {{ movie().revenue | currency:'USD':'symbol':'1.0-0' }}
+      </span>
+    </div>
+  }
+
+  <!-- 8. LANGUE ORIGINALE -->
+  @if (movie().original_language) {
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">VERSION ORIGINALE</span>
+      <span class="text-xs font-mono font-bold text-riso-clay uppercase">
+        {{ movie().original_language }}
+      </span>
+    </div>
+  }
+
+  <!-- 9. COLLECTION / SAGA -->
+  @if (movie().belongs_to_collection) {
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">CYCLE / SAGA</span>
+      <span class="text-xs font-serifhead font-bold text-riso-ink truncate" [title]="movie().belongs_to_collection?.name">
+        {{ movie().belongs_to_collection?.name }}
+      </span>
+    </div>
+  }
+
 </div>

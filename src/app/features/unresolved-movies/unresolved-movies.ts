@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnInit, Signal, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, Signal, signal, ChangeDetectionStrategy} from '@angular/core';
 import {AppDb} from '@services/database-service';
 import {MovieService} from '@services/movie';
 import {UnresolvedMovieEntity} from '@models/entities/unresolved-movie.entity';
@@ -15,6 +15,7 @@ import {TmdbApi} from '@services/api/tmdb-api.service';
     DatePipe
   ],
   templateUrl: './unresolved-movies.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './unresolved-movies.scss',
 })
 export class UnresolvedMovies {
