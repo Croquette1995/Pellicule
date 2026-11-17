@@ -1,19 +1,56 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 
-import { Details } from './details';
+import { DetailsComponent } from './details';
+import { TmdbApi } from '@services/api/tmdb-api.service';
+import { MovieRepository } from '../../repositories/movie.repository';
 
-describe('Details', () => {
-  let component: Details;
-  let fixture: ComponentFixture<Details>;
+describe('DetailsComponent', () => {
+  let component: DetailsComponent;
+  let fixture: ComponentFixture<DetailsComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Details]
-    })
-    .compileComponents();
+    const mockTmdbApi = {
+      getMoviePopular: vi.fn().mockReturnValue(of({ results: [] })),
+      getMovieNowPlaying: vi.fn().mockReturnValue(of({ results: [] })),
+      getGenres: vi.fn().mockReturnValue(of({ genres: [] })),
+      getMovieCredits: vi.fn().mockReturnValue(of({ cast: [], crew: [] })),
+      searchMovies: vi.fn().mockReturnValue(of({ results: [] })),
+      getMovieDetails: vi.fn().mockReturnValue(of(null)),
+      getMovieVideos: vi.fn().mockReturnValue(of({ results: [] })),
+      getMovieRecommendations: vi.fn().mockReturnValue(of({ results: [] })),
+      getMovieWatchProviders: vi.fn().mockReturnValue(of({ results: {} })),
+      getPosterUrl: vi.fn().mockReturnValue(null),
+      getBackdropUrl: vi.fn().mockReturnValue(null),
+      getProfileUrl: vi.fn().mockReturnValue(null),
+      getImageUrl: vi.fn().mockReturnValue(null),
+      getSafeVideoUrl: vi.fn().mockReturnValue(''),
+    };
 
-    fixture = TestBed.createComponent(Details);
+    const mockMovieRepository = {
+      getMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
+      getMetadataByTmdbId: vi.fn().mockResolvedValue(undefined),
+      getMovieByTmdbId: vi.fn().mockResolvedValue(undefined),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [DetailsComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: TmdbApi, useValue: mockTmdbApi },
+        { provide: MovieRepository, useValue: mockMovieRepository },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DetailsComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('id', '123');
     await fixture.whenStable();
   });
 

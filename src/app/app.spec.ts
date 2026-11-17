@@ -1,10 +1,43 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 import { App } from './app';
+import { MovieService } from './services/movie';
+import { AppDb } from './services/database-service';
+import { AuthService } from './services/authService';
 
 describe('App', () => {
   beforeEach(async () => {
+    const mockMovieService = {
+      isScanning: vi.fn().mockReturnValue(false),
+      scanProgress: vi.fn().mockReturnValue({ current: 0, total: 0, percentage: 0 }),
+    };
+
+    const mockAppDb = {
+      unresolvedMovies: { count: vi.fn().mockResolvedValue(0) },
+      cloud: {
+        currentUser: of({ isLoggedIn: false }),
+        userInteraction: of(undefined),
+      },
+    };
+
+    const mockAuthService = {
+      ui: vi.fn().mockReturnValue(undefined),
+      startLogin: vi.fn(),
+      logout: vi.fn(),
+      submit: vi.fn(),
+      cancel: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [
+        provideRouter([]),
+        { provide: MovieService, useValue: mockMovieService },
+        { provide: AppDb, useValue: mockAppDb },
+        { provide: AuthService, useValue: mockAuthService },
+      ],
     }).compileComponents();
   });
 
@@ -14,10 +47,12 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should render layout shell with navbar, main outlet, and toast', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, test-angular');
+    expect(compiled.querySelector('app-navbar')).toBeTruthy();
+    expect(compiled.querySelector('main router-outlet')).toBeTruthy();
+    expect(compiled.querySelector('ui-toast')).toBeTruthy();
   });
 });

@@ -1,18 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
-import { BottomDock } from './bottom-dock';
+import { BottomDockComponent } from './bottom-dock';
 
-describe('BottomDock', () => {
-  let component: BottomDock;
-  let fixture: ComponentFixture<BottomDock>;
+describe('BottomDockComponent', () => {
+  let component: BottomDockComponent;
+  let fixture: ComponentFixture<BottomDockComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BottomDock]
+      imports: [BottomDockComponent],
+      providers: [provideRouter([])],
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BottomDock);
+    fixture = TestBed.createComponent(BottomDockComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

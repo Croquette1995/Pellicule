@@ -1,18 +1,48 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 
-import { Home } from './home';
+import { HomeComponent } from './home';
+import { TmdbApi } from '@services/api/tmdb-api.service';
+import { MovieRepository } from '../../repositories/movie.repository';
 
-describe('Home', () => {
-  let component: Home;
-  let fixture: ComponentFixture<Home>;
+describe('HomeComponent', () => {
+  let component: HomeComponent;
+  let fixture: ComponentFixture<HomeComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Home]
-    })
-    .compileComponents();
+    const mockTmdbApi = {
+      getMoviePopular: vi.fn().mockReturnValue(of({ results: [] })),
+      getMovieNowPlaying: vi.fn().mockReturnValue(of({ results: [] })),
+      getGenres: vi.fn().mockReturnValue(of({ genres: [] })),
+      getMovieCredits: vi.fn().mockReturnValue(of({ cast: [], crew: [] })),
+      searchMovies: vi.fn().mockReturnValue(of({ results: [] })),
+      searchPeople: vi.fn().mockReturnValue(of({ results: [] })),
+      getPosterUrl: vi.fn().mockReturnValue(null),
+      getBackdropUrl: vi.fn().mockReturnValue(null),
+      getProfileUrl: vi.fn().mockReturnValue(null),
+      getImageUrl: vi.fn().mockReturnValue(null),
+    };
 
-    fixture = TestBed.createComponent(Home);
+    const mockMovieRepository = {
+      getMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: TmdbApi, useValue: mockTmdbApi },
+        { provide: MovieRepository, useValue: mockMovieRepository },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FileSystem } from './file-system';
+import { FileSystemService } from './file-system';
 
-describe('FileSystem', () => {
-  let service: FileSystem;
+describe('FileSystemService', () => {
+  let service: FileSystemService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(FileSystem);
+    service = TestBed.inject(FileSystemService);
   });
 
   it('should be created', () => {
