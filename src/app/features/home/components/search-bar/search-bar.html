@@ -195,6 +195,64 @@
               </div>
             }
 
+            <!-- SECTION SÉRIES TV -->
+            @if (showTv() && tvResults().length > 0) {
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono text-riso-muted uppercase tracking-wider border-b border-riso-ink/20 pb-1">
+                  <span class="font-bold text-riso-ink flex items-center gap-1.5">
+                    <span>📺 FEUILLETONS & SÉRIES TV</span>
+                    <span class="px-1.5 py-0.2 bg-riso-sand border border-riso-ink/30 text-riso-clay font-mono rounded">
+                      {{ tvResults().length }}
+                    </span>
+                  </span>
+                  <span>REGISTRE TMDB</span>
+                </div>
+
+                <div
+                  class="space-y-2"
+                  appMotionStagger
+                  selector="> .search-result-card"
+                  [trigger]="tvResults()"
+                >
+                  @for (show of tvResults(); track show.id) {
+                    <div
+                      appMotionPress
+                      [scale]="0.985"
+                      (click)="navigateToTv(show.id)"
+                      class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
+                    >
+                      <div class="flex items-center gap-3 min-w-0">
+                        <img
+                          [src]="tmdbApi.getPosterUrl(show.poster_path, 'w92')"
+                          [alt]="show.name"
+                          class="w-10 h-14 object-cover border border-riso-ink/40 bg-black/10 shrink-0"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted">
+                            <span>SÉRIE TÉLÉVISÉE</span>
+                            @if (show.first_air_date) {
+                              <span>•</span>
+                              <span>{{ show.first_air_date | slice:0:4 }}</span>
+                            }
+                          </div>
+                          <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
+                            {{ show.name }}
+                          </h4>
+                          <p class="text-xs font-editorial italic text-riso-clay truncate max-w-md">
+                            {{ show.overview || 'Notice série au registre TMDB' }}
+                          </p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
+                        Consulter →
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
             <!-- SECTION PERSONNES / ACTEURS -->
             @if (showActors() && peopleResults().length > 0) {
               <div class="space-y-2">

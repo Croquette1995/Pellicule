@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Movie, MovieDetails, MovieSearchResponse } from '@models/movie';
+import { SeasonDetails, TvDetails, TvSearchResponse } from '@models/tv';
+import { Genre } from '@models/common';
 import {
   Credits,
   PersonDetails,
@@ -162,6 +164,71 @@ export class TmdbApi {
   getPersonTvCredits(personId: number): Observable<PersonTvCreditsResponse> {
     return this.http.get<PersonTvCreditsResponse>(
       `${this.BASE_URL}/person/${personId}/tv_credits`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  // ============ SÉRIES TV ============
+
+  getTvPopular(page: number = 1): Observable<TvSearchResponse> {
+    return this.http.get<TvSearchResponse>(
+      `${this.BASE_URL}/tv/popular`,
+      { params: { language: this.LANGUAGE, page }, headers: this.headers }
+    );
+  }
+
+  getTvDetails(tvId: number): Observable<TvDetails> {
+    return this.http.get<TvDetails>(
+      `${this.BASE_URL}/tv/${tvId}`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  searchTv(query: string, page: number = 1): Observable<TvSearchResponse> {
+    return this.http.get<TvSearchResponse>(
+      `${this.BASE_URL}/search/tv`,
+      { params: { query, language: this.LANGUAGE, page }, headers: this.headers }
+    );
+  }
+
+  getTvGenres(): Observable<{ genres: Genre[] }> {
+    return this.http.get<{ genres: Genre[] }>(
+      `${this.BASE_URL}/genre/tv/list`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getTvCredits(tvId: number): Observable<Credits> {
+    return this.http.get<Credits>(
+      `${this.BASE_URL}/tv/${tvId}/credits`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getTvVideos(tvId: number): Observable<Videos> {
+    return this.http.get<Videos>(
+      `${this.BASE_URL}/tv/${tvId}/videos`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getTvRecommendations(tvId: number): Observable<TvSearchResponse> {
+    return this.http.get<TvSearchResponse>(
+      `${this.BASE_URL}/tv/${tvId}/recommendations`,
+      { params: { language: this.LANGUAGE }, headers: this.headers }
+    );
+  }
+
+  getTvWatchProviders(tvId: number): Observable<MovieWatchProvidersResponse> {
+    return this.http.get<MovieWatchProvidersResponse>(
+      `${this.BASE_URL}/tv/${tvId}/watch/providers`,
+      { headers: this.headers }
+    );
+  }
+
+  getTvSeasonDetails(tvId: number, seasonNumber: number): Observable<SeasonDetails> {
+    return this.http.get<SeasonDetails>(
+      `${this.BASE_URL}/tv/${tvId}/season/${seasonNumber}`,
       { params: { language: this.LANGUAGE }, headers: this.headers }
     );
   }

@@ -1,9 +1,10 @@
 import { Component, inject, ChangeDetectionStrategy, TemplateRef, viewChild } from '@angular/core';
-import { LibraryManager, MovieItemViewModel } from './library.manager';
+import { LibraryManager, LibraryItemViewModel } from './library.manager';
 import { GenericListComponent, ColumnDef } from '../shared/generic-list/generic-list.component';
 import { MediaCardComponent } from '../shared/media-card/media-card.component';
 import { Paginator, PageEvent } from '../shared/paginator/paginator';
 import { LibraryFiltersComponent } from './components/library-filters/library-filters';
+import { BadgeComponent, ChipComponent } from '../../ui';
 import { MotionStaggerDirective } from '../../directives/motion/motion-stagger.directive';
 import { MotionEnterDirective } from '../../directives/motion/motion-enter.directive';
 
@@ -15,6 +16,8 @@ import { MotionEnterDirective } from '../../directives/motion/motion-enter.direc
     MediaCardComponent,
     Paginator,
     LibraryFiltersComponent,
+    BadgeComponent,
+    ChipComponent,
     MotionStaggerDirective,
     MotionEnterDirective,
   ],
@@ -26,13 +29,12 @@ import { MotionEnterDirective } from '../../directives/motion/motion-enter.direc
 export class Library {
   protected readonly manager = inject(LibraryManager);
 
-  // Template personnalisé pour la cellule Affiche + Titre dans le tableau Desktop
-  private readonly titleCellTpl = viewChild<TemplateRef<{ $implicit: MovieItemViewModel }>>('titleCell');
-  private readonly ratingCellTpl = viewChild<TemplateRef<{ $implicit: MovieItemViewModel }>>('ratingCell');
-  private readonly genresCellTpl = viewChild<TemplateRef<{ $implicit: MovieItemViewModel }>>('genresCell');
-  private readonly statusCellTpl = viewChild<TemplateRef<{ $implicit: MovieItemViewModel }>>('statusCell');
+  private readonly titleCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('titleCell');
+  private readonly ratingCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('ratingCell');
+  private readonly genresCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('genresCell');
+  private readonly statusCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('statusCell');
 
-  get columns(): ColumnDef<MovieItemViewModel>[] {
+  get columns(): ColumnDef<LibraryItemViewModel>[] {
     return [
       {
         key: 'title',

@@ -1,5 +1,6 @@
 import { Component, input, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { TmdbApi } from '@services/api/tmdb-api.service';
+import { NavigationService } from '@services/navigation';
 import { PersonTvCredit } from '@models/person';
 import { MediaCardComponent } from '../../../shared/media-card/media-card.component';
 import { toMediaCardFromTv } from '@models/media-card.model';
@@ -13,6 +14,7 @@ import { toMediaCardFromTv } from '@models/media-card.model';
 })
 export class PersonTvComponent {
   protected tmdbApi = inject(TmdbApi);
+  protected navigationService = inject(NavigationService);
   series = input.required<PersonTvCredit[]>();
 
   readonly seriesCards = computed(() =>

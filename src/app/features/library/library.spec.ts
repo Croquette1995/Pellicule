@@ -1,14 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { Library } from './library';
 import { LibraryManager } from './library.manager';
-import { AppDb } from '@services/database-service';
 import { MovieService } from '@services/movie';
+import { TvService } from '@services/tv.service';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../../repositories/movie.repository';
+import { TvRepository } from '../../repositories/tv.repository';
 import { MovieEntity } from '@models/entities/movie.entity';
+import { TvShowEntity } from '@models/entities/tv-show.entity';
 import { GenreEntity } from '@models/entities/genre.entity';
 import { UserMetadata } from '@models/entities/user-metadata';
+import { TvMetadata } from '@models/entities/tv-metadata';
 
 describe('Library', () => {
   let component: Library;
@@ -18,6 +22,11 @@ describe('Library', () => {
     toggleOwned: ReturnType<typeof vi.fn>;
     toggleWatched: ReturnType<typeof vi.fn>;
     navigateToMovie: ReturnType<typeof vi.fn>;
+  };
+  let mockTvService: {
+    toggleOwned: ReturnType<typeof vi.fn>;
+    setStatus: ReturnType<typeof vi.fn>;
+    navigateToTv: ReturnType<typeof vi.fn>;
   };
 
   const mockMovies: MovieEntity[] = [
@@ -43,6 +52,33 @@ describe('Library', () => {
     },
   ];
 
+  const mockTvShows: TvShowEntity[] = [
+    {
+      id: 't1',
+      tmdbId: 100,
+      name: 'Série 1',
+      first_air_date: '2022-03-01',
+      poster_path: '/tv1',
+      genreIds: [3],
+      votes: 8.6,
+      overview: 'TV Overview 1',
+      numberOfSeasons: 2,
+      numberOfEpisodes: 18,
+    },
+    {
+      id: 't2',
+      tmdbId: 200,
+      name: 'Série 2',
+      first_air_date: '2019-05-01',
+      poster_path: '/tv2',
+      genreIds: [1],
+      votes: 9.0,
+      overview: 'TV Overview 2',
+      numberOfSeasons: 1,
+      numberOfEpisodes: 8,
+    },
+  ];
+
   const mockGenres: GenreEntity[] = [
     { id: '1', tmdbId: 1, name: 'Action' },
     { id: '2', tmdbId: 2, name: 'Comedy' },
@@ -54,22 +90,55 @@ describe('Library', () => {
     { id: 'u2', tmdbId: 2, isOwned: true, isWatched: true, personalRating: 8, addedAt: new Date() },
   ];
 
+  const mockTvMetadata: TvMetadata[] = [
+    {
+      id: 'tm1',
+      tmdbId: 100,
+      isOwned: true,
+      status: 'watching',
+      watchedEpisodes: ['S1E1', 'S1E2'],
+      personalRating: 9,
+      addedAt: new Date(),
+    },
+    {
+      id: 'tm2',
+      tmdbId: 200,
+      isOwned: false,
+      status: 'completed',
+      watchedEpisodes: ['S1E1'],
+      personalRating: 10,
+      addedAt: new Date(),
+    },
+  ];
+
   beforeEach(async () => {
-    const mockAppDb = {
-      movies: { toArray: vi.fn().mockResolvedValue(mockMovies) },
-      genres: { toArray: vi.fn().mockResolvedValue(mockGenres) },
-      userMetadata: {
-        toArray: vi.fn().mockResolvedValue(mockMetadata),
-        filter: vi.fn((pred: (m: UserMetadata) => boolean) => ({
-          toArray: vi.fn().mockResolvedValue(mockMetadata.filter(pred)),
-        })),
-      },
+    const mockMovieRepository = {
+      getAllMovies$: vi.fn().mockReturnValue(of(mockMovies)),
+      getAllGenres$: vi.fn().mockReturnValue(of(mockGenres)),
+      getAllMetadata$: vi.fn().mockReturnValue(of(mockMetadata)),
+      getOwnedTmdbIds$: vi.fn().mockReturnValue(
+        of(new Set(mockMetadata.filter((m) => m.isOwned).map((m) => m.tmdbId)))
+      ),
+      getWatchlistTmdbIds$: vi.fn().mockReturnValue(
+        of(new Set(mockMetadata.filter((m) => !m.isWatched).map((m) => m.tmdbId)))
+      ),
+    };
+
+    const mockTvRepository = {
+      getAllTvShows$: vi.fn().mockReturnValue(of(mockTvShows)),
+      getAllTvMetadata$: vi.fn().mockReturnValue(of(mockTvMetadata)),
     };
 
     mockMovieService = {
       toggleOwned: vi.fn().mockResolvedValue(undefined),
       toggleWatched: vi.fn().mockResolvedValue(undefined),
       navigateToMovie: vi.fn(),
+    };
+
+    mockTvService = {
+      toggleOwned: vi.fn().mockResolvedValue(undefined),
+      setStatus: vi.fn().mockResolvedValue(undefined),
+      navigateToTv: vi.fn(),
     };
 
     const mockTmdbApi = {
@@ -81,9 +150,10 @@ describe('Library', () => {
     await TestBed.configureTestingModule({
       imports: [Library],
       providers: [
-        { provide: AppDb, useValue: mockAppDb },
-        { provide: MovieRepository, useValue: {} },
+        { provide: MovieRepository, useValue: mockMovieRepository },
+        { provide: TvRepository, useValue: mockTvRepository },
         { provide: MovieService, useValue: mockMovieService },
+        { provide: TvService, useValue: mockTvService },
         { provide: TmdbApi, useValue: mockTmdbApi },
       ],
     }).compileComponents();
@@ -101,6 +171,8 @@ describe('Library', () => {
 
   it('should reset filters via manager', () => {
     manager.setSearch('test');
+    manager.setMediaTypeFilter('tv');
+    manager.setTvStatusFilter('watching');
     manager.toggleGenre(1);
     manager.setStartYear(2000);
     manager.setEndYear(2020);
@@ -109,6 +181,8 @@ describe('Library', () => {
     manager.resetFilters();
 
     expect(manager.searchTerm()).toBe('');
+    expect(manager.mediaTypeFilter()).toBe('all');
+    expect(manager.tvStatusFilter()).toBe('all');
     expect(manager.selectedGenreIds().length).toBe(0);
     expect(manager.startYear()).toBeNull();
     expect(manager.endYear()).toBeNull();
@@ -133,8 +207,34 @@ describe('Library', () => {
     expect(manager.selectedDecades()).not.toContain(2010);
   });
 
-  it('should navigate to movie details', () => {
-    manager.navigateToDetails(1);
+  it('should filter by media type (all, movie, tv) and tv status', async () => {
+    // Attendre l'émission asynchrone des liveQuery Dexie
+    await vi.waitFor(() => {
+      expect(manager.vm().data.length).toBe(3);
+    });
+
+    manager.setMediaTypeFilter('movie');
+    expect(manager.vm().data.every((i) => i.mediaType === 'movie')).toBe(true);
+    expect(manager.vm().data.length).toBe(2);
+
+    manager.setMediaTypeFilter('tv');
+    expect(manager.vm().data.every((i) => i.mediaType === 'tv')).toBe(true);
+    expect(manager.vm().data.length).toBe(1);
+
+    // Switch to all tab to include completed non-owned TV show
+    manager.setTab('all');
+    expect(manager.vm().data.length).toBe(2);
+
+    manager.setTvStatusFilter('completed');
+    expect(manager.vm().data.length).toBe(1);
+    expect(manager.vm().data[0].tmdbId).toBe(200);
+  });
+
+  it('should navigate to movie or tv details based on mediaType', () => {
+    manager.navigateToDetails(1, 'movie');
     expect(mockMovieService.navigateToMovie).toHaveBeenCalledWith(1);
+
+    manager.navigateToDetails(100, 'tv');
+    expect(mockTvService.navigateToTv).toHaveBeenCalledWith(100);
   });
 });

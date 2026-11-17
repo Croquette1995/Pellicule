@@ -21,6 +21,20 @@ export const routes: Routes = [
     path: 'films/details/:id',
     loadComponent: () => import('./features/details/details').then(m => m.DetailsComponent)
   },
+  {
+    path: 'series',
+    data: { breadcrumb: 'Séries' },
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/tv/tv-catalog/tv-catalog').then(m => m.TvCatalogComponent)
+      },
+    ]
+  },
+  {
+    path: 'series/details/:id',
+    loadComponent: () => import('./features/tv/tv-details/tv-details').then(m => m.TvDetailsComponent)
+  },
   // Tes routes déjà optimisées
   {
     path: 'library',

@@ -9,7 +9,8 @@
         <app-media-card
           [item]="card"
           variant="poster"
-          [clickable]="false"
+          [clickable]="true"
+          (cardClick)="navigationService.navigateToTv(+card.id)"
         />
       </div>
     }

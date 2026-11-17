@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { HomeComponent } from './home';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../../repositories/movie.repository';
+import { TvRepository } from '../../repositories/tv.repository';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
@@ -21,6 +22,9 @@ describe('HomeComponent', () => {
       getMovieCredits: vi.fn().mockReturnValue(of({ cast: [], crew: [] })),
       searchMovies: vi.fn().mockReturnValue(of({ results: [] })),
       searchPeople: vi.fn().mockReturnValue(of({ results: [] })),
+      getTvPopular: vi.fn().mockReturnValue(of({ page: 1, results: [], total_pages: 1, total_results: 0 })),
+      getTvGenres: vi.fn().mockReturnValue(of({ genres: [] })),
+      searchTv: vi.fn().mockReturnValue(of({ page: 1, results: [], total_pages: 1, total_results: 0 })),
       getPosterUrl: vi.fn().mockReturnValue(null),
       getBackdropUrl: vi.fn().mockReturnValue(null),
       getProfileUrl: vi.fn().mockReturnValue(null),
@@ -31,6 +35,11 @@ describe('HomeComponent', () => {
       getMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
     };
 
+    const mockTvRepository = {
+      getAllTvMetadata$: vi.fn().mockReturnValue(of([])),
+      getTvMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
+    };
+
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [
@@ -39,6 +48,7 @@ describe('HomeComponent', () => {
         provideRouter([]),
         { provide: TmdbApi, useValue: mockTmdbApi },
         { provide: MovieRepository, useValue: mockMovieRepository },
+        { provide: TvRepository, useValue: mockTvRepository },
       ],
     }).compileComponents();
 

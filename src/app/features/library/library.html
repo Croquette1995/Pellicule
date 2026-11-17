@@ -7,7 +7,11 @@
     <div>
       <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">CORPUS PERSONNEL</span>
       <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
-        {{ manager.vm().activeTab === 'owned' ? 'Le Registre en Rayon' : 'Le Registre des Souhaits' }}
+        @switch (manager.vm().activeTab) {
+          @case ('owned') { Le Registre en Rayon }
+          @case ('watchlist') { Le Registre des Souhaits }
+          @default { Tout le Corpus }
+        }
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay mt-1">
         {{ manager.vm().totalCount }} notice(s) répertoriée(s) sur {{ manager.vm().totalMoviesCount }} au corpus global.
@@ -53,39 +57,117 @@
   </div>
 
   <!-- ============================================== -->
-  <!-- 2. ONGLETS DE COLLECTION                       -->
+  <!-- 2. ONGLETS DE COLLECTION & FILTRE DE TYPE      -->
   <!-- ============================================== -->
-  <div class="flex items-center gap-2 border-b border-riso-ink/30 pb-3">
-    <button
-      type="button"
-      class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
-      [class]="manager.vm().activeTab === 'owned'
-        ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
-        : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
-      (click)="manager.setTab('owned')"
-    >
-      <i class="fa-solid fa-box-archive text-xs"></i>
-      <span>Copie Physique / 4K</span>
-      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'owned' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
-        {{ manager.vm().ownedCount }}
-      </span>
-    </button>
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-riso-ink/30 pb-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
+        [class]="manager.vm().activeTab === 'owned'
+          ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+          : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+        (click)="manager.setTab('owned')"
+      >
+        <i class="fa-solid fa-box-archive text-xs"></i>
+        <span>Copie Physique / 4K</span>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'owned' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
+          {{ manager.vm().ownedCount }}
+        </span>
+      </button>
 
-    <button
-      type="button"
-      class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
-      [class]="manager.vm().activeTab === 'watchlist'
-        ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
-        : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
-      (click)="manager.setTab('watchlist')"
-    >
-      <i class="fa-solid fa-eye text-xs"></i>
-      <span>À Voir (Watchlist)</span>
-      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'watchlist' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
-        {{ manager.vm().watchlistCount }}
-      </span>
-    </button>
+      <button
+        type="button"
+        class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
+        [class]="manager.vm().activeTab === 'watchlist'
+          ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+          : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+        (click)="manager.setTab('watchlist')"
+      >
+        <i class="fa-solid fa-eye text-xs"></i>
+        <span>À Voir (Watchlist)</span>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'watchlist' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
+          {{ manager.vm().watchlistCount }}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-2"
+        [class]="manager.vm().activeTab === 'all'
+          ? 'border-riso-ink bg-riso-rust text-white shadow-line-art-sm font-bold'
+          : 'border-riso-ink/50 bg-riso-paper text-riso-ink hover:border-riso-rust'"
+        (click)="manager.setTab('all')"
+      >
+        <i class="fa-solid fa-layer-group text-xs"></i>
+        <span>Tout le Corpus</span>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'all' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
+          {{ manager.vm().totalMoviesCount }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Filtre de type : Tous | Films | Séries -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <span class="text-[10px] font-mono text-riso-muted uppercase mr-1">TYPE :</span>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().mediaTypeFilter === 'all'"
+        (clicked)="manager.setMediaTypeFilter('all')"
+      >
+        Tous
+      </ui-chip>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().mediaTypeFilter === 'movie'"
+        (clicked)="manager.setMediaTypeFilter('movie')"
+      >
+        Films
+      </ui-chip>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().mediaTypeFilter === 'tv'"
+        (clicked)="manager.setMediaTypeFilter('tv')"
+      >
+        Séries
+      </ui-chip>
+    </div>
   </div>
+
+  <!-- Filtre secondaire de statut TV lorsque pertinent -->
+  @if (manager.vm().mediaTypeFilter !== 'movie' && manager.allTvShows().length > 0) {
+    <div class="flex items-center gap-1.5 flex-wrap -mt-4">
+      <span class="text-[10px] font-mono text-riso-muted uppercase mr-1">STATUT SÉRIES :</span>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().tvStatusFilter === 'all'"
+        (clicked)="manager.setTvStatusFilter('all')"
+      >
+        Tous
+      </ui-chip>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().tvStatusFilter === 'to_watch'"
+        (clicked)="manager.setTvStatusFilter('to_watch')"
+      >
+        À voir
+      </ui-chip>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().tvStatusFilter === 'watching'"
+        (clicked)="manager.setTvStatusFilter('watching')"
+      >
+        En cours
+      </ui-chip>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().tvStatusFilter === 'completed'"
+        (clicked)="manager.setTvStatusFilter('completed')"
+      >
+        Terminée
+      </ui-chip>
+    </div>
+  }
 
   <!-- ============================================== -->
   <!-- 3. FILTRES DE LA BIBLIOTHÈQUE                 -->
@@ -118,20 +200,32 @@
   <ng-template #titleCell let-item>
     <div
       class="flex items-center gap-3 cursor-pointer group py-1"
-      (click)="manager.navigateToDetails(item.tmdbId)"
+      (click)="manager.navigateToDetails(item.tmdbId, item.mediaType)"
     >
       <div class="w-8 h-11 shrink-0 border border-riso-ink/50 overflow-hidden bg-riso-sand shadow-xs">
         @if (item.posterUrl) {
           <img [src]="item.posterUrl" [alt]="item.title" class="w-full h-full object-cover filter contrast-105" loading="lazy" />
         } @else {
           <div class="w-full h-full flex items-center justify-center text-riso-muted/40 text-xs">
-            <i class="fa-solid fa-film"></i>
+            <i [class]="item.mediaType === 'tv' ? 'fa-solid fa-tv' : 'fa-solid fa-film'"></i>
           </div>
         }
       </div>
-      <span class="font-serifhead font-bold text-sm text-riso-ink group-hover:text-riso-rust transition-colors truncate max-w-xs">
-        {{ item.title }}
-      </span>
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5">
+          <ui-badge variant="tag" [status]="item.mediaType === 'tv' ? 'series' : 'neutral'">
+            {{ item.mediaType === 'tv' ? 'SÉRIE' : 'FILM' }}
+          </ui-badge>
+          <span class="font-serifhead font-bold text-sm text-riso-ink group-hover:text-riso-rust transition-colors truncate max-w-xs">
+            {{ item.title }}
+          </span>
+        </div>
+        @if (item.mediaType === 'tv' && item.totalEpisodesCount) {
+          <span class="text-[10px] font-mono text-riso-muted mt-0.5">
+            {{ item.watchedEpisodesCount ?? 0 }} / {{ item.totalEpisodesCount }} épisodes vus
+          </span>
+        }
+      </div>
     </div>
   </ng-template>
 
@@ -163,15 +257,21 @@
           POSSÉDÉ
         </span>
       }
-      @if (item.isWatched) {
-        <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold bg-riso-rust text-white border border-riso-clay">
-          VU
-        </span>
-      }
-      @if (!item.isOwned && !item.isWatched) {
-        <span class="px-2 py-0.5 text-[9px] font-mono uppercase text-riso-muted border border-riso-ink/30 bg-riso-sand/30">
-          SOUHAIT
-        </span>
+      @if (item.mediaType === 'tv') {
+        <ui-badge variant="tag" [status]="item.tvStatus === 'completed' ? 'owned' : 'series'">
+          {{ manager.tvStatusLabel(item.tvStatus) }}
+        </ui-badge>
+      } @else {
+        @if (item.isWatched) {
+          <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold bg-riso-rust text-white border border-riso-clay">
+            VU
+          </span>
+        }
+        @if (!item.isOwned && !item.isWatched) {
+          <span class="px-2 py-0.5 text-[9px] font-mono uppercase text-riso-muted border border-riso-ink/30 bg-riso-sand/30">
+            SOUHAIT
+          </span>
+        }
       }
     </div>
   </ng-template>
@@ -185,7 +285,7 @@
       <button
         type="button"
         class="w-7 h-7 border border-riso-ink bg-riso-sand/60 hover:bg-riso-rust hover:text-white flex items-center justify-center text-riso-ink text-xs transition cursor-pointer shadow-xs"
-        (click)="manager.navigateToDetails(item.tmdbId)"
+        (click)="manager.navigateToDetails(item.tmdbId, item.mediaType)"
         title="Consulter la fiche"
       >
         <i class="fa-solid fa-circle-info"></i>
@@ -197,7 +297,7 @@
         [class]="item.isOwned
           ? 'bg-riso-rust text-white border-riso-ink'
           : 'bg-riso-sand/60 text-riso-ink border-riso-ink hover:border-riso-rust'"
-        (click)="manager.toggleOwned(item.tmdbId)"
+        (click)="manager.toggleOwned(item.tmdbId, item.mediaType)"
         [title]="item.isOwned ? 'Retirer de la collection' : 'Ajouter à la collection'"
       >
         <i class="fa-solid fa-box-archive"></i>
@@ -209,8 +309,8 @@
         [class]="item.isWatched
           ? 'bg-emerald-800 text-white border-riso-ink'
           : 'bg-riso-sand/60 text-riso-ink border-riso-ink hover:border-riso-rust'"
-        (click)="manager.toggleWatched(item.tmdbId)"
-        [title]="item.isWatched ? 'Marquer comme non vu' : 'Marquer comme vu'"
+        (click)="manager.toggleWatched(item.tmdbId, item.mediaType)"
+        [title]="item.mediaType === 'tv' ? 'Changer le statut de suivi' : (item.isWatched ? 'Marquer comme non vu' : 'Marquer comme vu')"
       >
         <i class="fa-solid fa-eye"></i>
       </button>
@@ -226,7 +326,7 @@
         [class]="cardItem.isOwned
           ? 'bg-riso-rust text-white border-riso-ink'
           : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
-        (click)="manager.toggleOwned(+cardItem.id)"
+        (click)="manager.toggleOwned(+cardItem.id, cardItem.type === 'tv' ? 'tv' : 'movie')"
         title="Possédé"
       >
         <i class="fa-solid fa-box-archive mr-1"></i>
@@ -238,11 +338,11 @@
         [class]="cardItem.isWatched
           ? 'bg-emerald-800 text-white border-riso-ink'
           : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
-        (click)="manager.toggleWatched(+cardItem.id)"
-        title="Vu"
+        (click)="manager.toggleWatched(+cardItem.id, cardItem.type === 'tv' ? 'tv' : 'movie')"
+        title="Statut"
       >
         <i class="fa-solid fa-eye mr-1"></i>
-        <span>{{ cardItem.isWatched ? 'Vu' : 'À voir' }}</span>
+        <span>{{ cardItem.isWatched ? 'Vu' : 'Suivi' }}</span>
       </button>
     </div>
   </ng-template>
@@ -252,7 +352,7 @@
     <app-media-card
       [item]="item.mediaCard"
       variant="row"
-      (cardClick)="manager.navigateToDetails(item.tmdbId)"
+      (cardClick)="manager.navigateToDetails(item.tmdbId, item.mediaType)"
       [actionsTpl]="cardActions"
     />
   </ng-template>
@@ -261,7 +361,6 @@
   <!-- 6. AFFICHAGE PRINCIPAL (TABLEAU OU GRILLE)     -->
   <!-- ============================================== -->
   @if (manager.vm().displayMode === 'table') {
-    <!-- Conteneur Générique : Tableau Feuilletoir sur Desktop, Cartes tactiles sur Mobile -->
     <app-generic-list
       [vm]="manager.vm()"
       [columns]="columns"
@@ -271,7 +370,6 @@
       (sortChange)="manager.toggleSort($event)"
     />
   } @else {
-    <!-- Mode Grille Desktop (Planches-contacts 35mm) -->
     <div
       class="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
       appMotionStagger
@@ -282,13 +380,12 @@
         <app-media-card
           [item]="item.mediaCard"
           variant="poster"
-          (cardClick)="manager.navigateToDetails(item.tmdbId)"
+          (cardClick)="manager.navigateToDetails(item.tmdbId, item.mediaType)"
           [actionsTpl]="cardActions"
         />
       }
     </div>
 
-    <!-- Vue Mobile (Lignes pour fluidité tactile) -->
     <div
       class="flex flex-col gap-3 md:hidden"
       appMotionStagger
@@ -300,7 +397,7 @@
           <app-media-card
             [item]="item.mediaCard"
             variant="row"
-            (cardClick)="manager.navigateToDetails(item.tmdbId)"
+            (cardClick)="manager.navigateToDetails(item.tmdbId, item.mediaType)"
             [actionsTpl]="cardActions"
           />
         </div>
