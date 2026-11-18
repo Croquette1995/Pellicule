@@ -267,7 +267,7 @@ describe('StatsManager', () => {
     expect(exigence.personalAvg).toBe(8.7);
     expect(exigence.tmdbAvg).toBe(8.3);
     expect(exigence.delta).toBe(0.4);
-    expect(exigence.verdictLabel).toBe('En phase avec la critique');
+    expect(exigence.verdictLabel).toBe('Proche de la moyenne');
     expect(exigence.topRatedMovies.map((m) => m.tmdbId)).toEqual([62, 539, 550]);
 
     // Teste un profil sévère (delta <= -0.5)
@@ -279,7 +279,7 @@ describe('StatsManager', () => {
       sampleMetadata[4],
     ]);
     expect(manager.vm().exigence.delta).toBe(-3);
-    expect(manager.vm().exigence.verdictLabel).toBe('Critique exigeant');
+    expect(manager.vm().exigence.verdictLabel).toBe('Plus sévère que la moyenne');
   });
 
   it('should filter all metrics for "this_year" using addedAt and watchLogs', () => {

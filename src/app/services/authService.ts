@@ -215,7 +215,7 @@ export class AuthService {
     if (!this.isLoggedIn()) {
       this.toast.show(
         'Archive locale uniquement',
-        'Connectez-vous pour synchroniser votre registre avec le cloud.',
+        'Connectez-vous pour synchroniser votre bibliothèque avec le cloud.',
         'SYNCHRONISATION',
         'info'
       );
@@ -230,7 +230,7 @@ export class AuthService {
       await this.db.cloud.sync({ purpose: 'pull', wait: true });
       this.markNetworkHealthy();
       this.toast.show(
-        'Registre synchronisé',
+        'Bibliothèque synchronisée',
         'Vos archives locales et distantes sont à jour.',
         'SYNCHRONISATION',
         'success'

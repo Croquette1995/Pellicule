@@ -5,12 +5,12 @@
   <!-- ============================================== -->
   <div appMotionEnter variant="slide-down" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-riso-ink pb-6">
     <div>
-      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">ACQUISITION & INVENTAIRE</span>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">CATALOGUE</span>
       <h1 class="text-3xl sm:text-4xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
-        Ajouter des Œuvres
+        Ajouter des films
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay mt-1">
-        Consultez le registre international TMDB ou numérisez votre bibliothèque de fichiers locaux.
+        Recherchez sur TMDB ou importez un dossier local.
       </p>
     </div>
 
@@ -30,7 +30,6 @@
       } @else {
         <i class="fa-solid fa-folder-open text-riso-rust"></i>
         <span>IMPORTER DEPUIS DOSSIER</span>
-        <span class="text-[9px] text-riso-rust border-l border-dashed border-riso-ink/50 pl-2">№ SCAN</span>
       }
     </button>
   </div>
@@ -49,7 +48,7 @@
       <input
         type="text"
         class="w-full bg-riso-sand/70 border border-riso-ink pl-10 pr-12 py-3 text-xs sm:text-sm font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust focus:bg-riso-paper transition shadow-line-art-sm"
-        placeholder="Rechercher une œuvre au registre TMDB..."
+        placeholder="Rechercher un film sur TMDB..."
         [value]="manager.vm().query"
         (input)="manager.setQuery($any($event.target).value)"
       />
@@ -69,7 +68,7 @@
     <!-- Indication de saisie minimale -->
     @if (manager.vm().query.length > 0 && !manager.vm().isValid) {
       <p class="text-[11px] font-mono text-riso-clay">
-        ℹ Veuillez saisir encore {{ 3 - manager.vm().query.length }} caractère(s) pour interroger le registre...
+        ℹ Veuillez saisir encore {{ 3 - manager.vm().query.length }} caractère(s) pour rechercher...
       </p>
     }
   </div>
@@ -80,7 +79,7 @@
       <svg class="w-8 h-8 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
       </svg>
-      <span class="text-xs font-mono uppercase tracking-wider">Interrogation des archives en cours...</span>
+      <span class="text-xs font-mono uppercase tracking-wider">Recherche en cours...</span>
     </div>
   }
 
@@ -136,8 +135,8 @@
     } @else {
       <div class="space-y-1">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1 mb-3">
-          <span>{{ results.length }} NOTICES TROUVÉES</span>
-          <span>SÉLECTIONNEZ POUR CONSULTER OU AJOUTER AU RAYON</span>
+          <span>{{ results.length }} RÉSULTATS</span>
+          <span>SÉLECTIONNEZ UN FILM POUR LE CONSULTER OU L'AJOUTER</span>
         </div>
 
         <div
@@ -170,8 +169,8 @@
         </svg>
       </div>
       <div>
-        <h3 class="font-serifhead font-bold text-base text-riso-ink">Le Registre est prêt pour une recherche</h3>
-        <p class="font-editorial italic text-xs text-riso-muted mt-1">Saisissez le nom d'un film ou scannez un répertoire local pour l'archiver.</p>
+        <h3 class="font-serifhead font-bold text-base text-riso-ink">Rechercher un film</h3>
+        <p class="font-editorial italic text-xs text-riso-muted mt-1">Saisissez le titre d'un film ou importez un dossier local.</p>
       </div>
     </div>
   }

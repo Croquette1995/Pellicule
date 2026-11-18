@@ -54,9 +54,9 @@ export class DemoService {
       }
 
       this.toast.show(
-        'Édition Démo activée',
+        'Mode démo activé',
         'Bibliothèque de démonstration connectée et synchronisée via Dexie Cloud.',
-        'ÉDITION DÉMO',
+        'MODE DÉMO',
         'success'
       );
     } finally {
@@ -83,7 +83,7 @@ export class DemoService {
       this.toast.show(
         'Archive démo réinitialisée',
         'Les films, séries et fiches à identifier ont été restaurés.',
-        'ÉDITION DÉMO',
+        'MODE DÉMO',
         'success'
       );
     } finally {

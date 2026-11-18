@@ -121,13 +121,13 @@ describe('NavbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render Journal and Observatoire navigation links pointing to /diary and /stats', () => {
+  it('should render Journal and Statistiques navigation links pointing to /diary and /stats', () => {
     const navText = (fixture.nativeElement as HTMLElement).querySelector('nav')?.textContent ?? '';
     const diaryLink = (fixture.nativeElement as HTMLElement).querySelector('nav a[href="/diary"]');
     const statsLink = (fixture.nativeElement as HTMLElement).querySelector('nav a[href="/stats"]');
     expect(navText).toContain('Journal');
     expect(diaryLink).toBeTruthy();
-    expect(navText).toContain('Observatoire');
+    expect(navText).toContain('Statistiques');
     expect(statsLink).toBeTruthy();
   });
 
@@ -141,7 +141,7 @@ describe('NavbarComponent', () => {
     const pill = () =>
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="sync-status-pill"]');
 
-    expect(pill()?.textContent).toContain('Archive locale');
+    expect(pill()?.textContent).toContain('Mode local');
 
     isLoggedInSig.set(true);
     userEmailSig.set('demo@pellicule.fr');
@@ -188,7 +188,7 @@ describe('NavbarComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     const dropdown = el.querySelector('[data-testid="user-menu-dropdown"]');
-    expect(dropdown?.textContent).toContain('Archive locale');
+    expect(dropdown?.textContent).toContain('Bibliothèque locale');
 
     const syncBtn = el.querySelector('[data-testid="force-sync-button"]') as HTMLButtonElement;
     expect(syncBtn.disabled).toBe(true);

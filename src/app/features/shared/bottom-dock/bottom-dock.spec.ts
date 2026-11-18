@@ -23,10 +23,10 @@ describe('BottomDockComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should include Journal and Observatoire buttons linking to /diary and /stats', () => {
+  it('should include Journal and Statistiques buttons linking to /diary and /stats', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Journal');
-    expect(el.textContent).toContain('Observatoire');
+    expect(el.textContent).toContain('Statistiques');
   });
 
   it('should render all 6 navigation destinations inside a 6-column responsive grid with safe-area padding', () => {

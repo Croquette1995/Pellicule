@@ -3,7 +3,7 @@
     <svg class="w-10 h-10 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
     </svg>
-    <p class="font-mono text-xs uppercase tracking-wider">Extraction de la notice du registre...</p>
+    <p class="font-mono text-xs uppercase tracking-wider">Chargement...</p>
   </div>
 } @else if (movie.hasValue() && movie.value(); as m) {
 
@@ -97,7 +97,7 @@
                 <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
                 EXTRAIT DE LA CHRONIQUE OFFICIELLE
               </span>
-              <span class="text-[10px] font-mono text-riso-rust">TIRAGE NUMÉRIQUE</span>
+              <span class="text-[10px] font-mono text-riso-rust">FICHE</span>
             </div>
 
             <p class="text-sm font-editorial italic text-riso-ink/90 leading-relaxed bg-riso-sand/40 p-4 border-l-2 border-riso-rust shadow-xs">
@@ -222,7 +222,7 @@
             « {{ actor.biography }} »
           </p>
         } @else {
-          <p class="text-xs font-editorial italic text-riso-muted">Aucune notice biographique disponible au registre.</p>
+          <p class="text-xs font-editorial italic text-riso-muted">Aucune biographie disponible.</p>
         }
 
         <div class="flex items-center justify-between pt-2 border-t border-riso-ink/20">

@@ -417,13 +417,13 @@ export class StatsManager {
       delta = roundToOneDecimal(compPersonalAvg - compTmdbAvg);
 
       if (delta <= -0.5) {
-        verdictLabel = 'Critique exigeant';
+        verdictLabel = 'Plus sévère que la moyenne';
         verdictTone = 'strict';
       } else if (delta >= 0.5) {
-        verdictLabel = 'Cinéphile enthousiaste';
+        verdictLabel = 'Plus généreux que la moyenne';
         verdictTone = 'generous';
       } else {
-        verdictLabel = 'En phase avec la critique';
+        verdictLabel = 'Proche de la moyenne';
         verdictTone = 'balanced';
       }
     }

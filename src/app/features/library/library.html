@@ -5,22 +5,22 @@
   <!-- ============================================== -->
   <div appMotionEnter variant="slide-down" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-riso-ink pb-6">
     <div>
-      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">CORPUS PERSONNEL</span>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">MA COLLECTION</span>
       <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
         @switch (manager.vm().activeTab) {
-          @case ('owned') { Le Registre en Rayon }
-          @case ('watchlist') { Le Registre des Souhaits }
-          @default { Tout le Corpus }
+          @case ('owned') { Possédés }
+          @case ('watchlist') { À voir }
+          @default { Toute la bibliothèque }
         }
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay mt-1">
-        {{ manager.vm().totalCount }} notice(s) répertoriée(s) sur {{ manager.vm().totalMoviesCount }} au corpus global.
+        {{ manager.vm().totalCount }} titre(s) sur {{ manager.vm().totalMoviesCount }} dans la bibliothèque.
       </p>
     </div>
 
-    <!-- Sélecteur de vue (Planches vs Feuilletoir) -->
+    <!-- Sélecteur de vue (Grille vs Liste) -->
     <div class="flex flex-col items-start sm:items-end gap-1">
-      <span class="text-[10px] font-mono text-riso-muted uppercase">DISPOSITION VISUELLE</span>
+      <span class="text-[10px] font-mono text-riso-muted uppercase">AFFICHAGE</span>
       <div class="flex border border-riso-ink p-0.5 bg-riso-sand/40 select-none">
         <button
           type="button"
@@ -29,13 +29,13 @@
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
           (click)="manager.setDisplayMode('grid')"
-          title="Planches-contacts"
+          title="Affichage en grille"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
             <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
           </svg>
-          <span>Planches</span>
+          <span>Grille</span>
         </button>
 
         <button
@@ -45,12 +45,12 @@
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
           (click)="manager.setDisplayMode('table')"
-          title="Feuilletoir de registre"
+          title="Affichage en liste"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
-          <span>Feuilletoir</span>
+          <span>Liste</span>
         </button>
       </div>
     </div>
@@ -70,7 +70,7 @@
         (click)="manager.setTab('owned')"
       >
         <i class="fa-solid fa-box-archive text-xs"></i>
-        <span>Copie Physique / 4K</span>
+        <span>Possédés</span>
         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'owned' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
           {{ manager.vm().ownedCount }}
         </span>
@@ -85,7 +85,7 @@
         (click)="manager.setTab('watchlist')"
       >
         <i class="fa-solid fa-eye text-xs"></i>
-        <span>À Voir (Watchlist)</span>
+        <span>À voir</span>
         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'watchlist' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
           {{ manager.vm().watchlistCount }}
         </span>
@@ -100,7 +100,7 @@
         (click)="manager.setTab('all')"
       >
         <i class="fa-solid fa-layer-group text-xs"></i>
-        <span>Tout le Corpus</span>
+        <span>Tous</span>
         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" [class]="manager.vm().activeTab === 'all' ? 'bg-white text-riso-rust' : 'bg-riso-sand text-riso-ink'">
           {{ manager.vm().totalMoviesCount }}
         </span>
@@ -290,7 +290,7 @@
         }
         @if (!item.isOwned && !item.isWatched) {
           <span class="px-2 py-0.5 text-[9px] font-mono uppercase text-riso-muted border border-riso-ink/30 bg-riso-sand/30">
-            SOUHAIT
+            À VOIR
           </span>
         }
       }
@@ -387,7 +387,7 @@
       [columns]="columns"
       [cardTpl]="mobileCard"
       [actionsTpl]="desktopActions"
-      emptyMessage="Aucune notice ne correspond aux filtres appliqués."
+      emptyMessage="Aucun titre ne correspond aux filtres appliqués."
       (sortChange)="manager.toggleSort($event)"
     />
   } @else {

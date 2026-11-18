@@ -2,7 +2,7 @@
 
   <!-- 1. TUILE SCORE LINOTYPE -->
   <div class="col-span-2 sm:col-span-1 sm:row-span-2 flex flex-col items-center justify-center gap-1 bg-riso-paper border border-riso-ink p-3 shadow-line-art-sm text-center">
-    <span class="text-[9px] font-mono uppercase text-riso-muted">ÉVALUATION REGISTRE</span>
+    <span class="text-[9px] font-mono uppercase text-riso-muted">NOTE TMDB</span>
     <span class="text-3xl font-serifhead font-bold text-riso-rust leading-none">
       {{ movie().vote_average.toFixed(1) }}
     </span>
@@ -33,7 +33,7 @@
       : 'bg-riso-sand/60 border-riso-ink text-riso-ink hover:border-riso-rust'"
   >
     <div class="flex items-center justify-between w-full text-[9px] font-mono uppercase">
-      <span>CORPUS PHYSIQUE</span>
+      <span>POSSÉDÉ</span>
       <i [class]="meta()?.isOwned ? 'fa-solid fa-check' : 'fa-solid fa-plus'"></i>
     </div>
     <span class="text-xs font-serifhead font-bold mt-1 truncate">

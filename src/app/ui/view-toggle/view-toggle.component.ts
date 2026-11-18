@@ -21,7 +21,7 @@ export type ViewMode = 'grid' | 'table';
           [class]="mode() === 'grid'
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
-          title="Affichage en planches-contacts 35mm"
+          title="Affichage en grille"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
@@ -37,7 +37,7 @@ export type ViewMode = 'grid' | 'table';
           [class]="mode() === 'table'
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
-          title="Affichage en feuilletoir registre"
+          title="Affichage en liste"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
@@ -51,8 +51,8 @@ export type ViewMode = 'grid' | 'table';
 export class ViewToggleComponent {
   readonly mode = input<ViewMode>('grid');
   readonly label = input<string>('DISPOSITION VISUELLE');
-  readonly gridLabel = input<string>('Planches');
-  readonly tableLabel = input<string>('Feuilletoir');
+  readonly gridLabel = input<string>('Grille');
+  readonly tableLabel = input<string>('Liste');
 
   readonly modeChange = output<ViewMode>();
 }

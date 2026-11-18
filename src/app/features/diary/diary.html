@@ -10,18 +10,18 @@
   >
     <div class="space-y-1">
       <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">
-        ÉPHÉMÉRIDE CINÉPHILE · CAHIER DES PROJECTIONS
+        HISTORIQUE
       </span>
       <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
-        Le Journal de Visionnage
+        Journal de visionnage
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay">
-        Chronologie de vos séances en salle ou à domicile, critiques personnelles et répliques marquantes.
+        Historique de vos visionnages, notes et commentaires personnels.
       </p>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto lg:shrink-0">
-      <ui-badge variant="cartouche" topText="SÉANCES">
+      <ui-badge variant="cartouche" topText="VISIONNAGES">
         {{ manager.vm().stats.filteredLogs }}
       </ui-badge>
       <ui-badge variant="cartouche" topText="FILMS UNIQUES">
@@ -48,7 +48,7 @@
     >
       <!-- Bandeau Pellicule 35mm des 12 mois -->
       <ui-film-timeline
-        [title]="'PELLICULE ANNUELLE · ' + manager.vm().timelineYear"
+        [title]="'ACTIVITÉ · ' + manager.vm().timelineYear"
         [total]="12"
         [labels]="manager.monthLabels"
         [counterLabel]="manager.vm().timelineCounterLabel"
@@ -149,10 +149,10 @@
       </div>
       <div class="space-y-1.5">
         <h2 class="font-serifhead font-bold text-2xl text-riso-ink">
-          Votre éphéméride est encore vierge
+          Aucun visionnage enregistré
         </h2>
         <p class="text-sm font-editorial italic text-riso-muted max-w-lg mx-auto">
-          Ouvrez la fiche d'un film depuis le catalogue ou votre bibliothèque et cliquez sur « Consigner un visionnage » pour inaugurer votre journal.
+          Ouvrez la fiche d'un film depuis le catalogue ou votre bibliothèque et cliquez sur « Consigner un visionnage » pour l'ajouter à votre journal.
         </p>
       </div>
       <div class="flex flex-wrap justify-center gap-3 pt-2">
@@ -171,10 +171,10 @@
       class="bg-riso-sand/40 border border-dashed border-riso-ink/50 p-10 text-center space-y-3"
     >
       <p class="font-serifhead font-bold text-lg text-riso-ink">
-        Aucune séance ne correspond à vos critères
+        Aucun visionnage ne correspond à vos critères
       </p>
       <p class="text-xs font-editorial italic text-riso-muted">
-        Essayez de modifier la recherche, le mois sur la pellicule 35mm ou le contexte.
+        Essayez de modifier la recherche, le mois ou le contexte.
       </p>
       <ui-button variant="secondary" (clicked)="manager.resetFilters()">
         Effacer tous les filtres
@@ -191,12 +191,9 @@
                 {{ group.label }}
               </span>
               <span class="text-[11px] font-mono text-riso-muted uppercase">
-                {{ group.entries.length }} {{ group.entries.length > 1 ? 'PROJECTIONS' : 'PROJECTION' }}
+                {{ group.entries.length }} {{ group.entries.length > 1 ? 'VISIONNAGES' : 'VISIONNAGE' }}
               </span>
             </div>
-            <span class="hidden sm:inline text-[10px] font-mono text-riso-rust tracking-widest">
-              FEUILLET {{ group.key }}
-            </span>
           </div>
 
           <!-- Fiches / Coupures de presse du mois -->
@@ -270,7 +267,7 @@
                           </ui-badge>
                         } @else {
                           <ui-badge variant="tag" status="watchlist">
-                            1RE PROJECTION
+                            1ER VISIONNAGE
                           </ui-badge>
                         }
 
@@ -339,8 +336,8 @@
 <!-- Modal confirmation suppression -->
 <ui-modal
   [open]="manager.logPendingDelete() !== null"
-  title="Retirer cette projection ?"
-  subtitle="SUPPRESSION D'ARCHIVE"
+  title="Supprimer ce visionnage ?"
+  subtitle="CONFIRMATION"
   maxWidth="sm"
   (closed)="manager.cancelDelete()"
 >

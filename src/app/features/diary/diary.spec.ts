@@ -80,7 +80,7 @@ describe('DiaryComponent', () => {
   it('should render monthly grouped diary entries with Gazette styling', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component).toBeTruthy();
-    expect(el.textContent).toContain('Le Journal de Visionnage');
+    expect(el.textContent).toContain('Journal de visionnage');
     expect(el.querySelectorAll('[data-testid="diary-month-group"]').length).toBe(1);
     expect(el.querySelectorAll('[data-testid="diary-entry-card"]').length).toBe(1);
     expect(el.textContent).toContain('Psychose');
@@ -96,6 +96,6 @@ describe('DiaryComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Votre éphéméride est encore vierge');
+    expect(el.textContent).toContain('Aucun visionnage enregistré');
   });
 });
