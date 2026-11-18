@@ -61,7 +61,7 @@ export class AuthComponent {
     }
     switch (ui.title) {
       case 'Enter email':
-        return 'Identification du registre';
+        return 'Connexion';
       case 'Enter OTP':
         return 'Code de vérification';
       case 'Confirm Logout':

@@ -92,7 +92,7 @@
         <!-- Indication de saisie minimale -->
         @if (query().trim().length === 1) {
           <div appMotionEnter variant="fade" class="py-2.5 px-3 text-center text-xs font-mono text-riso-clay italic bg-riso-sand/40 border border-dotted border-riso-ink/20">
-            ℹ Saisissez au moins 2 caractères pour interroger le registre...
+            ℹ Saisissez au moins 2 caractères pour rechercher...
           </div>
         }
 
@@ -149,7 +149,7 @@
                       {{ movieResults().length }}
                     </span>
                   </span>
-                  <span>REGISTRE TMDB</span>
+                  <span>TMDB</span>
                 </div>
 
                 <div
@@ -182,7 +182,7 @@
                             {{ movie.title }}
                           </h4>
                           <p class="text-xs font-editorial italic text-riso-clay truncate">
-                            {{ movie.overview || 'Notice au registre TMDB' }}
+                            {{ movie.overview || 'Film TMDB' }}
                           </p>
                         </div>
                       </div>
@@ -205,7 +205,7 @@
                       {{ tvResults().length }}
                     </span>
                   </span>
-                  <span>REGISTRE TMDB</span>
+                  <span>TMDB</span>
                 </div>
 
                 <div
@@ -240,7 +240,7 @@
                             {{ show.name }}
                           </h4>
                           <p class="text-xs font-editorial italic text-riso-clay truncate">
-                            {{ show.overview || 'Notice série au registre TMDB' }}
+                            {{ show.overview || 'Série TMDB' }}
                           </p>
                         </div>
                       </div>
@@ -322,7 +322,7 @@
               Aucune notice ne correspond à « {{ debouncedQuery() }} »
             </p>
             <p class="font-editorial italic text-xs text-riso-muted">
-              Vérifiez l'orthographe du titre ou du nom de l'artiste au registre.
+              Vérifiez l'orthographe du titre ou du nom recherché.
             </p>
           </div>
         }
@@ -331,7 +331,7 @@
         @if (!query()) {
           <div appMotionEnter variant="fade" class="py-6 px-4 text-center select-none space-y-1.5">
             <div class="text-xs font-mono text-riso-muted">
-              Tirages du registre international TMDB
+              Résultats TMDB
             </div>
             <p class="text-xs font-editorial italic text-riso-clay">
               Saisissez un titre d'œuvre ou un nom d'acteur pour feuilleter les fiches techniques.

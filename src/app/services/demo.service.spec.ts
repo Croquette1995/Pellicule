@@ -108,9 +108,9 @@ describe('DemoService', () => {
     expect(mockAuth.syncDemoState).toHaveBeenCalledWith('push');
     expect(service.isDemoActive()).toBe(true);
     expect(mockToast.show).toHaveBeenCalledWith(
-      'Édition Démo activée',
+      'Mode démo activé',
       expect.any(String),
-      'ÉDITION DÉMO',
+      'MODE DÉMO',
       'success'
     );
   });
@@ -147,7 +147,7 @@ describe('DemoService', () => {
     expect(mockToast.show).toHaveBeenCalledWith(
       'Archive démo réinitialisée',
       expect.any(String),
-      'ÉDITION DÉMO',
+      'MODE DÉMO',
       'success'
     );
   });

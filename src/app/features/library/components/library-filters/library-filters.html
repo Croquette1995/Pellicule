@@ -10,7 +10,7 @@
     <input
       type="text"
       class="w-full bg-riso-sand/70 border border-riso-ink pl-10 pr-10 py-2.5 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust focus:bg-riso-paper transition shadow-line-art-sm"
-      placeholder="Rechercher dans le registre de la collection..."
+      placeholder="Rechercher dans la bibliothèque..."
       [value]="searchTerm()"
       (input)="searchChange.emit($any($event.target).value)"
     />
@@ -112,7 +112,7 @@
           <!-- En-tête Tiroir -->
           <div class="flex items-center justify-between border-b-2 border-riso-ink pb-3">
             <div>
-              <span class="text-[9px] font-mono text-riso-muted uppercase">CRITÈRES DU REGISTRE</span>
+              <span class="text-[9px] font-mono text-riso-muted uppercase">FILTRES ACTIFS</span>
               <h3 class="font-serifhead font-bold text-xl uppercase">Filtres</h3>
             </div>
             <div class="flex items-center gap-3">

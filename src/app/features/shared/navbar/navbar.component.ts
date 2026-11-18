@@ -76,7 +76,7 @@ export class NavbarComponent {
     if (syncing) {
       return {
         label: 'Synchro...',
-        title: 'Synchronisation avec le registre cloud en cours',
+        title: 'Synchronisation cloud en cours',
         pillClass: 'border-riso-rust/60 bg-riso-rust/15 text-riso-clay',
         dotClass: 'bg-riso-rust animate-pulse',
       };
@@ -102,7 +102,7 @@ export class NavbarComponent {
 
     if (!loggedIn) {
       return {
-        label: 'Archive locale',
+        label: 'Mode local',
         title: 'Mode local — connectez-vous pour synchroniser vos données',
         pillClass: 'border-riso-ink/40 bg-riso-sand/70 text-riso-muted',
         dotClass: 'bg-riso-muted',
@@ -112,7 +112,7 @@ export class NavbarComponent {
     if (status === 'connected') {
       return {
         label: 'Synchronisé',
-        title: 'Registre connecté et synchronisé',
+        title: 'Connecté et synchronisé',
         pillClass: 'border-emerald-800/50 bg-emerald-900/10 text-emerald-900',
         dotClass: 'bg-emerald-700',
       };

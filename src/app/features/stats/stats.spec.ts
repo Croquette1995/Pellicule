@@ -120,7 +120,7 @@ describe('StatsComponent', () => {
   it('should render Gazette statistics, SVG decades chart, top genres and exigence section', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component).toBeTruthy();
-    expect(el.textContent).toContain('L’Observatoire du Registre');
+    expect(el.textContent).toContain('Statistiques');
     expect(el.querySelector('[data-testid="stat-card-owned"]')?.textContent).toContain('3');
     expect(el.querySelector('[data-testid="stat-card-watched"]')?.textContent).toContain('2');
     expect(el.querySelector('[data-testid="stat-card-completion"]')?.textContent).toContain('67%');

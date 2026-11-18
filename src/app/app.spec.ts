@@ -109,7 +109,7 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const banner = compiled.querySelector('[data-testid="demo-banner"]');
     expect(banner).toBeTruthy();
-    expect(banner?.textContent).toContain('ÉDITION DÉMO');
+    expect(banner?.textContent).toContain('MODE DÉMO');
   });
 
   it('should hide bottom dock and keep desktop main padding in Web mode', async () => {

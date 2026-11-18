@@ -5,12 +5,12 @@
   <!-- ============================================== -->
   <div appMotionEnter variant="slide-down" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-riso-ink pb-6">
     <div>
-      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">FEUILLETONS & ARCHIVES TÉLÉVISUELLES</span>
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">CATALOGUE</span>
       <h1 class="text-3xl sm:text-4xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
-        Catalogue des Séries
+        Séries TV
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay mt-1">
-        Explorez les séries du registre TMDB, archivez vos coffrets et suivez votre progression épisode par épisode.
+        Recherchez des séries sur TMDB et suivez votre progression épisode par épisode.
       </p>
     </div>
 
@@ -25,7 +25,7 @@
         (click)="manager.setViewMode('grid')"
       >
         <i class="fa-solid fa-grip text-xs"></i>
-        <span>Planches</span>
+        <span>Grille</span>
       </button>
 
       <button
@@ -37,7 +37,7 @@
         (click)="manager.setViewMode('row')"
       >
         <i class="fa-solid fa-list text-xs"></i>
-        <span>Fiches</span>
+        <span>Liste</span>
       </button>
     </div>
   </div>
@@ -56,7 +56,7 @@
       <input
         type="text"
         class="w-full bg-riso-sand/70 border border-riso-ink pl-10 pr-12 py-3 text-xs sm:text-sm font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust focus:bg-riso-paper transition shadow-line-art-sm"
-        placeholder="Rechercher une série TV au registre TMDB..."
+        placeholder="Rechercher une série sur TMDB..."
         [value]="manager.vm().query"
         (input)="manager.setQuery($any($event.target).value)"
       />
@@ -75,7 +75,7 @@
 
     @if (manager.vm().query.trim().length === 1) {
       <p class="text-[11px] font-mono text-riso-clay">
-        ℹ Veuillez saisir encore 1 caractère pour interroger le registre des séries...
+        ℹ Veuillez saisir encore 1 caractère pour rechercher...
       </p>
     }
   </div>
@@ -88,11 +88,11 @@
       <svg class="w-8 h-8 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
       </svg>
-      <span class="text-xs font-mono uppercase tracking-wider">Dépouillement des feuilletons en cours...</span>
+      <span class="text-xs font-mono uppercase tracking-wider">Chargement des séries...</span>
     </div>
   } @else if (manager.vm().hasError) {
     <div class="p-4 bg-red-900/10 border border-red-900/40 text-red-900 text-xs font-mono flex items-center justify-between">
-      <span>Impossible de charger les séries depuis le registre TMDB.</span>
+      <span>Impossible de charger les séries depuis TMDB.</span>
       <button type="button" class="underline font-bold cursor-pointer" (click)="manager.retry()">Réessayer</button>
     </div>
   } @else {

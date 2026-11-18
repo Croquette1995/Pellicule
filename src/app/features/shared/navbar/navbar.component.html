@@ -17,11 +17,7 @@
     <div class="min-w-0">
       <a routerLink="/" class="text-sm font-serifhead font-bold tracking-wide text-riso-ink flex items-center gap-2">
         <span class="truncate">PELLICULE</span>
-        <span class="text-[10px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30 shrink-0 hidden sm:inline-block">
-          Line-Art
-        </span>
       </a>
-      <p class="text-[11px] font-mono text-riso-muted hidden xl:block">Revue critique, tirages physiques & registre</p>
     </div>
   </div>
 
@@ -72,7 +68,7 @@
         routerLinkActive="bg-riso-rust text-white shadow-line-art-sm font-bold"
         class="px-2.5 xl:px-3.5 py-1.5 text-xs font-mono transition-all text-riso-ink/70 hover:text-riso-ink hover:bg-riso-paper flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        <span>Observatoire</span>
+        <span>Statistiques</span>
       </a>
     </nav>
   }
@@ -127,13 +123,13 @@
       >
         <div class="px-3 py-2 border-b border-riso-ink/20 space-y-0.5">
           <div class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">
-            COMPTE ARCHIVE
+            COMPTE
           </div>
           <div
             class="text-xs font-mono font-bold text-riso-ink truncate"
-            [title]="auth.userEmail() || 'Archive locale'"
+            [title]="auth.userEmail() || 'Bibliothèque locale'"
           >
-            {{ auth.userEmail() || 'Archive locale' }}
+            {{ auth.userEmail() || 'Bibliothèque locale' }}
           </div>
           <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted pt-0.5">
             <span class="w-1.5 h-1.5 rounded-full shrink-0" [class]="syncIndicator().dotClass"></span>

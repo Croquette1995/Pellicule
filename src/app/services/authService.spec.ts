@@ -231,7 +231,7 @@ describe('AuthService', () => {
     await service.forceSync();
     expect(mockCloud.sync).toHaveBeenCalledWith({ purpose: 'pull', wait: true });
     expect(mockToast.show).toHaveBeenCalledWith(
-      'Registre synchronisé',
+      'Bibliothèque synchronisée',
       'Vos archives locales et distantes sont à jour.',
       'SYNCHRONISATION',
       'success'

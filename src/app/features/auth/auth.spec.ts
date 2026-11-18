@@ -54,7 +54,7 @@ describe('AuthComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain("SAUF-CONDUIT D'ARCHIVAGE");
-    expect(el.textContent).toContain('Identification du registre');
+    expect(el.textContent).toContain('Connexion');
 
     const input = el.querySelector('ui-input input') as HTMLInputElement;
     expect(input).toBeTruthy();

@@ -10,13 +10,13 @@
   >
     <div class="space-y-1.5">
       <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">
-        GAZETTE STATISTIQUE · BILAN CINÉPHILE
+        STATISTIQUES
       </span>
       <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
-        L’Observatoire du Registre
+        Statistiques
       </h1>
       <p class="text-xs font-editorial italic text-riso-clay">
-        Synthèse analytique de votre cinémathèque : décennies fondatrices, genres dominants et indice d’exigence critique.
+        Aperçu de votre bibliothèque : répartition par décennie, genres principaux et comparaison de vos notes.
       </p>
     </div>
 
@@ -32,7 +32,7 @@
           [active]="manager.vm().period === 'all'"
           (clicked)="manager.setPeriod('all')"
         >
-          Tout le registre
+          Tout
         </ui-chip>
         <ui-chip
           variant="filter"
@@ -62,13 +62,13 @@
 
       <div class="space-y-2 max-w-xl mx-auto">
         <span class="inline-block px-2.5 py-0.5 border border-riso-ink/40 bg-riso-sand text-[10px] font-mono uppercase tracking-widest text-riso-clay">
-          CORPUS INSUFFISANT · {{ manager.vm().totalMoviesInDb }} / {{ manager.vm().minMoviesRequired }} FILMS
+          DONNÉES INSUFFISANTES · {{ manager.vm().totalMoviesInDb }} / {{ manager.vm().minMoviesRequired }} FILMS
         </span>
         <h2 class="font-serifhead font-bold text-2xl sm:text-3xl text-riso-ink">
-          L’Observatoire attend vos premiers tirages
+          Pas encore assez de films
         </h2>
         <p class="text-sm font-editorial italic text-riso-muted leading-relaxed">
-          Ajoutez au moins {{ manager.vm().minMoviesRequired }} films à votre registre (ou activez l’Édition Démo en un clic) pour révéler la répartition par décennie, vos genres fétiches et votre indice d’exigence cinéphile.
+          Ajoutez au moins {{ manager.vm().minMoviesRequired }} films à votre bibliothèque (ou activez le mode démo) pour afficher vos statistiques.
         </p>
       </div>
 
@@ -106,7 +106,7 @@
         Aucun film n’a été ajouté ou consigné au journal durant l’année {{ manager.vm().referenceYear }}.
       </p>
       <ui-button variant="secondary" (clicked)="manager.setPeriod('all')">
-        Revenir à tout le registre
+        Afficher toute la période
       </ui-button>
     </section>
   } @else {
@@ -128,7 +128,7 @@
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
-            EN RAYON
+            POSSÉDÉS
           </span>
           <i class="fa-solid fa-box-archive text-xs text-riso-rust"></i>
         </div>
@@ -149,7 +149,7 @@
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
-            VISIONNÉS
+            VUS
           </span>
           <i class="fa-solid fa-eye text-xs text-riso-rust"></i>
         </div>
@@ -200,7 +200,7 @@
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
-            TEMPS DE PROJECTION
+            TEMPS TOTAL
           </span>
           <i class="fa-solid fa-clock text-xs text-riso-rust"></i>
         </div>
@@ -249,7 +249,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-riso-ink/20 pb-3">
           <div>
             <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
-              PLANCHE I · CHRONOLOGIE
+              CHRONOLOGIE
             </span>
             <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink">
               Répartition par décennie
@@ -257,7 +257,7 @@
           </div>
 
           @if (peakDecade(); as peak) {
-            <ui-badge variant="cartouche" topText="ÂGE D'OR">
+            <ui-badge variant="cartouche" topText="PIC">
               {{ peak.label }} · {{ peak.count }} {{ peak.count > 1 ? 'films' : 'film' }}
             </ui-badge>
           }
@@ -386,7 +386,7 @@
       >
         <div class="border-b border-riso-ink/20 pb-3">
           <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
-            PLANCHE II · TAXONOMIE
+            GENRES
           </span>
           <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink">
             Genres dominants
@@ -440,10 +440,10 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-riso-ink/20 pb-4">
         <div>
           <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
-            PLANCHE III · ÉTALONNAGE CRITIQUE
+            ÉVALUATIONS
           </span>
           <h2 class="text-2xl font-serifhead font-bold text-riso-ink">
-            Indice d’exigence cinéphile
+            Comparaison des notes
           </h2>
           <p class="text-xs font-editorial italic text-riso-muted">
             Comparaison de vos évaluations personnelles face au consensus TMDB sur {{ vm.exigence.ratedCount }} {{ vm.exigence.ratedCount > 1 ? 'films notés' : 'film noté' }}.
@@ -452,7 +452,7 @@
 
         <div class="stamp-seal inline-block px-3.5 py-1.5 bg-riso-sand/80 text-center shrink-0">
           <div class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">
-            VERDICT ÉDITORIAL
+            PROFIL
           </div>
           <div class="text-xs font-serifhead font-bold text-riso-ink">
             {{ vm.exigence.verdictLabel }}
@@ -540,7 +540,7 @@
           <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
-                PALMARÈS PERSONNEL · TOP {{ vm.exigence.topRatedMovies.length }}
+                MIEUX NOTÉS · TOP {{ vm.exigence.topRatedMovies.length }}
               </span>
               <span class="text-[10px] font-mono text-riso-rust">
                 CLIQUEZ POUR OUVRIR LA FICHE

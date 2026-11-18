@@ -6,7 +6,7 @@
         Les Parutions Populaires
       </h2>
       <span class="text-[9px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30 shrink-0">
-        TENDANCE REGISTRE
+        TENDANCES
       </span>
     </div>
     <span class="text-[10px] font-mono text-riso-muted hidden sm:inline">DÉFILER LATÉRALEMENT →</span>
@@ -25,7 +25,7 @@
 
   @if (resource().error()) {
     <div class="p-3 bg-red-900/10 border border-red-900/40 text-red-900 text-xs font-mono flex items-center justify-between">
-      <span>Impossible de charger les films depuis le registre TMDB.</span>
+      <span>Impossible de charger les films depuis TMDB.</span>
       <button class="underline hover:text-red-950 font-bold" (click)="resource().reload()">Réessayer</button>
     </div>
   }
