@@ -8,18 +8,71 @@ import { vi } from 'vitest';
 import { MovieService } from './movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../repositories/movie.repository';
+import { MovieDetails } from '@models/movie';
+import { UserMetadata } from '@models/entities/user-metadata';
 
 describe('MovieService', () => {
   let service: MovieService;
+  let mockTmdbApi: {
+    getMoviePopular: ReturnType<typeof vi.fn>;
+    getMovieNowPlaying: ReturnType<typeof vi.fn>;
+    getGenres: ReturnType<typeof vi.fn>;
+    getMovieCredits: ReturnType<typeof vi.fn>;
+    searchMovies: ReturnType<typeof vi.fn>;
+    getMovieDetails: ReturnType<typeof vi.fn>;
+    getMovieVideos: ReturnType<typeof vi.fn>;
+    getMovieRecommendations: ReturnType<typeof vi.fn>;
+    getMovieWatchProviders: ReturnType<typeof vi.fn>;
+    getPersonDetails: ReturnType<typeof vi.fn>;
+    getPosterUrl: ReturnType<typeof vi.fn>;
+  };
+  let mockMovieRepository: {
+    getMetadataByTmdbId$: ReturnType<typeof vi.fn>;
+    getMetadataByTmdbId: ReturnType<typeof vi.fn>;
+    getMovieByTmdbId: ReturnType<typeof vi.fn>;
+    upsertMovie: ReturnType<typeof vi.fn>;
+    upsertMetadata: ReturnType<typeof vi.fn>;
+    updateMetadata: ReturnType<typeof vi.fn>;
+    upsertGenres: ReturnType<typeof vi.fn>;
+  };
+
+  const sampleDetails: MovieDetails = {
+    adult: false,
+    backdrop_path: null,
+    belongs_to_collection: null,
+    budget: 0,
+    genre_ids: [18],
+    genres: [{ id: 18, name: 'Drame' }],
+    homepage: null,
+    id: 550,
+    imdb_id: null,
+    original_language: 'en',
+    original_title: 'Fight Club',
+    overview: 'Synopsis',
+    popularity: 10,
+    poster_path: '/poster.jpg',
+    production_companies: [],
+    production_countries: [],
+    release_date: '1999-10-15',
+    revenue: 0,
+    runtime: 139,
+    spoken_languages: [],
+    status: 'Released',
+    tagline: null,
+    title: 'Fight Club',
+    video: false,
+    vote_average: 8.4,
+    vote_count: 1000,
+  };
 
   beforeEach(() => {
-    const mockTmdbApi = {
+    mockTmdbApi = {
       getMoviePopular: vi.fn().mockReturnValue(of({ results: [] })),
       getMovieNowPlaying: vi.fn().mockReturnValue(of({ results: [] })),
       getGenres: vi.fn().mockReturnValue(of({ genres: [] })),
       getMovieCredits: vi.fn().mockReturnValue(of({ cast: [], crew: [] })),
       searchMovies: vi.fn().mockReturnValue(of({ results: [] })),
-      getMovieDetails: vi.fn().mockReturnValue(of(null)),
+      getMovieDetails: vi.fn().mockReturnValue(of(sampleDetails)),
       getMovieVideos: vi.fn().mockReturnValue(of({ results: [] })),
       getMovieRecommendations: vi.fn().mockReturnValue(of({ results: [] })),
       getMovieWatchProviders: vi.fn().mockReturnValue(of({ results: {} })),
@@ -27,7 +80,7 @@ describe('MovieService', () => {
       getPosterUrl: vi.fn().mockReturnValue(null),
     };
 
-    const mockMovieRepository = {
+    mockMovieRepository = {
       getMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
       getMetadataByTmdbId: vi.fn().mockResolvedValue(undefined),
       getMovieByTmdbId: vi.fn().mockResolvedValue(undefined),
@@ -51,5 +104,81 @@ describe('MovieService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('toggleWatched', () => {
+    it('should create metadata with isWatched: true and isOwned: false when movie has no metadata', async () => {
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue(undefined);
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(undefined);
+
+      await service.toggleWatched(550);
+
+      expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledWith(550);
+      expect(mockMovieRepository.upsertMovie).toHaveBeenCalledWith(
+        expect.objectContaining({ tmdbId: 550, title: 'Fight Club', genreIds: [18] })
+      );
+      expect(mockMovieRepository.upsertMetadata).toHaveBeenCalledWith({
+        tmdbId: 550,
+        isOwned: false,
+        isWatched: true,
+        personalRating: null,
+        addedAt: expect.any(Date),
+      });
+      expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
+    });
+
+    it('should toggle isWatched to false when movie is already watched', async () => {
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: false,
+        isWatched: true,
+        personalRating: null,
+        addedAt: new Date(),
+      };
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.toggleWatched(550);
+
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, { isWatched: false });
+      expect(mockMovieRepository.upsertMetadata).not.toHaveBeenCalled();
+    });
+
+    it('should toggle isWatched to true when existing metadata has isWatched: false', async () => {
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: false,
+        personalRating: null,
+        addedAt: new Date(),
+      };
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.toggleWatched(550);
+
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, { isWatched: true });
+      expect(mockMovieRepository.upsertMetadata).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleOwned', () => {
+    it('should create metadata with isOwned: true and isWatched: false when movie has no metadata', async () => {
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(undefined);
+
+      await service.toggleOwned(550);
+
+      expect(mockMovieRepository.upsertMetadata).toHaveBeenCalledWith({
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: false,
+        personalRating: null,
+        addedAt: expect.any(Date),
+      });
+      expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
+    });
   });
 });

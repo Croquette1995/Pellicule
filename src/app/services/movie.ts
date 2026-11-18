@@ -164,7 +164,7 @@ export class MovieService {
       await this.repo.updateMetadata(tmdbId, { isWatched: !meta.isWatched });
     } else {
       await this.repo.upsertMetadata({
-        tmdbId, isOwned: false, isWatched: false,
+        tmdbId, isOwned: false, isWatched: true,
         personalRating: null, addedAt: new Date()
       });
     }
