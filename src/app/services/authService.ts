@@ -6,6 +6,7 @@ import { DXCUserInteraction, SyncState, UserLogin } from 'dexie-cloud-addon';
 import { from, fromEvent } from 'rxjs';
 
 export type AppSyncStatus = SyncState['status'] | 'initial';
+export const DEMO_USER_EMAIL = 'demo@demo.local';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -38,6 +39,9 @@ export class AuthService {
 
   readonly isLoggedIn = computed(() => Boolean(this.currentUser()?.isLoggedIn));
   readonly userEmail = computed(() => this.currentUser()?.email ?? null);
+  readonly isDemoUser = computed(
+    () => this.isLoggedIn() && this.userEmail() === DEMO_USER_EMAIL
+  );
 
   readonly licenseStatus = computed<'ok' | 'expired' | 'deactivated'>(
     () => this.syncState()?.license ?? this.currentUser()?.license?.status ?? 'ok'
@@ -155,6 +159,58 @@ export class AuthService {
     }
   }
 
+  async loginAsDemo(): Promise<boolean> {
+    if (this.isLoggedIn() && !this.isDemoUser()) {
+      this.toast.show(
+        'Session personnelle active',
+        'Déconnectez-vous de votre compte avant de lancer le mode démo.',
+        'MODE DÉMO',
+        'info'
+      );
+      return false;
+    }
+
+    if (this.isDemoUser()) {
+      return true;
+    }
+
+    try {
+      await this.db.cloud.login({
+        grant_type: 'demo',
+        email: DEMO_USER_EMAIL,
+      });
+      if (typeof this.db.open === 'function' && !this.db.isOpen?.()) {
+        await this.db.open();
+      }
+      await this.db.cloud.sync({ purpose: 'pull', wait: true });
+      this.markNetworkHealthy();
+      return this.isDemoUser();
+    } catch (e: unknown) {
+      if (!this.isUserAbort(e)) {
+        console.error('demo login error:', e);
+        this.toast.show(
+          'Échec du mode démo',
+          this.extractErrorMessage(e, 'Impossible de connecter le compte démo Dexie Cloud.'),
+          'MODE DÉMO',
+          'error'
+        );
+      }
+      return false;
+    }
+  }
+
+  async syncDemoState(purpose: 'push' | 'pull' = 'push'): Promise<void> {
+    if (!this.isDemoUser()) {
+      return;
+    }
+    try {
+      await this.db.cloud.sync({ purpose, wait: true });
+      this.markNetworkHealthy();
+    } catch (e: unknown) {
+      console.warn('demo sync warning:', e);
+    }
+  }
+
   async forceSync(): Promise<void> {
     if (!this.isLoggedIn()) {
       this.toast.show(
@@ -195,9 +251,13 @@ export class AuthService {
     }
   }
 
-  async logout(): Promise<void> {
+  async logout(options?: { force?: boolean }): Promise<void> {
     try {
-      await this.db.cloud.logout();
+      if (options?.force) {
+        await this.db.cloud.logout({ force: true });
+      } else {
+        await this.db.cloud.logout();
+      }
       this.toast.show(
         'Session fermée',
         "Vous consultez désormais l'archive locale.",

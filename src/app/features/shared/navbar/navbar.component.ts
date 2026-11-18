@@ -14,6 +14,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '@services/authService';
 import { AppDb } from '@services/database-service';
+import { DemoService } from '@services/demo.service';
 import { liveQuery } from 'dexie';
 import { filter } from 'rxjs';
 import { AuthComponent } from '../../auth/auth';
@@ -36,6 +37,7 @@ export interface SyncIndicatorView {
 export class NavbarComponent {
   private readonly dbService = inject(AppDb);
   protected readonly auth = inject(AuthService);
+  protected readonly demo = inject(DemoService);
   private readonly router = inject(Router);
 
   private readonly userMenuContainer = viewChild<ElementRef<HTMLElement>>('userMenuContainer');
@@ -167,5 +169,25 @@ export class NavbarComponent {
   onLogout(): void {
     this.isUserMenuOpen.set(false);
     void this.auth.logout();
+  }
+
+  onActivateDemo(): void {
+    this.isUserMenuOpen.set(false);
+    void this.demo.activateDemo();
+  }
+
+  onResetDemo(): void {
+    this.isUserMenuOpen.set(false);
+    void this.demo.resetDemo();
+  }
+
+  onSimulateDemoScan(): void {
+    this.isUserMenuOpen.set(false);
+    void this.demo.simulateLocalScan();
+  }
+
+  onExitDemo(): void {
+    this.isUserMenuOpen.set(false);
+    void this.demo.exitDemo();
   }
 }

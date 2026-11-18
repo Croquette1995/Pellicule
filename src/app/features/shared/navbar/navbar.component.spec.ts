@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AppSyncStatus, AuthService } from '@services/authService';
 import { AppDb } from '@services/database-service';
+import { DemoService } from '@services/demo.service';
 import { DXCUserInteraction } from 'dexie-cloud-addon';
 import { vi } from 'vitest';
 import { NavbarComponent } from './navbar.component';
@@ -35,6 +36,16 @@ describe('NavbarComponent', () => {
     cancel: ReturnType<typeof vi.fn>;
   };
 
+  let isDemoActiveSig: ReturnType<typeof signal<boolean>>;
+  let mockDemoService: {
+    isDemoActive: ReturnType<typeof signal<boolean>>;
+    isBusy: ReturnType<typeof signal<boolean>>;
+    activateDemo: ReturnType<typeof vi.fn>;
+    resetDemo: ReturnType<typeof vi.fn>;
+    simulateLocalScan: ReturnType<typeof vi.fn>;
+    exitDemo: ReturnType<typeof vi.fn>;
+  };
+
   beforeEach(async () => {
     isLoggedInSig = signal(false);
     userEmailSig = signal<string | null>(null);
@@ -43,6 +54,16 @@ describe('NavbarComponent', () => {
     lastSyncedAtSig = signal<Date | null>(null);
     syncErrorSig = signal<string | null>(null);
     licenseStatusSig = signal<'ok' | 'expired' | 'deactivated'>('ok');
+    isDemoActiveSig = signal(false);
+
+    mockDemoService = {
+      isDemoActive: isDemoActiveSig,
+      isBusy: signal(false),
+      activateDemo: vi.fn(),
+      resetDemo: vi.fn(),
+      simulateLocalScan: vi.fn(),
+      exitDemo: vi.fn(),
+    };
 
     mockAuthService = {
       ui: signal<DXCUserInteraction | undefined>(undefined),
@@ -70,6 +91,7 @@ describe('NavbarComponent', () => {
         provideRouter([{ path: 'films', component: NavbarComponent }]),
         { provide: AppDb, useValue: mockAppDb },
         { provide: AuthService, useValue: mockAuthService },
+        { provide: DemoService, useValue: mockDemoService },
       ],
     }).compileComponents();
 
@@ -179,5 +201,37 @@ describe('NavbarComponent', () => {
     await router.navigateByUrl('/films');
     fixture.detectChanges();
     expect(component.isUserMenuOpen()).toBe(false);
+  });
+
+  it('should expose 1-click demo activation when anonymous and demo controls when demo is active', () => {
+    component.toggleUserMenu();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const activateBtn = el.querySelector('[data-testid="demo-activate-button"]') as HTMLButtonElement;
+    expect(activateBtn).toBeTruthy();
+    activateBtn.click();
+    expect(mockDemoService.activateDemo).toHaveBeenCalled();
+
+    isLoggedInSig.set(true);
+    userEmailSig.set('demo@demo.local');
+    isDemoActiveSig.set(true);
+    component.toggleUserMenu();
+    fixture.detectChanges();
+
+    const scanBtn = el.querySelector('[data-testid="demo-scan-button"]') as HTMLButtonElement;
+    const resetBtn = el.querySelector('[data-testid="demo-reset-button"]') as HTMLButtonElement;
+    const exitBtn = el.querySelector('[data-testid="logout-button"]') as HTMLButtonElement;
+    expect(scanBtn).toBeTruthy();
+    expect(resetBtn).toBeTruthy();
+    expect(exitBtn.textContent).toContain('Quitter la démo');
+
+    scanBtn.click();
+    expect(mockDemoService.simulateLocalScan).toHaveBeenCalled();
+
+    component.toggleUserMenu();
+    fixture.detectChanges();
+    exitBtn.click();
+    expect(mockDemoService.exitDemo).toHaveBeenCalled();
   });
 });

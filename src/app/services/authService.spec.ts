@@ -4,7 +4,7 @@ import { ToastService } from '@services/toast.service';
 import { DXCUserInteraction, SyncState, UserLogin } from 'dexie-cloud-addon';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { vi } from 'vitest';
-import { AuthService } from './authService';
+import { AuthService, DEMO_USER_EMAIL } from './authService';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -272,5 +272,49 @@ describe('AuthService', () => {
     mockCloud.logout.mockRejectedValueOnce(new Error('User cancelled logout due to unsynced changes'));
     await service.logout();
     expect(mockToast.show).not.toHaveBeenCalled();
+  });
+
+  it('should support loginAsDemo with grant_type demo and block overwrite of personal session', async () => {
+    mockCloud.login.mockImplementationOnce(async () => {
+      currentUser$.next({
+        userId: DEMO_USER_EMAIL,
+        email: DEMO_USER_EMAIL,
+        claims: {},
+        lastLogin: new Date(),
+        isLoggedIn: true,
+      });
+    });
+
+    const ok = await service.loginAsDemo();
+    expect(ok).toBe(true);
+    expect(service.isDemoUser()).toBe(true);
+    expect(mockCloud.login).toHaveBeenCalledWith({
+      grant_type: 'demo',
+      email: DEMO_USER_EMAIL,
+    });
+    expect(mockCloud.sync).toHaveBeenCalledWith({ purpose: 'pull', wait: true });
+
+    await service.logout({ force: true });
+    expect(mockCloud.logout).toHaveBeenCalledWith({ force: true });
+
+    currentUser$.next({
+      userId: 'user-1',
+      email: 'cinephile@pellicule.fr',
+      claims: {},
+      lastLogin: new Date(),
+      isLoggedIn: true,
+    });
+    expect(service.isDemoUser()).toBe(false);
+
+    mockCloud.login.mockClear();
+    const blocked = await service.loginAsDemo();
+    expect(blocked).toBe(false);
+    expect(mockCloud.login).not.toHaveBeenCalled();
+    expect(mockToast.show).toHaveBeenCalledWith(
+      'Session personnelle active',
+      expect.any(String),
+      'MODE DÉMO',
+      'info'
+    );
   });
 });

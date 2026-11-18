@@ -114,17 +114,45 @@ export class MovieRepository {
     await this.db.unresolvedMovies.delete(id);
   }
 
-  // ============ WIPE ============
+  // ============ WIPE & ÉTAT ============
+
+  async isDatabaseEmpty(): Promise<boolean> {
+    const [moviesCount, metadataCount, tvCount, tvMetadataCount, unresolvedCount] =
+      await Promise.all([
+        this.db.movies.count(),
+        this.db.movieMetadata.count(),
+        this.db.tvShows.count(),
+        this.db.tvMetadata.count(),
+        this.db.unresolvedMovies.count(),
+      ]);
+    return (
+      moviesCount === 0 &&
+      metadataCount === 0 &&
+      tvCount === 0 &&
+      tvMetadataCount === 0 &&
+      unresolvedCount === 0
+    );
+  }
 
   async wipeAll(): Promise<void> {
-    await this.db.transaction('rw',
-      [this.db.movies, this.db.movieMetadata, this.db.unresolvedMovies, this.db.genres],
+    await this.db.transaction(
+      'rw',
+      [
+        this.db.movies,
+        this.db.movieMetadata,
+        this.db.unresolvedMovies,
+        this.db.genres,
+        this.db.tvShows,
+        this.db.tvMetadata,
+      ],
       async () => {
         await Promise.all([
           this.db.movies.clear(),
           this.db.movieMetadata.clear(),
           this.db.unresolvedMovies.clear(),
-          this.db.genres.clear()
+          this.db.genres.clear(),
+          this.db.tvShows.clear(),
+          this.db.tvMetadata.clear(),
         ]);
       }
     );

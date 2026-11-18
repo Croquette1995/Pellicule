@@ -152,7 +152,36 @@
           <i class="fa-solid fa-rotate text-[10px]" [class.animate-spin]="auth.isSyncing()"></i>
         </button>
 
-        @if (auth.isLoggedIn()) {
+        @if (demo.isDemoActive()) {
+          <div class="border-t border-riso-ink/10 pt-1 space-y-0.5">
+            <button
+              type="button"
+              data-testid="demo-scan-button"
+              (click)="onSimulateDemoScan()"
+              [disabled]="demo.isBusy()"
+              class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 transition cursor-pointer disabled:opacity-45"
+            >
+              Simuler un scan
+            </button>
+            <button
+              type="button"
+              data-testid="demo-reset-button"
+              (click)="onResetDemo()"
+              [disabled]="demo.isBusy()"
+              class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 transition cursor-pointer disabled:opacity-45"
+            >
+              Réinitialiser la démo
+            </button>
+          </div>
+          <button
+            type="button"
+            data-testid="logout-button"
+            (click)="onExitDemo()"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 text-riso-rust transition cursor-pointer border-t border-riso-ink/10 pt-2"
+          >
+            Quitter la démo
+          </button>
+        } @else if (auth.isLoggedIn()) {
           <button
             type="button"
             data-testid="logout-button"
@@ -164,9 +193,19 @@
         } @else {
           <button
             type="button"
+            data-testid="demo-activate-button"
+            (click)="onActivateDemo()"
+            [disabled]="demo.isBusy()"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono text-riso-clay hover:bg-riso-rust/10 font-bold transition cursor-pointer border-t border-riso-ink/10 pt-2 disabled:opacity-45 flex items-center justify-between"
+          >
+            <span>Essayer la Démo (1 clic)</span>
+            <i class="fa-solid fa-ticket text-[10px]"></i>
+          </button>
+          <button
+            type="button"
             data-testid="login-button"
             (click)="onLogin()"
-            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 font-bold transition cursor-pointer border-t border-riso-ink/10 pt-2"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 font-bold transition cursor-pointer"
           >
             Se connecter
           </button>

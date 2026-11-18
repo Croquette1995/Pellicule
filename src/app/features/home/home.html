@@ -5,6 +5,42 @@
     <app-search-bar class="w-full max-w-3xl" (isOpenChange)="searchBarOpen.set($event)" />
   </div>
 
+  <!-- Encart Mode Démo pour visiteurs / recruteurs -->
+  @if (showDemoCallout()) {
+    <section
+      data-testid="home-demo-callout"
+      class="bg-paper-grain line-art-border shadow-line-art p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+    >
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="stamp-seal inline-block px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-widest text-riso-rust bg-riso-sand">
+            AVIS AUX VISITEURS
+          </span>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-riso-muted">
+            Archive de démonstration Dexie Cloud
+          </span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-serifhead font-bold text-riso-ink">
+          Explorer Pellicule sans créer de compte ni scanner de disque
+        </h2>
+        <p class="text-xs sm:text-sm font-editorial text-riso-ink/80 max-w-2xl">
+          Chargez en un clic une cinémathèque complète (22 films cultes, 3 séries TV, notes personnelles,
+          films à identifier et simulation de scan local).
+        </p>
+      </div>
+
+      <ui-button
+        variant="ticket"
+        ticketNo="DÉMO"
+        data-testid="home-demo-button"
+        [disabled]="demo.isBusy()"
+        (clicked)="onStartDemo()"
+      >
+        <span>{{ demo.isBusy() ? 'Connexion...' : 'Essayer la Démo' }}</span>
+      </ui-button>
+    </section>
+  }
+
   <!-- Film à la une -->
   <app-featured-movie [movie]="featuredMovie()" />
 
