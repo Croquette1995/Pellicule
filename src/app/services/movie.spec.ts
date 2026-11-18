@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -7,6 +8,7 @@ import { vi } from 'vitest';
 
 import { MovieService } from './movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
+import { TmdbConfigService } from '@services/api/tmdb-config.service';
 import { MovieRepository } from '../repositories/movie.repository';
 import { WatchLogRepository } from '../repositories/watch-log.repository';
 import { ToastService } from '@services/toast.service';
@@ -33,11 +35,14 @@ describe('MovieService', () => {
     getMetadataByTmdbId$: ReturnType<typeof vi.fn>;
     getMetadataByTmdbId: ReturnType<typeof vi.fn>;
     getMovieByTmdbId: ReturnType<typeof vi.fn>;
+    getAllMovies: ReturnType<typeof vi.fn>;
     upsertMovie: ReturnType<typeof vi.fn>;
+    updateMovie: ReturnType<typeof vi.fn>;
     upsertMetadata: ReturnType<typeof vi.fn>;
     updateMetadata: ReturnType<typeof vi.fn>;
     upsertGenres: ReturnType<typeof vi.fn>;
   };
+  let isTmdbConfiguredSig: ReturnType<typeof signal<boolean>>;
   let mockWatchLogRepository: {
     getLogsByTmdbId$: ReturnType<typeof vi.fn>;
     getLogsByTmdbId: ReturnType<typeof vi.fn>;
@@ -91,11 +96,15 @@ describe('MovieService', () => {
       getPosterUrl: vi.fn().mockReturnValue(null),
     };
 
+    isTmdbConfiguredSig = signal(true);
+
     mockMovieRepository = {
       getMetadataByTmdbId$: vi.fn().mockReturnValue(of(undefined)),
       getMetadataByTmdbId: vi.fn().mockResolvedValue(undefined),
       getMovieByTmdbId: vi.fn().mockResolvedValue(undefined),
+      getAllMovies: vi.fn().mockResolvedValue([]),
       upsertMovie: vi.fn().mockResolvedValue(undefined),
+      updateMovie: vi.fn().mockResolvedValue(undefined),
       upsertMetadata: vi.fn().mockResolvedValue(undefined),
       updateMetadata: vi.fn().mockResolvedValue(undefined),
       upsertGenres: vi.fn().mockResolvedValue(undefined),
@@ -120,6 +129,7 @@ describe('MovieService', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: TmdbApi, useValue: mockTmdbApi },
+        { provide: TmdbConfigService, useValue: { isConfigured: isTmdbConfiguredSig } },
         { provide: MovieRepository, useValue: mockMovieRepository },
         { provide: WatchLogRepository, useValue: mockWatchLogRepository },
       ],
@@ -140,7 +150,13 @@ describe('MovieService', () => {
 
       expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledWith(550);
       expect(mockMovieRepository.upsertMovie).toHaveBeenCalledWith(
-        expect.objectContaining({ tmdbId: 550, title: 'Fight Club', genreIds: [18] })
+        expect.objectContaining({
+          tmdbId: 550,
+          title: 'Fight Club',
+          genreIds: [18],
+          runtime: 139,
+          originalLanguage: 'en',
+        })
       );
       expect(mockMovieRepository.upsertMetadata).toHaveBeenCalledWith({
         tmdbId: 550,
@@ -384,6 +400,54 @@ describe('MovieService', () => {
 
       expect(mockWatchLogRepository.deleteLog).toHaveBeenCalledWith('log-1');
       expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('backfillMissingMovieMetadata', () => {
+    it('should backfill runtime and originalLanguage for movies missing them when TMDB is configured', async () => {
+      mockMovieRepository.getAllMovies.mockResolvedValue([
+        {
+          id: 'm1',
+          tmdbId: 550,
+          title: 'Fight Club',
+          poster_path: null,
+          release_date: '1999-10-15',
+          overview: '',
+          votes: 8.4,
+          genreIds: [18],
+        },
+        {
+          id: 'm2',
+          tmdbId: 62,
+          title: '2001',
+          poster_path: null,
+          release_date: '1968-04-02',
+          overview: '',
+          votes: 8.1,
+          genreIds: [878],
+          runtime: 149,
+          originalLanguage: 'en',
+        },
+      ]);
+
+      const updated = await service.backfillMissingMovieMetadata(10);
+
+      expect(updated).toBe(1);
+      expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledTimes(1);
+      expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledWith(550);
+      expect(mockMovieRepository.updateMovie).toHaveBeenCalledWith(550, {
+        runtime: 139,
+        originalLanguage: 'en',
+      });
+    });
+
+    it('should skip backfill when TMDB is not configured', async () => {
+      isTmdbConfiguredSig.set(false);
+
+      const updated = await service.backfillMissingMovieMetadata(10);
+
+      expect(updated).toBe(0);
+      expect(mockMovieRepository.getAllMovies).not.toHaveBeenCalled();
     });
   });
 });

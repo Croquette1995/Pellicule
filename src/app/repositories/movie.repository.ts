@@ -20,6 +20,10 @@ export class MovieRepository {
     return from(liveQuery(() => this.db.movies.toArray()));
   }
 
+  async getAllMovies(): Promise<MovieEntity[]> {
+    return this.db.movies.toArray();
+  }
+
   async getMovieByTmdbId(tmdbId: number): Promise<MovieEntity | undefined> {
     return this.db.movies.where('tmdbId').equals(tmdbId).first();
   }
@@ -28,6 +32,16 @@ export class MovieRepository {
     const existing = await this.getMovieByTmdbId(data.tmdbId);
     if (!existing) {
       await this.db.movies.add({ ...data, id: uuidv4() });
+    }
+  }
+
+  async updateMovie(
+    tmdbId: number,
+    changes: Partial<Omit<MovieEntity, 'id' | 'tmdbId'>>
+  ): Promise<void> {
+    const existing = await this.getMovieByTmdbId(tmdbId);
+    if (existing?.id) {
+      await this.db.movies.update(existing.id, changes);
     }
   }
 

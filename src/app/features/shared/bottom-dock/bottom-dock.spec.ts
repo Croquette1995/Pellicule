@@ -23,8 +23,9 @@ describe('BottomDockComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should include Journal button linking to /diary', () => {
+  it('should include Journal and Observatoire buttons linking to /diary and /stats', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Journal');
+    expect(el.textContent).toContain('Observatoire');
   });
 });

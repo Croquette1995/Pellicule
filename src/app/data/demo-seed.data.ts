@@ -51,6 +51,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Marion Crane, jeune employée de bureau, détourne une importante somme d’argent et fuit sous une pluie battante jusqu’au motel isolé de Norman Bates.',
       votes: 8.4,
       genreIds: [27, 53, 9648],
+      runtime: 109,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 539,
@@ -71,6 +73,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'À l’aube de l’humanité puis en 2001, un mystérieux monolithe noir guide l’évolution humaine jusqu’à une mission vers Jupiter menée par le supercalculateur HAL 9000.',
       votes: 8.1,
       genreIds: [878, 9648, 12],
+      runtime: 149,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 62,
@@ -91,6 +95,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'En 1945, à New York, les Corleone forment l’une des cinq familles de la mafia. Don Vito prépare difficilement sa succession au sein de l’empire familial.',
       votes: 8.7,
       genreIds: [18, 80],
+      runtime: 175,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 238,
@@ -111,6 +117,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Jack Torrance accepte un poste de gardien d’hiver à l’hôtel Overlook, isolé dans les montagnes du Colorado, avec sa femme Wendy et son fils Danny.',
       votes: 8.2,
       genreIds: [27, 53],
+      runtime: 144,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 694,
@@ -131,6 +139,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Dans un Los Angeles crépusculaire de 2019, l’ancien policier Rick Deckard est chargé de traquer quatre réplicants revenus illégalement sur Terre.',
       votes: 7.9,
       genreIds: [878, 18, 53],
+      runtime: 117,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 78,
@@ -151,6 +161,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Condamné à tort au pénitencier de Shawshank, Andy Dufresne tisse au fil des décennies une amitié indéfectible avec Red.',
       votes: 8.7,
       genreIds: [18, 80],
+      runtime: 142,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 278,
@@ -170,6 +182,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'L’odyssée sanglante et burlesque de petits malfrats dans la jungle d’Hollywood, entre deux tueurs philosophes, un boxeur et la femme d’un parrain.',
       votes: 8.5,
       genreIds: [53, 80],
+      runtime: 154,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 680,
@@ -190,6 +204,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Un employé insomniaque et un vendeur de savon charismatique fondent un club de combat clandestin qui échappe rapidement à tout contrôle.',
       votes: 8.4,
       genreIds: [18],
+      runtime: 139,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 550,
@@ -210,6 +226,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Égarée dans un monde peuplé d’esprits et de divinités, la jeune Chihiro doit travailler dans un établissement de bains pour libérer ses parents.',
       votes: 8.5,
       genreIds: [16, 10751, 14],
+      runtime: 125,
+      originalLanguage: 'ja',
     },
     metadata: {
       tmdbId: 129,
@@ -230,6 +248,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'À Montmartre, Amélie décide d’intervenir discrètement dans la vie des gens qui l’entourent pour semer le bonheur autour d’elle.',
       votes: 7.9,
       genreIds: [35, 10749],
+      runtime: 122,
+      originalLanguage: 'fr',
     },
     metadata: {
       tmdbId: 194,
@@ -250,6 +270,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Avec l’aide du procureur Harvey Dent et du lieutenant Gordon, Batman affronte le chaos méthodique orchestré par le Joker à Gotham City.',
       votes: 8.5,
       genreIds: [18, 28, 80, 53],
+      runtime: 152,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 155,
@@ -270,6 +292,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Dom Cobb est un voleur expérimenté dans l’art périlleux de l’extraction : dérober des secrets enfouis au cœur du subconscient pendant le rêve.',
       votes: 8.4,
       genreIds: [28, 878, 12],
+      runtime: 148,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 27205,
@@ -290,6 +314,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'À la suite d’un accident de parapente, Philippe, riche aristocrate tétraplégique, engage Driss comme auxiliaire de vie.',
       votes: 8.3,
       genreIds: [18, 35],
+      runtime: 112,
+      originalLanguage: 'fr',
     },
     metadata: {
       tmdbId: 77338,
@@ -309,6 +335,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Alors que la Terre devient inhabitable, un groupe d’explorateurs franchit un trou de ver près de Saturne pour trouver un nouveau foyer à l’humanité.',
       votes: 8.4,
       genreIds: [12, 18, 878],
+      runtime: 169,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 157336,
@@ -329,6 +357,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Lorsque de mystérieux vaisseaux extraterrestres se posent à travers le monde, la linguiste Louise Banks est recrutée pour déchiffrer leur langage.',
       votes: 7.6,
       genreIds: [18, 878, 9648],
+      runtime: 116,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 329865,
@@ -349,6 +379,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Mitsuha, lycéenne à la campagne, et Taki, lycéen à Tokyo, découvrent qu’ils échangent mystérieusement leurs corps durant leur sommeil.',
       votes: 8.5,
       genreIds: [16, 10749, 18],
+      runtime: 106,
+      originalLanguage: 'ja',
     },
     metadata: {
       tmdbId: 372058,
@@ -368,6 +400,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'L’officier K, un Blade Runner du LAPD, met au jour un secret enfoui depuis trente ans et part sur les traces de Rick Deckard.',
       votes: 7.6,
       genreIds: [878, 18],
+      runtime: 164,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 335984,
@@ -388,6 +422,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Toute la famille de Ki-taek est au chômage jusqu’au jour où son fils intègre la demeure bourgeoise de la famille Park.',
       votes: 8.5,
       genreIds: [35, 53, 18],
+      runtime: 132,
+      originalLanguage: 'ko',
     },
     metadata: {
       tmdbId: 496243,
@@ -408,6 +444,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Paul Atréides, jeune homme brillant promis à un destin hors du commun, doit se rendre sur la planète la plus dangereuse de l’univers : Arrakis.',
       votes: 7.8,
       genreIds: [878, 12],
+      runtime: 155,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 438631,
@@ -428,6 +466,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Evelyn Wang, propriétaire d’une laverie au bord du gouffre, se retrouve projetée à travers le multivers pour sauver la réalité.',
       votes: 7.8,
       genreIds: [28, 12, 878],
+      runtime: 139,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 545611,
@@ -447,6 +487,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Paul Atréides s’unit à Chani et aux Fremen pour mener la révolte contre les conspirateurs qui ont détruit sa famille.',
       votes: 8.2,
       genreIds: [878, 12],
+      runtime: 166,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 693134,
@@ -467,6 +509,8 @@ export const DEMO_MOVIES: DemoMovieSeed[] = [
         'Les aventures rocambolesques de Gustave H., concierge légendaire d’un grand hôtel européen de l’entre-deux-guerres, et de son jeune protégé Zero.',
       votes: 8.1,
       genreIds: [35, 18],
+      runtime: 100,
+      originalLanguage: 'en',
     },
     metadata: {
       tmdbId: 120467,

@@ -207,6 +207,11 @@ export class DemoService {
           genreIds: details.genres?.length
             ? details.genres.map((g) => g.id)
             : seed.movie.genreIds,
+          runtime:
+            typeof details.runtime === 'number' && details.runtime > 0
+              ? details.runtime
+              : seed.movie.runtime,
+          originalLanguage: details.original_language || seed.movie.originalLanguage,
         },
         metadata: seed.metadata,
       };

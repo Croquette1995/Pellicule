@@ -1,0 +1,604 @@
+<div class="max-w-6xl mx-auto space-y-8 select-none pb-12">
+
+  <!-- ============================================== -->
+  <!-- 1. EN-TÊTE GAZETTE STATISTIQUE & FILTRE        -->
+  <!-- ============================================== -->
+  <header
+    appMotionEnter
+    variant="slide-down"
+    class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b-2 border-riso-ink pb-6"
+  >
+    <div class="space-y-1.5">
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">
+        GAZETTE STATISTIQUE · BILAN CINÉPHILE
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
+        L’Observatoire du Registre
+      </h1>
+      <p class="text-xs font-editorial italic text-riso-clay">
+        Synthèse analytique de votre cinémathèque : décennies fondatrices, genres dominants et indice d’exigence critique.
+      </p>
+    </div>
+
+    <!-- Filtre temporel -->
+    @if (!manager.vm().isEmptyLibrary) {
+      <div class="flex flex-wrap items-center gap-2 shrink-0" role="group" aria-label="Filtre temporel">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-riso-muted mr-1">
+          PÉRIODE :
+        </span>
+        <ui-chip
+          variant="filter"
+          data-testid="period-all-chip"
+          [active]="manager.vm().period === 'all'"
+          (clicked)="manager.setPeriod('all')"
+        >
+          Tout le registre
+        </ui-chip>
+        <ui-chip
+          variant="filter"
+          data-testid="period-year-chip"
+          [active]="manager.vm().period === 'this_year'"
+          (clicked)="manager.setPeriod('this_year')"
+        >
+          Cette année ({{ manager.vm().referenceYear }})
+        </ui-chip>
+      </div>
+    }
+  </header>
+
+  <!-- ============================================== -->
+  <!-- 2. ÉTAT VIDE (< 3 FILMS EN BASE)               -->
+  <!-- ============================================== -->
+  @if (manager.vm().isEmptyLibrary) {
+    <section
+      appMotionEnter
+      variant="scale"
+      data-testid="stats-empty-state"
+      class="bg-paper-grain line-art-border p-8 sm:p-14 text-center shadow-line-art space-y-5"
+    >
+      <div class="w-14 h-14 mx-auto rounded-full border-2 border-dashed border-riso-rust flex items-center justify-center text-riso-rust bg-riso-sand/60">
+        <i class="fa-solid fa-chart-column text-xl"></i>
+      </div>
+
+      <div class="space-y-2 max-w-xl mx-auto">
+        <span class="inline-block px-2.5 py-0.5 border border-riso-ink/40 bg-riso-sand text-[10px] font-mono uppercase tracking-widest text-riso-clay">
+          CORPUS INSUFFISANT · {{ manager.vm().totalMoviesInDb }} / {{ manager.vm().minMoviesRequired }} FILMS
+        </span>
+        <h2 class="font-serifhead font-bold text-2xl sm:text-3xl text-riso-ink">
+          L’Observatoire attend vos premiers tirages
+        </h2>
+        <p class="text-sm font-editorial italic text-riso-muted leading-relaxed">
+          Ajoutez au moins {{ manager.vm().minMoviesRequired }} films à votre registre (ou activez l’Édition Démo en un clic) pour révéler la répartition par décennie, vos genres fétiches et votre indice d’exigence cinéphile.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        @if (!manager.vm().isDemoActive) {
+          <ui-button
+            variant="ticket"
+            ticketNo="DÉMO"
+            data-testid="stats-demo-button"
+            [disabled]="manager.vm().isDemoBusy"
+            (clicked)="manager.activateDemo()"
+          >
+            {{ manager.vm().isDemoBusy ? 'Chargement...' : 'Activer le Mode Démo' }}
+          </ui-button>
+        }
+        <a routerLink="/films">
+          <ui-button variant="primary" data-testid="stats-explore-button">
+            Explorer & ajouter des films
+          </ui-button>
+        </a>
+      </div>
+    </section>
+  } @else if (!manager.vm().hasFilteredData) {
+    <!-- Aucun film sur la période « Cette année » -->
+    <section
+      appMotionEnter
+      variant="fade"
+      data-testid="stats-period-empty"
+      class="bg-paper-grain border border-dashed border-riso-ink p-10 text-center space-y-4 shadow-line-art-sm"
+    >
+      <p class="font-serifhead font-bold text-xl text-riso-ink">
+        Aucune entrée enregistrée pour {{ manager.vm().referenceYear }}
+      </p>
+      <p class="text-xs font-editorial italic text-riso-muted max-w-md mx-auto">
+        Aucun film n’a été ajouté ou consigné au journal durant l’année {{ manager.vm().referenceYear }}.
+      </p>
+      <ui-button variant="secondary" (clicked)="manager.setPeriod('all')">
+        Revenir à tout le registre
+      </ui-button>
+    </section>
+  } @else {
+    @let vm = manager.vm();
+
+    <!-- ============================================== -->
+    <!-- 3. COMPTEURS CLÉS (4 CARTES ÉDITORIALES)       -->
+    <!-- ============================================== -->
+    <section
+      appMotionStagger
+      [trigger]="vm.period + '-' + vm.counters.totalMovies"
+      class="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      aria-label="Compteurs clés"
+    >
+      <!-- Possédés -->
+      <article
+        class="bg-paper-grain line-art-border p-4 sm:p-5 shadow-line-art-sm flex flex-col justify-between gap-3"
+        data-testid="stat-card-owned"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
+            EN RAYON
+          </span>
+          <i class="fa-solid fa-box-archive text-xs text-riso-rust"></i>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-serifhead font-bold text-riso-ink leading-none">
+            {{ vm.counters.ownedCount }}
+          </div>
+          <p class="text-[11px] font-mono text-riso-clay mt-2">
+            films possédés sur {{ vm.counters.totalMovies }}
+          </p>
+        </div>
+      </article>
+
+      <!-- Vus -->
+      <article
+        class="bg-paper-grain line-art-border p-4 sm:p-5 shadow-line-art-sm flex flex-col justify-between gap-3"
+        data-testid="stat-card-watched"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
+            VISIONNÉS
+          </span>
+          <i class="fa-solid fa-eye text-xs text-riso-rust"></i>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-serifhead font-bold text-riso-ink leading-none">
+            {{ vm.counters.watchedCount }}
+          </div>
+          <p class="text-[11px] font-mono text-riso-clay mt-2">
+            @if (vm.counters.watchLogsCount > 0) {
+              dont {{ vm.counters.watchLogsCount }} {{ vm.counters.watchLogsCount > 1 ? 'séances' : 'séance' }} au journal
+            } @else {
+              {{ vm.counters.watchlistCount }} à voir en attente
+            }
+          </p>
+        </div>
+      </article>
+
+      <!-- Complétion de la collection -->
+      <article
+        class="bg-paper-grain line-art-border p-4 sm:p-5 shadow-line-art-sm flex flex-col justify-between gap-3"
+        data-testid="stat-card-completion"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
+            COMPLÉTION
+          </span>
+          <span class="text-[10px] font-mono font-bold text-riso-rust">
+            {{ vm.counters.ownedWatchedCount }}/{{ vm.counters.ownedCount }}
+          </span>
+        </div>
+        <div class="space-y-2">
+          <div class="text-3xl sm:text-4xl font-serifhead font-bold text-riso-ink leading-none">
+            {{ vm.counters.completionRate }}<span class="text-xl text-riso-rust">%</span>
+          </div>
+          <div class="w-full h-2.5 bg-riso-sand border border-riso-ink p-0.5">
+            <div
+              class="h-full bg-riso-rust transition-all duration-500"
+              [style.width.%]="vm.counters.completionRate"
+            ></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Heures totales de cinéma -->
+      <article
+        class="bg-paper-grain line-art-border p-4 sm:p-5 shadow-line-art-sm flex flex-col justify-between gap-3"
+        data-testid="stat-card-hours"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
+            TEMPS DE PROJECTION
+          </span>
+          <i class="fa-solid fa-clock text-xs text-riso-rust"></i>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-serifhead font-bold text-riso-ink leading-none">
+            {{ vm.counters.formattedHours }}
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <p class="text-[11px] font-mono text-riso-clay">
+              @if (vm.counters.estimatedRuntimeCount === 0 && vm.counters.measuredRuntimeCount > 0) {
+                {{ vm.counters.measuredRuntimeCount }} durées exactes
+              } @else if (vm.counters.watchedCount > 0) {
+                estimées ({{ vm.counters.measuredRuntimeCount }}/{{ vm.counters.watchedCount }} exactes)
+              } @else {
+                aucun film visionné
+              }
+            </p>
+            @if (vm.canBackfill) {
+              <button
+                type="button"
+                (click)="manager.triggerBackfillIfNeeded(true)"
+                [disabled]="vm.isBackfilling"
+                title="Compléter les durées manquantes depuis TMDB"
+                class="text-[10px] font-mono text-riso-rust underline hover:text-riso-clay cursor-pointer disabled:opacity-50"
+              >
+                {{ vm.isBackfilling ? 'Synchro...' : 'Enrichir' }}
+              </button>
+            }
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 4. DÉCENNIES (SVG RISOGRAPH) & TOP GENRES      -->
+    <!-- ============================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Histogramme par décennie -->
+      <section
+        appMotionEnter
+        variant="fade"
+        class="lg:col-span-7 bg-paper-grain line-art-border p-5 sm:p-6 shadow-line-art flex flex-col justify-between gap-5"
+        data-testid="decades-chart-section"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-riso-ink/20 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
+              PLANCHE I · CHRONOLOGIE
+            </span>
+            <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink">
+              Répartition par décennie
+            </h2>
+          </div>
+
+          @if (peakDecade(); as peak) {
+            <ui-badge variant="cartouche" topText="ÂGE D'OR">
+              {{ peak.label }} · {{ peak.count }} {{ peak.count > 1 ? 'films' : 'film' }}
+            </ui-badge>
+          }
+        </div>
+
+        <!-- Histogramme SVG stylisé Risograph / Linotype -->
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <svg
+            [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+            class="w-full min-w-[440px] h-auto select-none"
+            role="img"
+            aria-label="Histogramme de répartition des films par décennie"
+          >
+            <defs>
+              <pattern
+                id="riso-peak-dots"
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r="1" fill="#FAF6EE" fill-opacity="0.45" />
+              </pattern>
+            </defs>
+
+            <!-- Lignes de repère pointillées -->
+            <line x1="12" y1="34" [attr.x2]="svgWidth - 12" y2="34" stroke="#766F64" stroke-opacity="0.3" stroke-dasharray="4 4" />
+            <line x1="12" y1="70" [attr.x2]="svgWidth - 12" y2="70" stroke="#766F64" stroke-opacity="0.3" stroke-dasharray="4 4" />
+            <line x1="12" y1="106" [attr.x2]="svgWidth - 12" y2="106" stroke="#766F64" stroke-opacity="0.3" stroke-dasharray="4 4" />
+            <line x1="12" y1="142" [attr.x2]="svgWidth - 12" y2="142" stroke="#766F64" stroke-opacity="0.3" stroke-dasharray="4 4" />
+
+            <!-- Ligne de base -->
+            <line
+              x1="12"
+              [attr.y1]="baselineY"
+              [attr.x2]="svgWidth - 12"
+              [attr.y2]="baselineY"
+              stroke="#1D1A16"
+              stroke-width="1.75"
+            />
+
+            @for (bar of decadeBars(); track bar.key) {
+              <g>
+                @if (bar.count > 0) {
+                  <!-- Ombre décalée linotype -->
+                  <rect
+                    [attr.x]="bar.barX + 3"
+                    [attr.y]="bar.barY + 3"
+                    [attr.width]="bar.barWidth"
+                    [attr.height]="bar.barH"
+                    fill="#1D1A16"
+                  />
+                  <!-- Barre principale -->
+                  <rect
+                    [attr.x]="bar.barX"
+                    [attr.y]="bar.barY"
+                    [attr.width]="bar.barWidth"
+                    [attr.height]="bar.barH"
+                    [attr.fill]="bar.isPeak ? '#C44D34' : '#EFE9DA'"
+                    stroke="#1D1A16"
+                    stroke-width="1.5"
+                  />
+                  @if (bar.isPeak) {
+                    <rect
+                      [attr.x]="bar.barX"
+                      [attr.y]="bar.barY"
+                      [attr.width]="bar.barWidth"
+                      [attr.height]="bar.barH"
+                      fill="url(#riso-peak-dots)"
+                    />
+                  }
+                  <text
+                    [attr.x]="bar.centerX"
+                    [attr.y]="bar.barY - 8"
+                    text-anchor="middle"
+                    class="fill-riso-ink font-mono text-[11px] font-bold"
+                  >
+                    {{ bar.count }}
+                  </text>
+                } @else {
+                  <rect
+                    [attr.x]="bar.barX"
+                    [attr.y]="baselineY - 6"
+                    [attr.width]="bar.barWidth"
+                    height="6"
+                    fill="none"
+                    stroke="#766F64"
+                    stroke-width="1"
+                    stroke-dasharray="3 2"
+                  />
+                }
+
+                <!-- Étiquette décennie -->
+                <text
+                  [attr.x]="bar.centerX"
+                  y="198"
+                  text-anchor="middle"
+                  class="fill-riso-ink font-mono text-[11px] font-bold"
+                >
+                  {{ bar.label }}
+                </text>
+                <text
+                  [attr.x]="bar.centerX"
+                  y="214"
+                  text-anchor="middle"
+                  class="fill-riso-muted font-mono text-[9px]"
+                >
+                  {{ bar.count > 0 ? bar.sharePercent + '%' : '—' }}
+                </text>
+              </g>
+            }
+          </svg>
+        </div>
+      </section>
+
+      <!-- Top Genres -->
+      <section
+        appMotionEnter
+        variant="fade"
+        class="lg:col-span-5 bg-paper-grain line-art-border p-5 sm:p-6 shadow-line-art flex flex-col justify-between gap-5"
+        data-testid="top-genres-section"
+      >
+        <div class="border-b border-riso-ink/20 pb-3">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
+            PLANCHE II · TAXONOMIE
+          </span>
+          <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink">
+            Genres dominants
+          </h2>
+        </div>
+
+        @if (vm.topGenres.length === 0) {
+          <p class="text-xs font-editorial italic text-riso-muted py-8 text-center">
+            Aucun genre référencé pour cette sélection.
+          </p>
+        } @else {
+          <ol class="space-y-3.5">
+            @for (genre of vm.topGenres; track genre.tmdbId) {
+              <li class="space-y-1">
+                <div class="flex items-baseline justify-between gap-2 text-xs">
+                  <div class="flex items-baseline gap-2 min-w-0">
+                    <span class="font-mono text-[10px] font-bold text-riso-rust">
+                      {{ genre.rank < 10 ? '0' + genre.rank : genre.rank }}
+                    </span>
+                    <span class="font-serifhead font-bold text-riso-ink truncate">
+                      {{ genre.name }}
+                    </span>
+                  </div>
+                  <span class="font-mono text-[11px] text-riso-muted shrink-0">
+                    <strong class="text-riso-ink">{{ genre.count }}</strong> · {{ genre.sharePercent }}%
+                  </span>
+                </div>
+                <div class="w-full h-3 bg-riso-sand border border-riso-ink p-0.5">
+                  <div
+                    class="h-full transition-all duration-500"
+                    [class]="genre.rank === 1 ? 'bg-riso-rust' : 'bg-riso-clay/85'"
+                    [style.width.%]="genre.barWidthPercent"
+                  ></div>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- 5. INDICE D'EXIGENCE CINÉPHILE & PALMARÈS      -->
+    <!-- ============================================== -->
+    <section
+      appMotionEnter
+      variant="slide-up"
+      class="bg-paper-grain line-art-border p-5 sm:p-7 shadow-line-art space-y-6"
+      data-testid="exigence-section"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-riso-ink/20 pb-4">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-widest text-riso-rust font-bold">
+            PLANCHE III · ÉTALONNAGE CRITIQUE
+          </span>
+          <h2 class="text-2xl font-serifhead font-bold text-riso-ink">
+            Indice d’exigence cinéphile
+          </h2>
+          <p class="text-xs font-editorial italic text-riso-muted">
+            Comparaison de vos évaluations personnelles face au consensus TMDB sur {{ vm.exigence.ratedCount }} {{ vm.exigence.ratedCount > 1 ? 'films notés' : 'film noté' }}.
+          </p>
+        </div>
+
+        <div class="stamp-seal inline-block px-3.5 py-1.5 bg-riso-sand/80 text-center shrink-0">
+          <div class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">
+            VERDICT ÉDITORIAL
+          </div>
+          <div class="text-xs font-serifhead font-bold text-riso-ink">
+            {{ vm.exigence.verdictLabel }}
+          </div>
+        </div>
+      </div>
+
+      @if (vm.exigence.ratedCount === 0) {
+        <div class="py-6 text-center space-y-2 border border-dashed border-riso-ink/40 bg-riso-sand/30 p-6">
+          <p class="font-serifhead font-bold text-base text-riso-ink">
+            Aucune note personnelle enregistrée sur cette période
+          </p>
+          <p class="text-xs font-editorial italic text-riso-muted">
+            Évaluez vos films depuis leur fiche détaillée ou le Journal de visionnage pour calculer votre écart critique.
+          </p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Colonne gauche : jauge comparative Perso vs TMDB -->
+          <div class="lg:col-span-5 bg-riso-paper border border-riso-ink p-4 sm:p-5 space-y-5 shadow-line-art-sm">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[10px] font-mono uppercase text-riso-muted">VOTRE MOYENNE</div>
+                <div class="text-3xl font-serifhead font-bold text-riso-rust">
+                  {{ vm.exigence.personalAvg?.toFixed(1) }}
+                  <span class="text-sm font-mono text-riso-muted">/ 10</span>
+                </div>
+              </div>
+
+              <div class="text-center px-3 py-1.5 border border-riso-ink bg-riso-sand">
+                <div class="text-[9px] font-mono uppercase text-riso-muted">ÉCART</div>
+                <div
+                  class="text-base font-mono font-bold"
+                  [class]="(vm.exigence.delta ?? 0) >= 0 ? 'text-emerald-800' : 'text-riso-rust'"
+                >
+                  {{ formatDelta(vm.exigence.delta) }}
+                </div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-[10px] font-mono uppercase text-riso-muted">MOYENNE TMDB</div>
+                <div class="text-3xl font-serifhead font-bold text-riso-ink">
+                  {{ vm.exigence.tmdbAvg !== null ? vm.exigence.tmdbAvg.toFixed(1) : '—' }}
+                  @if (vm.exigence.tmdbAvg !== null) {
+                    <span class="text-sm font-mono text-riso-muted">/ 10</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Barres comparatives 0 -> 10 -->
+            <div class="space-y-3 pt-2 border-t border-riso-ink/15">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10px] font-mono uppercase text-riso-clay">
+                  <span>Notes personnelles</span>
+                  <span>{{ vm.exigence.personalAvg?.toFixed(1) }} / 10</span>
+                </div>
+                <div class="w-full h-3 bg-riso-sand border border-riso-ink p-0.5">
+                  <div
+                    class="h-full bg-riso-rust transition-all duration-500"
+                    [style.width.%]="(vm.exigence.personalAvg ?? 0) * 10"
+                  ></div>
+                </div>
+              </div>
+
+              @if (vm.exigence.tmdbAvg !== null) {
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[10px] font-mono uppercase text-riso-muted">
+                    <span>Consensus TMDB</span>
+                    <span>{{ vm.exigence.tmdbAvg.toFixed(1) }} / 10</span>
+                  </div>
+                  <div class="w-full h-3 bg-riso-sand border border-riso-ink p-0.5">
+                    <div
+                      class="h-full bg-riso-ink/80 transition-all duration-500"
+                      [style.width.%]="vm.exigence.tmdbAvg * 10"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Colonne droite : Palmarès des films les mieux notés -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-riso-muted">
+                PALMARÈS PERSONNEL · TOP {{ vm.exigence.topRatedMovies.length }}
+              </span>
+              <span class="text-[10px] font-mono text-riso-rust">
+                CLIQUEZ POUR OUVRIR LA FICHE
+              </span>
+            </div>
+
+            <div class="divide-y divide-riso-ink/20 border border-riso-ink bg-riso-paper">
+              @for (item of vm.exigence.topRatedMovies; track item.tmdbId; let idx = $index) {
+                <button
+                  type="button"
+                  (click)="manager.navigateToMovie(item.tmdbId)"
+                  data-testid="top-rated-movie-row"
+                  class="w-full text-left p-3 sm:px-4 flex items-center justify-between gap-3 hover:bg-riso-sand/60 transition cursor-pointer"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="font-mono text-xs font-bold text-riso-rust w-5 shrink-0">
+                      #{{ idx + 1 }}
+                    </span>
+                    <div class="w-9 h-13 border border-riso-ink bg-riso-sand shrink-0 overflow-hidden">
+                      @if (item.posterUrl) {
+                        <img
+                          [src]="item.posterUrl"
+                          [alt]="item.title"
+                          class="w-full h-full object-cover"
+                        />
+                      } @else {
+                        <div class="w-full h-full flex items-center justify-center text-[8px] font-mono text-riso-muted text-center p-0.5">
+                          FILM
+                        </div>
+                      }
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-serifhead font-bold text-sm sm:text-base text-riso-ink truncate">
+                        {{ item.title }}
+                      </div>
+                      <div class="text-[10px] font-mono text-riso-muted">
+                        {{ item.year || '—' }}
+                        @if (item.tmdbRating !== null) {
+                          · TMDB {{ item.tmdbRating.toFixed(1) }}/10
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    @if (item.delta !== null) {
+                      <span
+                        class="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 border border-riso-ink/30 bg-riso-sand/60"
+                        [class]="item.delta >= 0 ? 'text-emerald-800' : 'text-riso-clay'"
+                      >
+                        {{ formatDelta(item.delta) }}
+                      </span>
+                    }
+                    <span class="px-2.5 py-0.5 bg-riso-rust text-white border border-riso-ink font-mono text-xs font-bold shadow-xs">
+                      {{ item.personalRating.toFixed(1) }} / 10
+                    </span>
+                  </div>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

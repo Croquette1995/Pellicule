@@ -5,7 +5,9 @@ import { Router } from '@angular/router';
 import {MovieRepository} from '../repositories/movie.repository';
 import {WatchLogRepository} from '../repositories/watch-log.repository';
 import {TmdbApi} from '@services/api/tmdb-api.service';
+import {TmdbConfigService} from '@services/api/tmdb-config.service';
 import {MovieDetails} from '@models/movie';
+import {MovieEntity} from '@models/entities/movie.entity';
 import {PersonDetails} from '@models/person';
 import {UserMetadata} from '@models/entities/user-metadata';
 import {WatchLogEntity} from '@models/entities/watch-log.entity';
@@ -16,6 +18,7 @@ import {parseMediaFilename} from '../utils/filename-parser.util';
 export class MovieService {
 
   private api = inject(TmdbApi);
+  private tmdbConfig = inject(TmdbConfigService);
   private repo = inject(MovieRepository);
   private watchLogRepo = inject(WatchLogRepository);
   private router = inject(Router);
@@ -28,6 +31,7 @@ export class MovieService {
   searchQuery = signal<string>('');
   scanProgress = signal({ current: 0, total: 0, percentage: 0 });
   isScanning = signal(false);
+  isBackfillingMetadata = signal(false);
   failedMovies = signal<{ fileName: string; title: string; year: string | null }[]>([]);
 
   // ============ RESOURCES GLOBALES ============
@@ -367,6 +371,55 @@ export class MovieService {
     await this.repo.wipeAll();
   }
 
+  /**
+   * Complète progressivement les métadonnées légères (`runtime`, `originalLanguage`)
+   * des films déjà enregistrés en base qui en sont dépourvus.
+   */
+  async backfillMissingMovieMetadata(limit = 15): Promise<number> {
+    if (this.isBackfillingMetadata() || !this.tmdbConfig.isConfigured()) {
+      return 0;
+    }
+
+    this.isBackfillingMetadata.set(true);
+    let updatedCount = 0;
+
+    try {
+      const movies = await this.repo.getAllMovies();
+      const missing = movies
+        .filter((movie) => movie.runtime === undefined || movie.originalLanguage === undefined)
+        .slice(0, limit);
+
+      for (const movie of missing) {
+        try {
+          const details = await firstValueFrom(this.api.getMovieDetails(movie.tmdbId));
+          const changes: Partial<Omit<MovieEntity, 'id' | 'tmdbId'>> = {};
+
+          if (
+            movie.runtime === undefined &&
+            typeof details.runtime === 'number' &&
+            details.runtime > 0
+          ) {
+            changes.runtime = details.runtime;
+          }
+          if (movie.originalLanguage === undefined && details.original_language) {
+            changes.originalLanguage = details.original_language;
+          }
+
+          if (Object.keys(changes).length > 0) {
+            await this.repo.updateMovie(movie.tmdbId, changes);
+            updatedCount++;
+          }
+        } catch {
+          // On ignore les échecs unitaires (hors-ligne, quota TMDB) pour ne pas bloquer le lot
+        }
+      }
+    } finally {
+      this.isBackfillingMetadata.set(false);
+    }
+
+    return updatedCount;
+  }
+
   // ============ NAVIGATION ============
 
   navigateToMovie(movieId: number): void {
@@ -375,7 +428,7 @@ export class MovieService {
 
   // ============ HELPERS PRIVÉS ============
 
-  private mapDetailsToEntity(details: MovieDetails) {
+  private mapDetailsToEntity(details: MovieDetails): Omit<MovieEntity, 'id'> {
     return {
       tmdbId: details.id,
       title: details.title,
@@ -383,7 +436,11 @@ export class MovieService {
       release_date: details.release_date,
       overview: details.overview,
       votes: details.vote_average,
-      genreIds: details.genres.map(g => g.id)
+      genreIds: details.genres.map(g => g.id),
+      ...(typeof details.runtime === 'number' && details.runtime > 0
+        ? { runtime: details.runtime }
+        : {}),
+      ...(details.original_language ? { originalLanguage: details.original_language } : {}),
     };
   }
 
