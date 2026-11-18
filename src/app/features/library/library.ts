@@ -31,6 +31,7 @@ export class Library {
 
   private readonly titleCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('titleCell');
   private readonly ratingCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('ratingCell');
+  private readonly personalRatingCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('personalRatingCell');
   private readonly genresCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('genresCell');
   private readonly statusCellTpl = viewChild<TemplateRef<{ $implicit: LibraryItemViewModel }>>('statusCell');
 
@@ -49,9 +50,15 @@ export class Library {
       },
       {
         key: 'votes',
-        label: 'Note',
+        label: 'Note TMDB',
         sortable: true,
         cellTpl: this.ratingCellTpl(),
+      },
+      {
+        key: 'personalRating',
+        label: 'Ma note',
+        sortable: true,
+        cellTpl: this.personalRatingCellTpl(),
       },
       {
         key: 'genres',

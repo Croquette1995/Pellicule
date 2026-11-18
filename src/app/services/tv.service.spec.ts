@@ -202,6 +202,9 @@ describe('TvService', () => {
     await service.setPersonalRating(100, 8);
     expect(storedMeta?.personalRating).toBe(8);
 
+    await service.setPersonalRating(100, null);
+    expect(storedMeta?.personalRating).toBeNull();
+
     await service.setStatus(100, 'completed');
     expect(storedMeta?.status).toBe('completed');
   });

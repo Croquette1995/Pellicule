@@ -7,6 +7,8 @@ import {TmdbApi} from '@services/api/tmdb-api.service';
 import {MovieDetails} from '@models/movie';
 import {PersonDetails} from '@models/person';
 import {UserMetadata} from '@models/entities/user-metadata';
+import {ToastService} from '@services/toast.service';
+import {parseMediaFilename} from '../utils/filename-parser.util';
 
 @Injectable({ providedIn: 'root' })
 export class MovieService {
@@ -14,6 +16,7 @@ export class MovieService {
   private api = inject(TmdbApi);
   private repo = inject(MovieRepository);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   // ============ SIGNALS D'ÉTAT ============
 
@@ -170,6 +173,27 @@ export class MovieService {
     }
   }
 
+  async setPersonalRating(tmdbId: number, rating: number | null): Promise<void> {
+    await this.ensureMovieExists(tmdbId);
+    const meta = await this.repo.getMetadataByTmdbId(tmdbId);
+    if (meta) {
+      await this.repo.updateMetadata(tmdbId, { personalRating: rating });
+    } else {
+      await this.repo.upsertMetadata({
+        tmdbId,
+        isOwned: false,
+        isWatched: false,
+        personalRating: rating,
+        addedAt: new Date(),
+      });
+    }
+    if (rating !== null) {
+      this.toast.show('Note enregistrée', `${rating} / 10`, 'ÉVALUATION');
+    } else {
+      this.toast.show('Note effacée', 'La note personnelle a été retirée.', 'ÉVALUATION');
+    }
+  }
+
   private async ensureMovieExists(tmdbId: number): Promise<void> {
     const existing = await this.repo.getMovieByTmdbId(tmdbId);
     if (existing) return;
@@ -193,7 +217,7 @@ export class MovieService {
     // Films
     for (let i = 0; i < fileList.length; i++) {
       const fileName = fileList[i];
-      const { title, year } = this.parseFileName(fileName);
+      const { title, year } = parseMediaFilename(fileName);
 
       try {
         const searchRes = await firstValueFrom(
@@ -272,13 +296,6 @@ export class MovieService {
       votes: details.vote_average,
       genreIds: details.genres.map(g => g.id)
     };
-  }
-
-  private parseFileName(fileName: string): { title: string; year: string | null } {
-    const regex = /^(.*?)\s*(?:\((\d{4})\))?\.(?:mkv|avi|mp4)$/i;
-    const match = fileName.match(regex);
-    if (match) return { title: match[1].trim(), year: match[2] || null };
-    return { title: fileName, year: null };
   }
 
   private delay(ms: number): Promise<void> {

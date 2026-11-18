@@ -10,9 +10,11 @@ import { MovieHero } from './components/movie-hero/movie-hero';
 import { MovieStats } from './components/movie-stats/movie-stats';
 import { MovieVideos } from './components/movie-videos/movie-videos';
 import { MovieCast } from './components/movie-cast/movie-cast';
-import { MovieRecommendations } from './components/movie-recommendations/movie-recommendations';
+import {MovieRecommendations} from './components/movie-recommendations/movie-recommendations';
 import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
 import {NavigationService} from '@services/navigation';
+import {ToastService} from '@services/toast.service';
+import {RatingComponent} from '../../ui';
 
 export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
 
@@ -24,16 +26,18 @@ export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
     WatchProvider, MovieStatus,
     MovieHero, MovieStats,
     MovieVideos, MovieCast,
-    MovieRecommendations
+    MovieRecommendations,
+    RatingComponent
   ],
   templateUrl: './details.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './details.scss',
 })
 export class DetailsComponent {
   protected movieService = inject(MovieService);
   protected tmdbApi = inject(TmdbApi);
   protected navigationService = inject(NavigationService);
+  private readonly toast = inject(ToastService);
 
   id = input.required<string>();
   movieId = computed(() => Number(this.id()));
@@ -145,6 +149,15 @@ export class DetailsComponent {
 
   closeActorDetail(): void {
     this.selectedActor.set(null);
+  }
+
+  // ============ NOTATION PERSONNELLE ============
+  async onRatingChange(rating: number | null): Promise<void> {
+    try {
+      await this.movieService.setPersonalRating(this.movieId(), rating);
+    } catch {
+      this.toast.show('Erreur', "Impossible d'enregistrer votre note.", 'ÉVALUATION', 'error');
+    }
   }
 
   // ============ NAVIGATION ============

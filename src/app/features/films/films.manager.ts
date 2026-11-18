@@ -88,7 +88,8 @@ export class FilmsManager {
 
   async loadLibrary(): Promise<void> {
     try {
-      const allFiles = await this.fileSystemService.openFilePicker();
+      const allFiles = await this.fileSystemService.openDirectoryPicker();
+      if (allFiles.length === 0) return;
       await this.movieService.syncLocalLibrary(allFiles.sort());
     } catch (err) {
       console.error('Action annulée ou erreur de lecture', err);

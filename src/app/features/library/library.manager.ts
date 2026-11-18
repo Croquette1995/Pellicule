@@ -32,6 +32,7 @@ export interface LibraryItemViewModel {
   release_date: string;
   year: string;
   votes: number | null;
+  personalRating: number | null;
   posterUrl: string | null;
   genres: string[];
   genreIds: number[];
@@ -59,6 +60,7 @@ export class LibraryManager {
   readonly activeTab = signal<LibraryTab>('owned');
   readonly mediaTypeFilter = signal<LibraryMediaFilter>('all');
   readonly tvStatusFilter = signal<'all' | TvWatchStatus>('all');
+  readonly ratedOnly = signal<boolean>(false);
   readonly searchTerm = signal<string>('');
   readonly selectedGenreIds = signal<number[]>([]);
   readonly selectedDecades = signal<number[]>([]);
@@ -170,6 +172,7 @@ export class LibraryManager {
           .filter((name): name is string => !!name);
         const isOwned = meta?.isOwned ?? false;
         const isWatched = meta?.isWatched ?? false;
+        const personalRating = meta?.personalRating ?? null;
 
         return {
           id: `movie-${movie.tmdbId}`,
@@ -179,6 +182,7 @@ export class LibraryManager {
           release_date: movie.release_date,
           year,
           votes: NumberUtils.roundToTwoDecimals(movie.votes),
+          personalRating,
           posterUrl,
           genres: genreNames,
           genreIds: movie.genreIds ?? [],
@@ -188,7 +192,7 @@ export class LibraryManager {
           mediaCard: toMediaCardFromMovie(
             movie,
             gMap,
-            { isOwned, isWatched },
+            { isOwned, isWatched, personalRating },
             posterUrl
           ),
           raw: movie,
@@ -212,6 +216,7 @@ export class LibraryManager {
           .filter((name): name is string => !!name);
         const isOwned = meta?.isOwned ?? false;
         const isWatched = meta?.status === 'completed';
+        const personalRating = meta?.personalRating ?? null;
 
         return {
           id: `tv-${show.tmdbId}`,
@@ -221,6 +226,7 @@ export class LibraryManager {
           release_date: show.first_air_date,
           year,
           votes: NumberUtils.roundToTwoDecimals(show.votes),
+          personalRating,
           posterUrl,
           genres: genreNames,
           genreIds: show.genreIds ?? [],
@@ -233,6 +239,7 @@ export class LibraryManager {
           mediaCard: toMediaCardFromTv(show, gMap, posterUrl, {
             isOwned,
             isWatched,
+            personalRating,
           }),
           raw: show,
         };
@@ -270,6 +277,7 @@ export class LibraryManager {
     let list = this.tabItems();
     const mediaFilter = this.mediaTypeFilter();
     const statusFilter = this.tvStatusFilter();
+    const onlyRated = this.ratedOnly();
     const term = this.searchTerm().trim();
     const selectedIds = this.selectedGenreIds();
     const startY = this.startYear();
@@ -284,6 +292,10 @@ export class LibraryManager {
       list = list.filter(
         (item) => item.mediaType === 'tv' && item.tvStatus === statusFilter
       );
+    }
+
+    if (onlyRated) {
+      list = list.filter((item) => item.personalRating !== null);
     }
 
     if (selectedIds.length > 0) {
@@ -334,6 +346,13 @@ export class LibraryManager {
         valA = a.votes ?? 0;
         valB = b.votes ?? 0;
         return dir === 'asc' ? valA - valB : valB - valA;
+      } else if (col === 'personalRating') {
+        if (a.personalRating === null && b.personalRating === null) return 0;
+        if (a.personalRating === null) return 1;
+        if (b.personalRating === null) return -1;
+        return dir === 'asc'
+          ? a.personalRating - b.personalRating
+          : b.personalRating - a.personalRating;
       }
 
       const cmp = valA.toString().localeCompare(valB.toString(), undefined, { numeric: true });
@@ -359,6 +378,7 @@ export class LibraryManager {
     if (this.searchTerm()) count++;
     if (this.mediaTypeFilter() !== 'all') count++;
     if (this.tvStatusFilter() !== 'all') count++;
+    if (this.ratedOnly()) count++;
     count += this.selectedGenreIds().length;
     count += this.selectedDecades().length;
     if (this.startYear() || this.endYear()) count++;
@@ -379,6 +399,7 @@ export class LibraryManager {
     activeTab: this.activeTab(),
     mediaTypeFilter: this.mediaTypeFilter(),
     tvStatusFilter: this.tvStatusFilter(),
+    ratedOnly: this.ratedOnly(),
     activeFiltersCount: this.activeFiltersCount(),
     displayMode: this.displayMode(),
     ownedCount: this.ownedTmdbIds().size + this.ownedTvCount(),
@@ -402,6 +423,11 @@ export class LibraryManager {
 
   setTvStatusFilter(status: 'all' | TvWatchStatus): void {
     this.tvStatusFilter.set(status);
+    this.pageIndex.set(0);
+  }
+
+  toggleRatedOnly(): void {
+    this.ratedOnly.update((v) => !v);
     this.pageIndex.set(0);
   }
 
@@ -458,6 +484,7 @@ export class LibraryManager {
     this.searchTerm.set('');
     this.mediaTypeFilter.set('all');
     this.tvStatusFilter.set('all');
+    this.ratedOnly.set(false);
     this.selectedGenreIds.set([]);
     this.selectedDecades.set([]);
     this.startYear.set(null);

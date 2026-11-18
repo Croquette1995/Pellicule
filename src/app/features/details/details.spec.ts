@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { DetailsComponent } from './details';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../../repositories/movie.repository';
+import { MovieService } from '@services/movie';
 
 describe('DetailsComponent', () => {
   let component: DetailsComponent;
@@ -56,5 +57,16 @@ describe('DetailsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call movieService.setPersonalRating on rating change and clear', async () => {
+    const movieService = TestBed.inject(MovieService);
+    const spy = vi.spyOn(movieService, 'setPersonalRating').mockResolvedValue(undefined);
+
+    await component.onRatingChange(8);
+    expect(spy).toHaveBeenCalledWith(123, 8);
+
+    await component.onRatingChange(null);
+    expect(spy).toHaveBeenCalledWith(123, null);
   });
 });

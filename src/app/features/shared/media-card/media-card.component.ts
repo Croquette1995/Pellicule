@@ -117,15 +117,29 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
           }
 
           <!-- Bas de fiche / Ticket coupon -->
-          <div class="mt-2 pt-2 border-t border-dashed border-riso-ink/40 text-[10px] font-mono flex items-center justify-between text-riso-muted">
-            @if (item().rating) {
-              <div class="flex items-center gap-1">
-                <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
-                <span class="text-[8px] opacity-70">/10</span>
-              </div>
-            } @else {
-              <span>—</span>
-            }
+          <div class="mt-2 pt-2 border-t border-dashed border-riso-ink/40 text-[10px] font-mono flex items-center justify-between gap-2 text-riso-muted">
+            <div class="flex items-center gap-2">
+              @if (item().rating) {
+                <div class="flex items-center gap-1">
+                  <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
+                  <span class="text-[8px] opacity-70">/10</span>
+                </div>
+              } @else {
+                <span>—</span>
+              }
+
+              @if (item().personalRating !== null && item().personalRating !== undefined) {
+                <span
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-riso-sand border border-riso-ink/50 text-riso-ink font-bold text-[9px]"
+                  title="Ma note personnelle"
+                >
+                  <svg class="w-2.5 h-2.5 text-riso-rust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+                  </svg>
+                  <span>{{ item().personalRating }}/10</span>
+                </span>
+              }
+            </div>
 
             @if (actionsTpl()) {
               <div (click)="$event.stopPropagation()">
@@ -176,6 +190,17 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
                   }
                   @if (item().rating) {
                     <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
+                  }
+                  @if (item().personalRating !== null && item().personalRating !== undefined) {
+                    <span
+                      class="inline-flex items-center gap-1 px-1.5 py-0.2 bg-riso-sand border border-riso-ink/50 text-riso-ink font-bold text-[9px]"
+                      title="Ma note personnelle"
+                    >
+                      <svg class="w-2.5 h-2.5 text-riso-rust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+                      </svg>
+                      <span>{{ item().personalRating }}/10</span>
+                    </span>
                   }
                 </div>
 

@@ -237,4 +237,32 @@ describe('Library', () => {
     manager.navigateToDetails(100, 'tv');
     expect(mockTvService.navigateToTv).toHaveBeenCalledWith(100);
   });
+
+  it('should expose personalRating, sort by personalRating keeping null last, and filter ratedOnly', async () => {
+    await vi.waitFor(() => {
+      expect(manager.vm().data.length).toBe(3);
+    });
+
+    const film1 = manager.vm().data.find((i) => i.tmdbId === 1);
+    const film2 = manager.vm().data.find((i) => i.tmdbId === 2);
+    const tv1 = manager.vm().data.find((i) => i.tmdbId === 100);
+
+    expect(film1?.personalRating).toBeNull();
+    expect(film2?.personalRating).toBe(8);
+    expect(tv1?.personalRating).toBe(9);
+
+    // Sort asc: 8, 9, null
+    manager.toggleSort('personalRating');
+    expect(manager.vm().data.map((i) => i.personalRating)).toEqual([8, 9, null]);
+
+    // Sort desc: 9, 8, null
+    manager.toggleSort('personalRating');
+    expect(manager.vm().data.map((i) => i.personalRating)).toEqual([9, 8, null]);
+
+    // Filter ratedOnly
+    manager.toggleRatedOnly();
+    expect(manager.vm().ratedOnly).toBe(true);
+    expect(manager.vm().data.every((i) => i.personalRating !== null)).toBe(true);
+    expect(manager.vm().data.length).toBe(2);
+  });
 });

@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { MovieService } from './movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../repositories/movie.repository';
+import { ToastService } from '@services/toast.service';
 import { MovieDetails } from '@models/movie';
 import { UserMetadata } from '@models/entities/user-metadata';
 
@@ -179,6 +180,78 @@ describe('MovieService', () => {
         addedAt: expect.any(Date),
       });
       expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setPersonalRating', () => {
+    it('should ensure movie exists, create metadata with rating, and display toast when no metadata exists', async () => {
+      const toast = TestBed.inject(ToastService);
+      const toastSpy = vi.spyOn(toast, 'show');
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue(undefined);
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(undefined);
+
+      await service.setPersonalRating(550, 8);
+
+      expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledWith(550);
+      expect(mockMovieRepository.upsertMovie).toHaveBeenCalled();
+      expect(mockMovieRepository.upsertMetadata).toHaveBeenCalledWith({
+        tmdbId: 550,
+        isOwned: false,
+        isWatched: false,
+        personalRating: 8,
+        addedAt: expect.any(Date),
+      });
+      expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('Note enregistrée', '8 / 10', 'ÉVALUATION');
+    });
+
+    it('should update personalRating on existing metadata', async () => {
+      const toast = TestBed.inject(ToastService);
+      const toastSpy = vi.spyOn(toast, 'show');
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: true,
+        personalRating: 6,
+        addedAt: new Date(),
+      };
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.setPersonalRating(550, 10);
+
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, {
+        personalRating: 10,
+      });
+      expect(mockMovieRepository.upsertMetadata).not.toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('Note enregistrée', '10 / 10', 'ÉVALUATION');
+    });
+
+    it('should clear personalRating when rating is null and display confirmation toast', async () => {
+      const toast = TestBed.inject(ToastService);
+      const toastSpy = vi.spyOn(toast, 'show');
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: true,
+        personalRating: 8,
+        addedAt: new Date(),
+      };
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.setPersonalRating(550, null);
+
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, {
+        personalRating: null,
+      });
+      expect(toastSpy).toHaveBeenCalledWith(
+        'Note effacée',
+        'La note personnelle a été retirée.',
+        'ÉVALUATION'
+      );
     });
   });
 });

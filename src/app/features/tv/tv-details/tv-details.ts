@@ -96,10 +96,14 @@ export class TvDetailsComponent {
   }
 
   // ============ NOTATION PERSONNELLE ============
-  async onRatingChange(rating: number): Promise<void> {
+  async onRatingChange(rating: number | null): Promise<void> {
     await this.tvService.setPersonalRating(this.tvId(), rating);
     const title = this.tv.value()?.name ?? 'Série';
-    this.toast.show(title, `Note enregistrée : ${rating}/10`, 'ÉVALUATION');
+    if (rating !== null) {
+      this.toast.show(title, `Note enregistrée : ${rating}/10`, 'ÉVALUATION');
+    } else {
+      this.toast.show(title, 'Note personnelle effacée.', 'ÉVALUATION');
+    }
   }
 
   // ============ VIDÉOS ============

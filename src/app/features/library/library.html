@@ -131,6 +131,14 @@
       >
         Séries
       </ui-chip>
+      <span class="mx-1 text-riso-ink/30">|</span>
+      <ui-chip
+        variant="filter"
+        [active]="manager.vm().ratedOnly"
+        (clicked)="manager.toggleRatedOnly()"
+      >
+        Notés uniquement
+      </ui-chip>
     </div>
   </div>
 
@@ -237,6 +245,19 @@
       </span>
     } @else {
       <span class="text-riso-muted/50 text-xs font-mono">—</span>
+    }
+  </ng-template>
+
+  <ng-template #personalRatingCell let-item>
+    @if (item.personalRating !== null && item.personalRating !== undefined) {
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-riso-sand/70 border border-riso-ink/60 font-mono font-bold text-riso-ink text-xs shadow-xs">
+        <svg class="w-3 h-3 text-riso-rust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+        </svg>
+        <span>{{ item.personalRating }}/10</span>
+      </span>
+    } @else {
+      <span class="text-riso-muted/60 text-[10px] font-mono uppercase">Non noté</span>
     }
   </ng-template>
 

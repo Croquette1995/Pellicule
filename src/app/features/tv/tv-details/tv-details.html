@@ -82,7 +82,7 @@
           <div class="bg-riso-paper border border-riso-ink/80 p-4 sm:p-5 shadow-line-art-sm">
             <ui-rating
               label="ÉVALUER CETTE SÉRIE :"
-              [value]="meta.value()?.personalRating ?? 0"
+              [value]="meta.value()?.personalRating ?? null"
               (ratingChange)="onRatingChange($event)"
             />
           </div>

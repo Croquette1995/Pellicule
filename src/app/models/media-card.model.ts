@@ -11,6 +11,7 @@ export interface MediaCardItem {
   subtitle?: string;
   imageUrl?: string | null;
   rating?: number | null;
+  personalRating?: number | null;
   badges?: string[];
   type?: MediaType;
   isOwned?: boolean;
@@ -23,7 +24,7 @@ export interface MediaCardItem {
 export function toMediaCardFromMovie(
   movie: Movie | MovieEntity | any,
   genresMap?: Map<number, string>,
-  meta?: { isOwned?: boolean; isWatched?: boolean },
+  meta?: { isOwned?: boolean; isWatched?: boolean; personalRating?: number | null },
   posterUrl?: string | null
 ): MediaCardItem {
   const id = movie.tmdbId ?? movie.id;
@@ -41,6 +42,7 @@ export function toMediaCardFromMovie(
     subtitle: year,
     imageUrl: posterUrl ?? null,
     rating: rating !== null ? Math.round(rating * 10) / 10 : null,
+    personalRating: meta?.personalRating ?? null,
     badges,
     type: 'movie',
     isOwned: meta?.isOwned ?? false,
@@ -55,7 +57,7 @@ export function toMediaCardFromTv(
   tv: TVShow | TvShowEntity | any,
   genresMap?: Map<number, string>,
   posterUrl?: string | null,
-  meta?: { isOwned?: boolean; isWatched?: boolean }
+  meta?: { isOwned?: boolean; isWatched?: boolean; personalRating?: number | null }
 ): MediaCardItem {
   const id = tv.tmdbId ?? tv.id;
   const genreIds: number[] = tv.genreIds ?? tv.genre_ids ?? [];
@@ -72,6 +74,7 @@ export function toMediaCardFromTv(
     subtitle: year,
     imageUrl: posterUrl ?? null,
     rating: rating !== null ? Math.round(rating * 10) / 10 : null,
+    personalRating: meta?.personalRating ?? null,
     badges,
     type: 'tv',
     isOwned: meta?.isOwned ?? false,

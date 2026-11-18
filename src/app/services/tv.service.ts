@@ -219,7 +219,7 @@ export class TvService {
     }
   }
 
-  async setPersonalRating(tmdbId: number, personalRating: number): Promise<void> {
+  async setPersonalRating(tmdbId: number, personalRating: number | null): Promise<void> {
     await this.ensureTvShowExists(tmdbId);
     const meta = await this.repo.getTvMetadataByTmdbId(tmdbId);
     if (meta) {
