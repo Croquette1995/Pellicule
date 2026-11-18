@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MovieService } from '@services/movie';
+import { TvService } from '@services/tv.service';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { SlicePipe } from '@angular/common';
 import { PeopleService } from '@services/people.service';
@@ -23,7 +24,7 @@ import {
   shouldReduceMotion,
 } from '../../../../directives/motion';
 
-export type SearchTag = 'movies' | 'actors';
+export type SearchTag = 'movies' | 'tv' | 'actors';
 
 @Component({
   selector: 'app-search-bar',
@@ -42,6 +43,7 @@ export class SearchBarComponent {
   @ViewChild('closeBtnRef') closeBtnRef?: ElementRef<HTMLElement>;
 
   private movieService = inject(MovieService);
+  private tvService = inject(TvService);
   private peopleService = inject(PeopleService);
   protected navigationService = inject(NavigationService);
   protected tmdbApi = inject(TmdbApi);
@@ -59,21 +61,26 @@ export class SearchBarComponent {
 
   protected readonly tags: { key: SearchTag; icon: string; label: string }[] = [
     { key: 'movies', icon: '🎬', label: 'Films' },
+    { key: 'tv', icon: '📺', label: 'Séries' },
     { key: 'actors', icon: '🎭', label: 'Acteurs' },
   ];
 
   protected placeholder = computed(() => {
     const active = this.activeTags();
     if (active.size === 0) return 'Recherche globale…';
-    if (active.has('movies') && active.has('actors')) return 'Films, acteurs…';
-    if (active.has('movies')) return 'Rechercher un film…';
-    return 'Rechercher un acteur…';
+    const labels = this.tags.filter((t) => active.has(t.key)).map((t) => t.label);
+    return `Rechercher (${labels.join(', ')})…`;
   });
 
-  // Détermine si on cherche movies / people selon les tags (vide = les deux)
+  // Détermine si on cherche movies / tv / people selon les tags (vide = tous)
   protected showMovies = computed(() => {
     const t = this.activeTags();
     return t.size === 0 || t.has('movies');
+  });
+
+  protected showTv = computed(() => {
+    const t = this.activeTags();
+    return t.size === 0 || t.has('tv');
   });
 
   protected showActors = computed(() => {
@@ -82,9 +89,11 @@ export class SearchBarComponent {
   });
 
   protected movies = this.movieService.searchMoviesResource;
+  protected tvShows = this.tvService.searchTvResource;
   protected people = this.peopleService.searchPeopleResource;
 
   protected movieResults = computed(() => this.movies.value() ?? []);
+  protected tvResults = computed(() => this.tvShows.value() ?? []);
   protected peopleResults = computed(() => this.people.value() ?? []);
 
   protected isLoading = computed(() => {
@@ -92,13 +101,15 @@ export class SearchBarComponent {
     if (q.length < 2) return false;
     if (this.isDebouncing()) return true;
     const mLoading = this.showMovies() && this.movies.isLoading();
+    const tLoading = this.showTv() && this.tvShows.isLoading();
     const pLoading = this.showActors() && this.people.isLoading();
-    return mLoading || pLoading;
+    return mLoading || tLoading || pLoading;
   });
 
   protected totalResultsCount = computed(() => {
     let count = 0;
     if (this.showMovies()) count += this.movieResults().length;
+    if (this.showTv()) count += this.tvResults().length;
     if (this.showActors()) count += this.peopleResults().length;
     return count;
   });
@@ -249,6 +260,7 @@ export class SearchBarComponent {
     }
     this.activeTags.set(new Set());
     this.movieService.searchQuery.set('');
+    this.tvService.searchQuery.set('');
     this.peopleService.searchQuery.set('');
     this.isOpenChange.emit(false);
   }
@@ -264,6 +276,7 @@ export class SearchBarComponent {
       this.isDebouncing.set(false);
       this.debouncedQuery.set('');
       this.movieService.searchQuery.set('');
+      this.tvService.searchQuery.set('');
       this.peopleService.searchQuery.set('');
       return;
     }
@@ -273,6 +286,7 @@ export class SearchBarComponent {
       this.isDebouncing.set(false);
       this.debouncedQuery.set(trimmed);
       this.movieService.searchQuery.set(trimmed);
+      this.tvService.searchQuery.set(trimmed);
       this.peopleService.searchQuery.set(trimmed);
     }, 220);
   }
@@ -286,6 +300,11 @@ export class SearchBarComponent {
   protected navigateToMovie(id: number): void {
     this.close();
     this.navigationService.navigateToMovie(id);
+  }
+
+  protected navigateToTv(id: number): void {
+    this.close();
+    this.navigationService.navigateToTv(id);
   }
 
   protected navigateToPerson(id: number): void {

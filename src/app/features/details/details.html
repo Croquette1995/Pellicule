@@ -12,13 +12,13 @@
   <div class="max-w-5xl mx-auto px-4 pb-24 relative z-10 flex flex-col gap-6 select-none">
 
     <!-- Onglets de navigation Linotype -->
-    <div class="sticky top-14 z-30 flex justify-center w-full px-2">
-      <div class="flex items-center gap-1 p-1 bg-riso-sand border border-riso-ink shadow-line-art-sm">
+    <div class="sticky top-[var(--app-header-height)] z-30 flex justify-center w-full px-1 sm:px-2">
+      <div class="flex flex-wrap items-center justify-center gap-1 p-1 bg-riso-sand border border-riso-ink shadow-line-art-sm max-w-full">
 
         <!-- Tab 1 : Aperçu -->
         <button
           type="button"
-          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
           [class]="activeMainTab() === 'overview'
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
@@ -31,7 +31,7 @@
         <!-- Tab 2 : Casting -->
         <button
           type="button"
-          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
           [class]="activeMainTab() === 'cast'
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
@@ -44,7 +44,7 @@
         <!-- Tab 3 : Médias -->
         <button
           type="button"
-          class="px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
           [class]="activeMainTab() === 'media'
             ? 'bg-riso-rust text-white font-bold shadow-xs'
             : 'text-riso-muted hover:text-riso-ink'"
@@ -68,6 +68,23 @@
           <app-movie-status
             [meta]="movieService.movieMetadataResource.value()"
             [tmdbId]="movieId()" />
+
+          <!-- Note personnelle -->
+          <div class="bg-riso-paper border border-riso-ink/80 p-4 sm:p-5 shadow-line-art-sm">
+            <ui-rating
+              label="ÉVALUER CE FILM :"
+              [value]="movieService.movieMetadataResource.value()?.personalRating ?? null"
+              (ratingChange)="onRatingChange($event)"
+            />
+          </div>
+
+          <!-- Journal de visionnage & Critique -->
+          <app-movie-diary-section
+            [tmdbId]="movieId()"
+            [movieTitle]="m.title"
+            [logs]="watchLogs.value() ?? []"
+            [defaultRating]="movieService.movieMetadataResource.value()?.personalRating ?? null"
+          />
 
           <app-watch-provider
             [providers]="watchProviders.value() ?? null"
@@ -157,11 +174,13 @@
   <!-- Modal acteur au format Gazette d'imprimerie -->
   @if (selectedActor(); as actor) {
     <div
-      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      [appSafeArea]="{ top: true, bottom: true, left: true, right: true }"
+      [safeAreaExtra]="{ top: '1rem', bottom: '1rem', left: '1rem', right: '1rem' }"
       (click)="closeActorDetail()"
     >
       <div
-        class="bg-paper-grain line-art-border rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-6 text-riso-ink shadow-2xl relative space-y-4"
+        class="bg-paper-grain line-art-border rounded-xl w-full max-w-lg max-h-full overflow-y-auto p-5 sm:p-6 text-riso-ink shadow-2xl relative space-y-4"
         (click)="$event.stopPropagation()"
       >
         <!-- Bouton fermer -->
@@ -229,7 +248,10 @@
   }
 
   @if (isLoadingActorDetail()) {
-    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+    <div
+      class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      [appSafeArea]="{ top: true, bottom: true, left: true, right: true }"
+    >
       <div class="p-4 bg-paper-grain border border-riso-ink shadow-2xl flex items-center gap-3 text-riso-ink font-mono text-xs">
         <svg class="w-5 h-5 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>

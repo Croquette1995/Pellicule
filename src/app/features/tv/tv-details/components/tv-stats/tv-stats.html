@@ -1,0 +1,122 @@
+<div class="space-y-4 select-none">
+  <!-- Grille de statistiques Linotype -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+
+    <!-- 1. SCORE LINOTYPE -->
+    <div class="col-span-2 sm:col-span-1 sm:row-span-2 flex flex-col items-center justify-center gap-1 bg-riso-paper border border-riso-ink p-3 shadow-line-art-sm text-center">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">ÉVALUATION REGISTRE</span>
+      <span class="text-3xl font-serifhead font-bold text-riso-rust leading-none">
+        {{ tv().vote_average.toFixed(1) }}
+      </span>
+      <span class="text-[10px] font-mono text-riso-muted">sur 10</span>
+
+      <div class="flex gap-0.5 my-1">
+        @for (star of stars(); track $index) {
+          <svg width="12" height="12" viewBox="0 0 24 24" class="fill-current" [class]="star ? 'text-riso-rust' : 'text-riso-sand'">
+            <circle cx="12" cy="12" r="10" stroke="#1D1A16" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="3" fill="#1D1A16"/>
+            <path d="M12 2v7M12 15v7M2 12h7M15 12h7" stroke="#1D1A16" stroke-width="1.5"/>
+          </svg>
+        }
+      </div>
+
+      <span class="text-[9px] font-mono text-riso-muted">
+        {{ tv().vote_count }} suffrages
+      </span>
+    </div>
+
+    <!-- 2. CORPUS PHYSIQUE / POSSÉDÉ -->
+    <button
+      type="button"
+      (click)="tvService.toggleOwned(tv().id)"
+      class="flex flex-col justify-between border p-2.5 text-left transition-all active:translate-x-0.5 active:translate-y-0.5 cursor-pointer shadow-line-art-sm"
+      [class]="meta()?.isOwned
+        ? 'bg-riso-rust text-white border-riso-ink'
+        : 'bg-riso-sand/60 border-riso-ink text-riso-ink hover:border-riso-rust'"
+    >
+      <div class="flex items-center justify-between w-full text-[9px] font-mono uppercase">
+        <span>COFFRET / RAYON</span>
+        <i [class]="meta()?.isOwned ? 'fa-solid fa-check' : 'fa-solid fa-plus'"></i>
+      </div>
+      <span class="text-xs font-serifhead font-bold mt-1 truncate">
+        {{ meta()?.isOwned ? 'En Rayon (Possédé)' : 'Non acquis' }}
+      </span>
+    </button>
+
+    <!-- 3. PROGRESSION ÉPISODES -->
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <div class="flex items-center justify-between text-[9px] font-mono uppercase text-riso-muted">
+        <span>PROGRESSION</span>
+        <span class="font-bold text-riso-rust">{{ progressPercent() }}%</span>
+      </div>
+      <span class="text-xs font-serifhead font-bold text-riso-ink">
+        {{ watchedCount() }} / {{ tv().number_of_episodes }} ép.
+      </span>
+      <div class="w-full h-1.5 bg-riso-paper border border-riso-ink/40 mt-1">
+        <div class="h-full bg-riso-rust transition-all duration-300" [style.width.%]="progressPercent()"></div>
+      </div>
+    </div>
+
+    <!-- 4. SAISONS -->
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">ARCHITECTURE</span>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xs font-serifhead font-bold text-riso-ink">{{ tv().number_of_seasons }}</span>
+        <span class="text-[10px] font-mono text-riso-muted">saison{{ tv().number_of_seasons > 1 ? 's' : '' }}</span>
+      </div>
+    </div>
+
+    <!-- 5. DURÉE MOYENNE -->
+    @if (tv().episode_run_time.length > 0) {
+      <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+        <span class="text-[9px] font-mono uppercase text-riso-muted">FORMAT ÉPISODE</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-xs font-serifhead font-bold text-riso-ink">~{{ tv().episode_run_time[0] }}</span>
+          <span class="text-[10px] font-mono text-riso-muted">minutes</span>
+        </div>
+      </div>
+    }
+
+    <!-- 6. STATUT DIFFUSION -->
+    <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+      <span class="text-[9px] font-mono uppercase text-riso-muted">STATUT DIFFUSION</span>
+      <div>
+        <span class="inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 bg-riso-sand border border-riso-ink text-riso-ink truncate max-w-full">
+          {{ tv().in_production ? 'En production' : tv().status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 7. DIFFUSEUR PRINCIPAL -->
+    @if (tv().networks.length > 0) {
+      <div class="flex flex-col justify-between bg-riso-sand/40 border border-riso-ink p-2.5 shadow-xs">
+        <span class="text-[9px] font-mono uppercase text-riso-muted">CHAÎNE / RÉSEAU</span>
+        <span class="text-xs font-serifhead font-bold text-riso-ink truncate">
+          {{ tv().networks[0].name }}
+        </span>
+      </div>
+    }
+  </div>
+
+  <!-- Barre de statut de visionnage (À voir / En cours / Terminée) -->
+  <div class="flex flex-wrap items-center justify-between gap-3 bg-riso-paper border border-riso-ink/70 p-3.5 shadow-line-art-sm">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+      <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-riso-ink">
+        Statut de suivi :
+      </span>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @for (opt of statusOptions; track opt.key) {
+        <ui-chip
+          variant="filter"
+          [active]="meta()?.status === opt.key"
+          (clicked)="tvService.setStatus(tv().id, opt.key)"
+        >
+          {{ opt.label }}
+        </ui-chip>
+      }
+    </div>
+  </div>
+</div>

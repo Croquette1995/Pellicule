@@ -1,6 +1,8 @@
-<div
-  class="fixed bottom-0 inset-x-0 z-50 bg-riso-paper border-t-2 border-riso-ink flex justify-around items-center py-2 px-4 shadow-2xl select-none"
-  style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem); padding-left: max(env(safe-area-inset-left, 0px), 1rem); padding-right: max(env(safe-area-inset-right, 0px), 1rem);"
+<nav
+  aria-label="Navigation principale"
+  class="fixed bottom-0 inset-x-0 z-40 bg-riso-paper border-t-2 border-riso-ink grid grid-cols-6 items-center gap-0.5 pt-1.5 shadow-2xl select-none"
+  [appSafeArea]="{ bottom: true, left: true, right: true }"
+  [safeAreaExtra]="{ bottom: '0.5rem', left: '0.25rem', right: '0.25rem' }"
 >
 
   <button
@@ -8,36 +10,84 @@
     routerLink="/"
     routerLinkActive="text-riso-rust font-bold"
     [routerLinkActiveOptions]="{ exact: true }"
-    class="flex flex-col items-center gap-1 text-riso-muted hover:text-riso-ink transition font-mono text-[10px] cursor-pointer"
+    title="Accueil"
+    aria-label="Accueil"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
   >
-    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
     </svg>
-    <span>Accueil</span>
+    <span class="w-full truncate text-center">Accueil</span>
   </button>
 
   <button
     type="button"
     routerLink="/films"
     routerLinkActive="text-riso-rust font-bold"
-    class="flex flex-col items-center gap-1 text-riso-muted hover:text-riso-ink transition font-mono text-[10px] cursor-pointer"
+    title="Films"
+    aria-label="Films"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
   >
-    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
     </svg>
-    <span>Films</span>
+    <span class="w-full truncate text-center">Films</span>
+  </button>
+
+  <button
+    type="button"
+    routerLink="/series"
+    routerLinkActive="text-riso-rust font-bold"
+    title="Séries"
+    aria-label="Séries"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
+  >
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 7h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1zm5-3l3 3 3-3" />
+    </svg>
+    <span class="w-full truncate text-center">Séries</span>
   </button>
 
   <button
     type="button"
     routerLink="/library"
     routerLinkActive="text-riso-rust font-bold"
-    class="flex flex-col items-center gap-1 text-riso-muted hover:text-riso-ink transition font-mono text-[10px] cursor-pointer"
+    title="Bibliothèque"
+    aria-label="Bibliothèque"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
   >
-    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
     </svg>
-    <span>Bibliothèque</span>
+    <span class="w-full truncate text-center">Bibliothèque</span>
   </button>
 
-</div>
+  <button
+    type="button"
+    routerLink="/diary"
+    routerLinkActive="text-riso-rust font-bold"
+    title="Journal"
+    aria-label="Journal"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
+  >
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+    </svg>
+    <span class="w-full truncate text-center">Journal</span>
+  </button>
+
+  <button
+    type="button"
+    routerLink="/stats"
+    routerLinkActive="text-riso-rust font-bold"
+    title="Observatoire"
+    aria-label="Observatoire"
+    class="min-w-0 w-full min-h-[44px] px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-riso-muted hover:text-riso-ink transition font-mono text-[9px] sm:text-[10px] leading-tight cursor-pointer touch-manipulation"
+  >
+    <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 19h16M7 16v-5m5 5V6m5 10v-8" />
+    </svg>
+    <span class="w-full truncate text-center">Observatoire</span>
+  </button>
+
+</nav>

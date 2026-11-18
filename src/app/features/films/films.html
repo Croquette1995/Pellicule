@@ -88,7 +88,7 @@
   <!-- 3. ACTIONS PROJETÉES DANS LES CARTES MÉDIA    -->
   <!-- ============================================== -->
   <ng-template #searchActions let-cardItem>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <!-- Bouton Consulter -->
       <button
         type="button"
@@ -102,7 +102,7 @@
       <!-- Bouton Ajouter / Possédé -->
       <button
         type="button"
-        class="px-3 py-1.5 font-mono text-xs uppercase tracking-wider border shadow-line-art-sm cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
+        class="px-2.5 sm:px-3 py-1.5 font-mono text-xs uppercase tracking-wider border shadow-line-art-sm cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
         [class]="cardItem.isOwned
           ? 'bg-riso-rust text-white border-riso-ink font-bold'
           : 'bg-riso-sand text-riso-ink border-riso-ink hover:bg-riso-rust hover:text-white'"
@@ -135,7 +135,7 @@
       </div>
     } @else {
       <div class="space-y-1">
-        <div class="flex items-center justify-between text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1 mb-3">
           <span>{{ results.length }} NOTICES TROUVÉES</span>
           <span>SÉLECTIONNEZ POUR CONSULTER OU AJOUTER AU RAYON</span>
         </div>

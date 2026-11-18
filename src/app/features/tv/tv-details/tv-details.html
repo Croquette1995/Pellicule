@@ -1,0 +1,206 @@
+@if (tv.isLoading()) {
+  <div class="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-riso-muted">
+    <svg class="w-10 h-10 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+    </svg>
+    <p class="font-mono text-xs uppercase tracking-wider">Extraction du feuilleton du registre...</p>
+  </div>
+} @else if (tv.hasValue() && tv.value(); as show) {
+
+  <app-tv-hero [tv]="show" />
+
+  <div class="max-w-5xl mx-auto px-4 pb-24 relative z-10 flex flex-col gap-6 select-none">
+
+    <!-- Onglets de navigation Linotype -->
+    <div class="sticky top-[var(--app-header-height)] z-30 flex justify-center w-full px-1 sm:px-2">
+      <div class="flex flex-wrap items-center justify-center gap-1 p-1 bg-riso-sand border border-riso-ink shadow-line-art-sm max-w-full">
+
+        <!-- Tab 1 : Aperçu -->
+        <button
+          type="button"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'overview'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('overview')"
+        >
+          <i class="fa-solid fa-circle-info mr-1"></i>
+          <span>Aperçu</span>
+        </button>
+
+        <!-- Tab 2 : Saisons & Épisodes -->
+        <button
+          type="button"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'seasons'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('seasons')"
+        >
+          <i class="fa-solid fa-list-check mr-1"></i>
+          <span>Saisons & Épisodes</span>
+        </button>
+
+        <!-- Tab 3 : Casting -->
+        <button
+          type="button"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'cast'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('cast')"
+        >
+          <i class="fa-solid fa-users mr-1"></i>
+          <span>Casting</span>
+        </button>
+
+        <!-- Tab 4 : Médias -->
+        <button
+          type="button"
+          class="px-3 sm:px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all cursor-pointer"
+          [class]="activeMainTab() === 'media'
+            ? 'bg-riso-rust text-white font-bold shadow-xs'
+            : 'text-riso-muted hover:text-riso-ink'"
+          (click)="setMainTab('media')"
+        >
+          <i class="fa-solid fa-film mr-1"></i>
+          <span>Médias</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Switch sur l'onglet actif -->
+    @switch (activeMainTab()) {
+
+      <!-- ONGLET 1 : APERÇU -->
+      @case ('overview') {
+        <div class="flex flex-col gap-6">
+          <app-tv-stats [tv]="show" [meta]="meta.value()" />
+
+          <!-- Note personnelle -->
+          <div class="bg-riso-paper border border-riso-ink/80 p-4 sm:p-5 shadow-line-art-sm">
+            <ui-rating
+              label="ÉVALUER CETTE SÉRIE :"
+              [value]="meta.value()?.personalRating ?? null"
+              (ratingChange)="onRatingChange($event)"
+            />
+          </div>
+
+          <app-watch-provider
+            [providers]="watchProviders.value() ?? null"
+            [isLoading]="watchProviders.isLoading()" />
+
+          <!-- Synopsis -->
+          @if (show.overview) {
+            <div class="bg-riso-paper border border-riso-ink/80 p-5 sm:p-6 shadow-line-art-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-riso-ink flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+                  EXTRAIT DE LA CHRONIQUE OFFICIELLE
+                </span>
+                <span class="text-[10px] font-mono text-riso-rust">TIRAGE NUMÉRIQUE</span>
+              </div>
+
+              <p class="text-sm font-editorial italic text-riso-ink/90 leading-relaxed bg-riso-sand/40 p-4 border-l-2 border-riso-rust shadow-xs">
+                « {{ show.overview }} »
+              </p>
+            </div>
+          }
+
+          <!-- Créateurs & Studios -->
+          @if (show.created_by.length > 0 || show.production_companies.length > 0) {
+            <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4">
+              @if (show.created_by.length > 0) {
+                <div class="space-y-1.5">
+                  <span class="text-[10px] font-mono uppercase font-bold text-riso-muted tracking-wider block">
+                    CRÉATION & SHOWRUNNING
+                  </span>
+                  <div class="flex flex-wrap gap-2">
+                    @for (creator of show.created_by; track creator.id) {
+                      <span class="px-2.5 py-1 text-xs font-serifhead font-bold border border-riso-ink/50 bg-riso-sand/50 text-riso-ink">
+                        {{ creator.name }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (show.production_companies.length > 0) {
+                <div class="space-y-2 pt-2 border-t border-riso-ink/15">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-serifhead font-bold text-sm text-riso-ink uppercase">
+                      Maisons de Production & Diffuseurs
+                    </h3>
+                    <span class="text-[10px] font-mono text-riso-muted">STUDIOS RECONNUS</span>
+                  </div>
+                  <div class="flex flex-wrap gap-4 items-center pt-1">
+                    @for (company of show.production_companies; track company.id) {
+                      @if (company.logo_path) {
+                        <div class="p-2 border border-riso-ink/30 bg-riso-sand/60">
+                          <img
+                            [src]="tmdbApi.getImageUrl(company.logo_path, 'w185')"
+                            [title]="company.name"
+                            [alt]="company.name"
+                            class="h-7 object-contain filter contrast-125"
+                          />
+                        </div>
+                      } @else {
+                        <span class="px-2.5 py-1 text-xs font-mono border border-dashed border-riso-ink/50 bg-riso-sand/40 text-riso-clay">
+                          {{ company.name }}
+                        </span>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Séries similaires -->
+          <app-tv-recommendations
+            [recommendations]="recommendations.value() ?? []"
+            (tvClicked)="showTvDetails($event)" />
+        </div>
+      }
+
+      <!-- ONGLET 2 : SAISONS & ÉPISODES -->
+      @case ('seasons') {
+        <app-tv-seasons
+          [tvId]="tvId()"
+          [seasons]="show.seasons"
+          [totalEpisodesInShow]="show.number_of_episodes"
+          [selectedSeasonNumber]="tvService.currentSeasonNumber()"
+          [seasonDetails]="seasonDetails.value() ?? null"
+          [isLoadingSeason]="seasonDetails.isLoading()"
+          [meta]="meta.value()"
+          (seasonSelected)="selectSeason($event)" />
+      }
+
+      <!-- ONGLET 3 : CASTING & ÉQUIPE -->
+      @case ('cast') {
+        <app-movie-cast
+          [credits]="credits.value() ?? null"
+          [visibleCast]="visibleCast()"
+          [visibleCrewDepts]="visibleCrewDepts()"
+          [activeTab]="activeCastTab()"
+          [showAllCast]="showAllCast()"
+          [hiddenCrewDeptsCount]="hiddenCrewDeptsCount()"
+          (tabChange)="activeCastTab.set($event)"
+          (actorClicked)="navigationService.navigateToPerson($event)"
+          (showAllCastChange)="showAllCast.set(true)"
+          (showAllCrewChange)="showAllCrew.set(true)" />
+      }
+
+      <!-- ONGLET 4 : MÉDIAS / VIDÉOS -->
+      @case ('media') {
+        <app-movie-videos
+          [videos]="videos.value() ?? []"
+          [activeVideoIndex]="activeVideoIndex()"
+          [activeVideoUrl]="activeVideoUrl()"
+          (videoSelected)="selectVideo($event)" />
+      }
+    }
+
+  </div>
+}

@@ -117,18 +117,32 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
           }
 
           <!-- Bas de fiche / Ticket coupon -->
-          <div class="mt-2 pt-2 border-t border-dashed border-riso-ink/40 text-[10px] font-mono flex items-center justify-between text-riso-muted">
-            @if (item().rating) {
-              <div class="flex items-center gap-1">
-                <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
-                <span class="text-[8px] opacity-70">/10</span>
-              </div>
-            } @else {
-              <span>—</span>
-            }
+          <div class="mt-2 pt-2 border-t border-dashed border-riso-ink/40 text-[10px] font-mono flex flex-wrap items-center justify-between gap-1.5 text-riso-muted min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              @if (item().rating) {
+                <div class="flex items-center gap-1">
+                  <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
+                  <span class="text-[8px] opacity-70">/10</span>
+                </div>
+              } @else {
+                <span>—</span>
+              }
+
+              @if (item().personalRating !== null && item().personalRating !== undefined) {
+                <span
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-riso-sand border border-riso-ink/50 text-riso-ink font-bold text-[9px]"
+                  title="Ma note personnelle"
+                >
+                  <svg class="w-2.5 h-2.5 text-riso-rust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+                  </svg>
+                  <span>{{ item().personalRating }}/10</span>
+                </span>
+              }
+            </div>
 
             @if (actionsTpl()) {
-              <div (click)="$event.stopPropagation()">
+              <div class="min-w-0 max-w-full ml-auto" (click)="$event.stopPropagation()">
                 <ng-container *ngTemplateOutlet="actionsTpl()!; context: { $implicit: item() }" />
               </div>
             }
@@ -167,15 +181,26 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
         <!-- Corps de fiche d'inventaire -->
         <div class="flex flex-col justify-between flex-1 p-3 gap-2 min-w-0">
           <div>
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 text-[10px] font-mono text-riso-muted">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-riso-muted">
                   @if (item().subtitle) {
                     <span>{{ item().subtitle }}</span>
                     <span>•</span>
                   }
                   @if (item().rating) {
                     <span class="text-riso-rust font-bold">★ {{ item().rating }}</span>
+                  }
+                  @if (item().personalRating !== null && item().personalRating !== undefined) {
+                    <span
+                      class="inline-flex items-center gap-1 px-1.5 py-0.2 bg-riso-sand border border-riso-ink/50 text-riso-ink font-bold text-[9px]"
+                      title="Ma note personnelle"
+                    >
+                      <svg class="w-2.5 h-2.5 text-riso-rust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+                      </svg>
+                      <span>{{ item().personalRating }}/10</span>
+                    </span>
                   }
                 </div>
 
@@ -185,7 +210,7 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
               </div>
 
               <!-- Statuts d'archivage -->
-              <div class="flex items-center gap-1 shrink-0">
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
                 @if (item().isOwned) {
                   <span class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold bg-riso-paper text-riso-ink border border-riso-ink">
                     POSSÉDÉ
@@ -206,9 +231,9 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
             }
           </div>
 
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-riso-ink/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-dashed border-riso-ink/20 min-w-0">
             <!-- Badges -->
-            <div class="flex flex-wrap gap-1">
+            <div class="flex flex-wrap gap-1 min-w-0">
               @if (item().badges && item().badges!.length > 0) {
                 @for (b of item().badges!.slice(0, 3); track b) {
                   <span class="px-1.5 py-0.2 border border-dashed border-riso-ink/40 text-[9px] font-mono text-riso-clay bg-riso-sand/40">
@@ -220,7 +245,7 @@ export type MediaCardVariant = 'poster' | 'row' | 'compact';
 
             <!-- Actions Desktop / Mobile -->
             @if (actionsTpl()) {
-              <div class="shrink-0 flex items-center gap-1.5" (click)="$event.stopPropagation()">
+              <div class="flex flex-wrap items-center gap-1.5 max-w-full ml-auto" (click)="$event.stopPropagation()">
                 <ng-container *ngTemplateOutlet="actionsTpl()!; context: { $implicit: item() }" />
               </div>
             }

@@ -7,18 +7,21 @@ import { NavbarComponent } from './features/shared/navbar/navbar.component';
 import {PlatformService} from './services/platform';
 import {BottomDockComponent} from './features/shared/bottom-dock/bottom-dock';
 import { ToastComponent } from './ui/toast/toast.component';
+import { SafeAreaDirective } from './ui/safe-area/safe-area.directive';
+import { DemoService } from './services/demo.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, BottomDockComponent, ToastComponent],
+  imports: [RouterOutlet, NavbarComponent, BottomDockComponent, ToastComponent, SafeAreaDirective],
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
   protected readonly title = signal('test-angular');
   protected movieService = inject(MovieService);
+  protected demoService = inject(DemoService);
   private router = inject(Router);
   protected platformService = inject(PlatformService);
 

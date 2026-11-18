@@ -1,0 +1,173 @@
+<section
+  class="bg-riso-paper border border-riso-ink/80 p-5 sm:p-6 shadow-line-art-sm space-y-5"
+  data-testid="movie-diary-section"
+>
+  <!-- En-tête Journal & Critique -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-riso-ink/20 pb-3">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+        <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-riso-ink">
+          JOURNAL & CRITIQUE PERSONNELLE
+        </h3>
+        @if (logs().length > 0) {
+          <ui-badge variant="tag" status="owned">{{ logsCountLabel() }}</ui-badge>
+        }
+      </div>
+      <p class="text-xs font-editorial italic text-riso-muted">
+        Coupures d'archive, dates de projection et notes de séance.
+      </p>
+    </div>
+
+    <ui-button
+      variant="primary"
+      size="sm"
+      data-testid="log-watch-button"
+      (clicked)="openCreateModal()"
+    >
+      <i class="fa-solid fa-feather-pointed text-xs"></i>
+      <span>Consigner un visionnage</span>
+    </ui-button>
+  </div>
+
+  <!-- Historique des visionnages -->
+  @if (logs().length === 0) {
+    <div class="bg-riso-sand/40 border border-dashed border-riso-ink/40 p-5 text-center space-y-2">
+      <p class="font-serifhead font-bold text-sm text-riso-ink">
+        Aucune séance consignée pour ce film
+      </p>
+      <p class="text-xs font-editorial italic text-riso-muted max-w-md mx-auto">
+        Archivez votre première projection avec la date, le contexte de salle et vos impressions critiques.
+      </p>
+    </div>
+  } @else {
+    <div
+      class="space-y-4"
+      appMotionStagger
+      [trigger]="logs().length"
+    >
+      @for (log of logs(); track log.id ?? $index) {
+        @let ctx = contextMeta(log.context);
+        <article
+          class="bg-paper-grain border border-riso-ink p-4 sm:p-5 shadow-line-art-sm relative space-y-3"
+          data-testid="watch-log-card"
+        >
+          <!-- Repère typographique d'archive -->
+          <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-riso-rust pointer-events-none"></div>
+          <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-riso-rust pointer-events-none"></div>
+
+          <!-- Ligne d'en-tête de la coupure -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-riso-ink/30 pb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 bg-riso-sand border border-riso-ink/60 font-mono text-[11px] font-bold text-riso-ink uppercase">
+                <i class="fa-regular fa-calendar mr-1.5 text-riso-rust"></i>
+                {{ formatDate(log.watchedAt) }}
+              </span>
+
+              <ui-badge variant="tag" status="neutral">
+                <i [class]="ctx.icon + ' mr-1 text-[9px] text-riso-rust'"></i>
+                {{ ctx.label }}
+              </ui-badge>
+
+              @if (log.isRewatch) {
+                <ui-badge variant="tag" status="series">
+                  <i class="fa-solid fa-rotate-right mr-1 text-[9px]"></i>
+                  REWATCH
+                </ui-badge>
+              } @else {
+                <ui-badge variant="tag" status="watchlist">
+                  1RE PROJECTION
+                </ui-badge>
+              }
+            </div>
+
+            <div class="flex items-center gap-2">
+              @if (log.rating !== null) {
+                <span class="px-2.5 py-0.5 bg-riso-rust text-white border border-riso-ink font-mono text-xs font-bold shadow-xs">
+                  {{ log.rating.toFixed(1) }} / 10
+                </span>
+              }
+
+              <ui-button
+                variant="ghost"
+                title="Modifier ce visionnage"
+                (clicked)="openEditModal(log)"
+              >
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+              </ui-button>
+
+              <ui-button
+                variant="ghost"
+                title="Supprimer ce visionnage"
+                (clicked)="requestDelete(log)"
+              >
+                <i class="fa-solid fa-trash text-xs"></i>
+              </ui-button>
+            </div>
+          </div>
+
+          <!-- Critique personnelle -->
+          @if (log.review) {
+            <p class="text-sm font-editorial text-riso-ink leading-relaxed whitespace-pre-line">
+              {{ log.review }}
+            </p>
+          } @else {
+            <p class="text-xs font-editorial italic text-riso-muted">
+              Séance archivée sans note rédactionnelle.
+            </p>
+          }
+
+          <!-- Réplique favorite -->
+          @if (log.favoriteQuote) {
+            <blockquote class="border-l-2 border-riso-rust bg-riso-sand/50 px-3.5 py-2 font-editorial italic text-xs text-riso-clay">
+              « {{ log.favoriteQuote }} »
+            </blockquote>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<!-- Modal Ajout / Édition -->
+<app-watch-log-modal
+  [open]="isModalOpen()"
+  [movieTitle]="movieTitle()"
+  [initialLog]="editingLog()"
+  [defaultIsRewatch]="defaultIsRewatch()"
+  [defaultRating]="defaultRating()"
+  [isSaving]="isSaving()"
+  (closed)="closeModal()"
+  (submitted)="onModalSubmit($event)"
+/>
+
+<!-- Modal Confirmation Suppression -->
+<ui-modal
+  [open]="logPendingDelete() !== null"
+  title="Retirer cette projection ?"
+  subtitle="SUPPRESSION D'ARCHIVE"
+  maxWidth="sm"
+  (closed)="cancelDelete()"
+>
+  @if (logPendingDelete(); as log) {
+    <div class="space-y-4">
+      <p class="text-sm font-editorial text-riso-ink leading-relaxed">
+        Voulez-vous supprimer la fiche du <strong>{{ formatDate(log.watchedAt) }}</strong> ?
+        @if (logs().length === 1) {
+          <span class="block mt-1.5 text-xs text-riso-clay italic">
+            Il s'agit du dernier visionnage enregistré : le statut « Visionné » du film sera retiré.
+          </span>
+        }
+      </p>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-riso-ink/20">
+        <ui-button variant="ghost" [disabled]="isDeleting()" (clicked)="cancelDelete()">
+          Annuler
+        </ui-button>
+        <ui-button variant="danger" [disabled]="isDeleting()" (clicked)="confirmDelete()">
+          {{ isDeleting() ? 'Suppression...' : 'Supprimer' }}
+        </ui-button>
+      </div>
+    </div>
+  }
+</ui-modal>

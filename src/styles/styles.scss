@@ -69,23 +69,11 @@
   scrollbar-width: none;
 }
 
-/* Safe areas Capacitor */
+/* Safe areas (Capacitor SystemBars / passerelle Android < 15 / Web & iOS env()) */
 :root {
-  --sat: env(safe-area-inset-top, 0px);
-  --sab: env(safe-area-inset-bottom, 0px);
-  --sal: env(safe-area-inset-left, 0px);
-  --sar: env(safe-area-inset-right, 0px);
-}
-
-.app-header {
-  display: block;
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  padding-top: var(--sat);
-}
-
-.app-footer {
-  display: block;
-  padding-bottom: calc(12px + var(--sab));
+  --sat: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --sab: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --sal: max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
+  --sar: max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px));
+  --app-header-height: calc(3.5rem + var(--sat));
 }

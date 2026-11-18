@@ -38,14 +38,14 @@
 
   <div class="grid gap-6">
     @for (item of unresolvedMoviesResource.value(); track item.id) {
-      <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-riso-ink/20 pb-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="px-1.5 py-0.2 text-[9px] font-mono uppercase bg-red-900/10 text-red-900 border border-red-900/30 font-bold">
+      <div class="bg-riso-paper border border-riso-ink/80 p-4 sm:p-5 shadow-line-art-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-riso-ink/20 pb-3 min-w-0">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.2 text-[9px] font-mono uppercase bg-red-900/10 text-red-900 border border-red-900/30 font-bold shrink-0">
                 FICHIER SOURCE
               </span>
-              <span class="font-mono text-xs font-bold text-riso-ink">{{ item.filename }}</span>
+              <span class="font-mono text-xs font-bold text-riso-ink break-all min-w-0">{{ item.filename }}</span>
             </div>
             <p class="text-xs font-editorial italic text-riso-clay mt-1">
               Interprété comme : <strong class="text-riso-ink">{{ item.title }}</strong> ({{ item.year || 'Année inconnue' }})
@@ -53,16 +53,16 @@
           </div>
 
           <!-- Recherche manuelle -->
-          <div class="flex items-center">
+          <div class="flex items-center w-full md:w-auto min-w-0">
             <input
               #manualQuery
               type="text"
-              class="bg-riso-sand border border-riso-ink px-3 py-1.5 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust w-48 sm:w-64"
+              class="bg-riso-sand border border-riso-ink px-3 py-1.5 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust w-full sm:w-64 min-w-0 flex-1 md:flex-initial"
               placeholder="Recherche manuelle TMDB..."
             />
             <button
               type="button"
-              class="px-3 py-1.5 bg-riso-rust text-white font-mono text-xs border border-riso-ink border-l-0 hover:bg-riso-clay transition cursor-pointer"
+              class="px-3 py-1.5 bg-riso-rust text-white font-mono text-xs border border-riso-ink border-l-0 hover:bg-riso-clay transition cursor-pointer shrink-0"
               (click)="movieService.searchQuery.set(manualQuery.value)"
             >
               🔍

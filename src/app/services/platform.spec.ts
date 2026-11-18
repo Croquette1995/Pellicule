@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Platform } from './platform';
+import { PlatformService } from './platform';
 
-describe('Platform', () => {
-  let service: Platform;
+describe('PlatformService', () => {
+  let service: PlatformService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Platform);
+    service = TestBed.inject(PlatformService);
   });
 
   it('should be created', () => {

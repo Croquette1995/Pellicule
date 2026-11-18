@@ -13,6 +13,7 @@ describe('GridCardComponent', () => {
 
     fixture = TestBed.createComponent(GridCardComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('items', []);
     fixture.detectChanges();
   });
 

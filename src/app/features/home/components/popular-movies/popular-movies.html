@@ -1,11 +1,11 @@
 <section class="space-y-4">
-  <div class="flex items-center justify-between border-b border-riso-ink/30 pb-2">
-    <div class="flex items-center gap-3">
-      <div class="w-2.5 h-2.5 bg-riso-rust"></div>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-riso-ink/30 pb-2">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-2.5 h-2.5 bg-riso-rust shrink-0"></div>
       <h2 class="text-xl sm:text-2xl font-serifhead font-bold text-riso-ink uppercase tracking-tight">
         Les Parutions Populaires
       </h2>
-      <span class="text-[9px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30">
+      <span class="text-[9px] font-mono tracking-widest uppercase bg-riso-rust/15 text-riso-clay px-2 py-0.5 rounded border border-riso-rust/30 shrink-0">
         TENDANCE REGISTRE
       </span>
     </div>
@@ -34,7 +34,7 @@
     <div class="flex flex-row gap-5 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
       @for (movie of resource().value(); track movie.id; let idx = $index) {
         <article
-          class="group flex flex-row gap-3 bg-riso-paper p-3 border border-riso-ink/80 hover:border-riso-rust w-80 md:w-96 shrink-0 h-44 snap-start transition-all duration-300 shadow-sm hover:shadow-line-art cursor-pointer select-none relative"
+          class="group flex flex-row gap-3 bg-riso-paper p-3 border border-riso-ink/80 hover:border-riso-rust w-[82vw] max-w-80 md:w-96 shrink-0 h-44 snap-start transition-all duration-300 shadow-sm hover:shadow-line-art cursor-pointer select-none relative"
           (click)="movieService.navigateToMovie(movie.id)"
         >
           <!-- Affiche 35mm avec bordure -->

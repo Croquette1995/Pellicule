@@ -1,6 +1,7 @@
 import { Movie } from './movie';
 import { MovieEntity } from './entities/movie.entity';
 import { TVShow } from './tv';
+import { TvShowEntity } from './entities/tv-show.entity';
 
 export type MediaType = 'movie' | 'tv' | 'person' | 'custom';
 
@@ -10,6 +11,7 @@ export interface MediaCardItem {
   subtitle?: string;
   imageUrl?: string | null;
   rating?: number | null;
+  personalRating?: number | null;
   badges?: string[];
   type?: MediaType;
   isOwned?: boolean;
@@ -22,7 +24,7 @@ export interface MediaCardItem {
 export function toMediaCardFromMovie(
   movie: Movie | MovieEntity | any,
   genresMap?: Map<number, string>,
-  meta?: { isOwned?: boolean; isWatched?: boolean },
+  meta?: { isOwned?: boolean; isWatched?: boolean; personalRating?: number | null },
   posterUrl?: string | null
 ): MediaCardItem {
   const id = movie.tmdbId ?? movie.id;
@@ -40,6 +42,7 @@ export function toMediaCardFromMovie(
     subtitle: year,
     imageUrl: posterUrl ?? null,
     rating: rating !== null ? Math.round(rating * 10) / 10 : null,
+    personalRating: meta?.personalRating ?? null,
     badges,
     type: 'movie',
     isOwned: meta?.isOwned ?? false,
@@ -51,26 +54,31 @@ export function toMediaCardFromMovie(
 }
 
 export function toMediaCardFromTv(
-  tv: TVShow | any,
+  tv: TVShow | TvShowEntity | any,
   genresMap?: Map<number, string>,
-  posterUrl?: string | null
+  posterUrl?: string | null,
+  meta?: { isOwned?: boolean; isWatched?: boolean; personalRating?: number | null }
 ): MediaCardItem {
-  const genreIds: number[] = tv.genre_ids ?? [];
+  const id = tv.tmdbId ?? tv.id;
+  const genreIds: number[] = tv.genreIds ?? tv.genre_ids ?? [];
   const badges: string[] = genresMap
     ? genreIds.map((gid) => genresMap.get(gid)).filter((g): g is string => !!g)
     : [];
-  const firstAirDate = tv.first_air_date ?? '';
+  const firstAirDate: string = tv.first_air_date ?? '';
   const year = firstAirDate ? firstAirDate.slice(0, 4) : '';
-  const rating: number | null = tv.vote_average ?? null;
+  const rating: number | null = tv.vote_average ?? tv.votes ?? null;
 
   return {
-    id: tv.id,
+    id,
     title: tv.name ?? '',
     subtitle: year,
     imageUrl: posterUrl ?? null,
     rating: rating !== null ? Math.round(rating * 10) / 10 : null,
+    personalRating: meta?.personalRating ?? null,
     badges,
     type: 'tv',
+    isOwned: meta?.isOwned ?? false,
+    isWatched: meta?.isWatched ?? false,
     overview: tv.overview ?? '',
     releaseDate: firstAirDate,
     raw: tv,

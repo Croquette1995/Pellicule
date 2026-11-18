@@ -1,0 +1,48 @@
+@if (recommendations().length > 0) {
+  <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-4 select-none">
+    <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-riso-clay"></span>
+        <h2 class="text-sm font-serifhead font-bold uppercase tracking-tight text-riso-ink">
+          Dans le Sillage de cette Série (Séries Liées)
+        </h2>
+      </div>
+      <span class="text-[10px] font-mono text-riso-muted">DÉFILER →</span>
+    </div>
+
+    <div class="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+      @for (show of recommendations(); track show.id) {
+        <article
+          class="shrink-0 w-28 sm:w-32 cursor-pointer group bg-riso-sand/40 border border-riso-ink/60 hover:border-riso-rust p-1.5 shadow-xs transition-all duration-200"
+          (click)="tvClicked.emit(show.id)"
+        >
+          <div class="aspect-[2/3] overflow-hidden border border-riso-ink/30 bg-riso-sand relative">
+            @if (show.poster_path) {
+              <img
+                [src]="tmdbApi.getPosterUrl(show.poster_path, 'w185')"
+                [alt]="show.name"
+                class="w-full h-full object-cover filter contrast-105 group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            } @else {
+              <div class="w-full h-full flex items-center justify-center font-mono text-xs text-riso-muted/40">
+                ∅
+              </div>
+            }
+          </div>
+
+          <div class="mt-1.5">
+            <h4 class="text-xs font-serifhead font-bold text-riso-ink line-clamp-1 group-hover:text-riso-rust transition-colors leading-tight">
+              {{ show.name }}
+            </h4>
+            @if (show.first_air_date) {
+              <p class="text-[10px] font-mono text-riso-muted">
+                {{ show.first_air_date | date:'yyyy' }}
+              </p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+}

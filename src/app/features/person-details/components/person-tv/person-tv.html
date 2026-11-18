@@ -1,15 +1,16 @@
-<div class="flex flex-col gap-3">
-  <h2 class="text-base font-bold">
-    Séries
-    <span class="text-base-content/40 font-normal text-sm ml-1">{{ series().length }}</span>
+<div class="flex flex-col gap-3 select-none">
+  <h2 class="font-serifhead text-lg font-bold text-riso-ink uppercase tracking-tight border-b border-riso-ink/20 pb-2 flex items-center gap-2">
+    <span>Séries</span>
+    <span class="px-1.5 py-0.5 text-[10px] font-mono bg-riso-sand border border-riso-ink/40 text-riso-clay">{{ series().length }}</span>
   </h2>
-  <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+  <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
     @for (card of seriesCards(); track card.id) {
-      <div class="shrink-0 w-32">
+      <div class="shrink-0 w-36 sm:w-40">
         <app-media-card
           [item]="card"
           variant="poster"
-          [clickable]="false"
+          [clickable]="true"
+          (cardClick)="navigationService.navigateToTv(+card.id)"
         />
       </div>
     }

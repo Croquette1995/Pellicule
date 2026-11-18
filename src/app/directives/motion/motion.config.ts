@@ -47,6 +47,6 @@ export const MotionPresets = {
  * Détecte si l'utilisateur ou l'OS a activé la réduction des mouvements
  */
 export function shouldReduceMotion(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

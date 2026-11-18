@@ -1,17 +1,21 @@
 import { Component, input, output, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { SafeAreaDirective } from '../safe-area/safe-area.directive';
 
 @Component({
   selector: 'ui-modal',
   standalone: true,
+  imports: [SafeAreaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (open()) {
       <div
-        class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
+        class="fixed inset-0 bg-black/80 backdrop-blur-xs z-[60] flex items-center justify-center p-4 animate-in fade-in duration-200"
+        [appSafeArea]="{ top: true, bottom: true, left: true, right: true }"
+        [safeAreaExtra]="{ top: '1rem', bottom: '1rem', left: '1rem', right: '1rem' }"
         (click)="onBackdropClick($event)"
       >
         <div
-          class="bg-paper-grain line-art-border rounded-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative text-riso-ink shadow-2xl"
+          class="bg-paper-grain line-art-border rounded-xl w-full max-h-full overflow-y-auto p-5 sm:p-8 relative text-riso-ink shadow-2xl"
           [class]="maxWidthClass()"
           (click)="$event.stopPropagation()"
         >

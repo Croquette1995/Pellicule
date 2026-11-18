@@ -1,0 +1,159 @@
+<div class="space-y-6 select-none">
+
+  <!-- Sélecteur de saisons -->
+  <div class="bg-riso-paper border border-riso-ink/80 p-4 shadow-line-art-sm space-y-3">
+    <div class="flex items-center justify-between border-b border-riso-ink/20 pb-2">
+      <span class="text-xs font-mono font-bold uppercase tracking-wider text-riso-ink flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-riso-rust"></span>
+        RÉPERTOIRE DES SAISONS ({{ orderedSeasons().length }})
+      </span>
+      <span class="text-[10px] font-mono text-riso-muted">SÉLECTIONNER UN CHAPITRE</span>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      @for (s of orderedSeasons(); track s.id) {
+        @let prog = tvService.getSeasonProgress(meta(), s.season_number, s.episode_count);
+        <ui-chip
+          variant="filter"
+          [active]="selectedSeasonNumber() === s.season_number"
+          (clicked)="seasonSelected.emit(s.season_number)"
+        >
+          {{ s.season_number === 0 ? 'Spéciaux' : 'Saison ' + s.season_number }}
+          @if (prog.watched > 0) {
+            <span class="ml-1 opacity-80">({{ prog.watched }}/{{ prog.total }})</span>
+          }
+        </ui-chip>
+      }
+    </div>
+  </div>
+
+  <!-- Détail de la saison sélectionnée -->
+  @if (isLoadingSeason()) {
+    <div class="flex flex-col items-center justify-center py-12 gap-2 text-riso-muted bg-riso-sand/30 border border-dashed border-riso-ink/30">
+      <svg class="w-7 h-7 animate-spin text-riso-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+      </svg>
+      <span class="text-xs font-mono uppercase tracking-wider">Chargement des épisodes...</span>
+    </div>
+  } @else if (seasonDetails(); as season) {
+    <div class="bg-riso-paper border border-riso-ink/80 p-5 shadow-line-art-sm space-y-5">
+      <!-- En-tête saison + action globale -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-riso-ink/20 pb-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-[10px] font-mono text-riso-muted">
+            <span>SAISON {{ season.season_number }}</span>
+            @if (season.air_date) {
+              <span>•</span>
+              <span>{{ season.air_date | date:'yyyy' }}</span>
+            }
+            <span>•</span>
+            <span class="text-riso-rust font-bold">
+              {{ currentSeasonProgress().watched }} / {{ currentSeasonProgress().total }} vus ({{ currentSeasonProgress().percentage }}%)
+            </span>
+          </div>
+          <h2 class="text-xl font-serifhead font-bold text-riso-ink">{{ season.name }}</h2>
+          @if (season.overview) {
+            <p class="text-xs font-editorial italic text-riso-clay leading-relaxed max-w-2xl">
+              « {{ season.overview }} »
+            </p>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-riso-ink shadow-line-art-sm cursor-pointer transition active:translate-x-0.5 active:translate-y-0.5 shrink-0 flex items-center gap-2"
+          [class]="isCurrentSeasonFullyWatched()
+            ? 'bg-emerald-800 text-white font-bold'
+            : 'bg-riso-rust text-white font-bold hover:bg-riso-clay'"
+          (click)="toggleSeasonWatched()"
+          [disabled]="episodes().length === 0"
+        >
+          <i [class]="isCurrentSeasonFullyWatched() ? 'fa-solid fa-check-double' : 'fa-solid fa-check'"></i>
+          <span>{{ isCurrentSeasonFullyWatched() ? 'Saison vue (Tout décocher)' : 'Marquer la saison comme vue' }}</span>
+        </button>
+      </div>
+
+      <!-- Barre de progression saison -->
+      <div class="w-full h-2 bg-riso-sand border border-riso-ink/40">
+        <div
+          class="h-full bg-riso-rust transition-all duration-300"
+          [style.width.%]="currentSeasonProgress().percentage"
+        ></div>
+      </div>
+
+      <!-- Liste des épisodes -->
+      @if (episodes().length === 0) {
+        <p class="text-xs font-editorial italic text-riso-muted py-4 text-center">
+          Aucun épisode répertorié pour cette saison au registre TMDB.
+        </p>
+      } @else {
+        <div class="divide-y divide-riso-ink/15 border border-riso-ink/30 bg-riso-sand/20">
+          @for (ep of episodes(); track ep.id) {
+            @let watched = tvService.isEpisodeWatched(meta(), season.season_number, ep.episode_number);
+            <div
+              class="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+              [class.bg-riso-sand/60]="watched"
+            >
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <div class="pt-0.5 shrink-0">
+                  <ui-checkbox
+                    [checked]="watched"
+                    (checkedChange)="toggleEpisode(ep.episode_number)"
+                  />
+                </div>
+
+                @if (ep.still_path) {
+                  <div class="w-24 h-14 shrink-0 border border-riso-ink/40 bg-riso-sand overflow-hidden hidden sm:block">
+                    <img
+                      [src]="tmdbApi.getImageUrl(ep.still_path, 'w300')"
+                      [alt]="ep.name"
+                      class="w-full h-full object-cover filter contrast-105"
+                      loading="lazy"
+                    />
+                  </div>
+                }
+
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono text-riso-muted">
+                    <span class="font-bold text-riso-rust">
+                      {{ tvService.formatEpisodeKey(season.season_number, ep.episode_number) }}
+                    </span>
+                    @if (ep.air_date) {
+                      <span>•</span>
+                      <span>{{ ep.air_date | date:'dd/MM/yyyy' }}</span>
+                    }
+                    @if (ep.runtime) {
+                      <span>•</span>
+                      <span>{{ ep.runtime }} min</span>
+                    }
+                    @if (ep.vote_average > 0) {
+                      <span>•</span>
+                      <span>★ {{ ep.vote_average.toFixed(1) }}</span>
+                    }
+                  </div>
+
+                  <h3 class="font-serifhead font-bold text-sm text-riso-ink leading-snug">
+                    {{ ep.episode_number }}. {{ ep.name }}
+                  </h3>
+
+                  @if (ep.overview) {
+                    <p class="text-xs font-editorial italic text-riso-ink/80 line-clamp-2 leading-relaxed">
+                      {{ ep.overview }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="shrink-0 flex items-center justify-end">
+                @if (watched) {
+                  <ui-badge variant="tag" status="owned">VU</ui-badge>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+</div>

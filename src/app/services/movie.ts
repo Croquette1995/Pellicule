@@ -3,17 +3,26 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map, of, forkJoin, switchMap } from 'rxjs';
 import { Router } from '@angular/router';
 import {MovieRepository} from '../repositories/movie.repository';
+import {WatchLogRepository} from '../repositories/watch-log.repository';
 import {TmdbApi} from '@services/api/tmdb-api.service';
+import {TmdbConfigService} from '@services/api/tmdb-config.service';
 import {MovieDetails} from '@models/movie';
+import {MovieEntity} from '@models/entities/movie.entity';
 import {PersonDetails} from '@models/person';
 import {UserMetadata} from '@models/entities/user-metadata';
+import {WatchLogEntity} from '@models/entities/watch-log.entity';
+import {ToastService} from '@services/toast.service';
+import {parseMediaFilename} from '../utils/filename-parser.util';
 
 @Injectable({ providedIn: 'root' })
 export class MovieService {
 
   private api = inject(TmdbApi);
+  private tmdbConfig = inject(TmdbConfigService);
   private repo = inject(MovieRepository);
+  private watchLogRepo = inject(WatchLogRepository);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   // ============ SIGNALS D'ÉTAT ============
 
@@ -22,6 +31,7 @@ export class MovieService {
   searchQuery = signal<string>('');
   scanProgress = signal({ current: 0, total: 0, percentage: 0 });
   isScanning = signal(false);
+  isBackfillingMetadata = signal(false);
   failedMovies = signal<{ fileName: string; title: string; year: string | null }[]>([]);
 
   // ============ RESOURCES GLOBALES ============
@@ -138,6 +148,14 @@ export class MovieService {
     }
   });
 
+  movieWatchLogsResource = rxResource({
+    params: () => ({ id: this.currentMovieId() }),
+    stream: ({ params }) => {
+      if (!params.id) return of([] as WatchLogEntity[]);
+      return this.watchLogRepo.getLogsByTmdbId$(params.id);
+    }
+  });
+
   // ============ LOGIQUE MÉTIER ============
 
   async getPersonDetails(personId: number): Promise<PersonDetails> {
@@ -164,10 +182,109 @@ export class MovieService {
       await this.repo.updateMetadata(tmdbId, { isWatched: !meta.isWatched });
     } else {
       await this.repo.upsertMetadata({
-        tmdbId, isOwned: false, isWatched: false,
+        tmdbId, isOwned: false, isWatched: true,
         personalRating: null, addedAt: new Date()
       });
     }
+  }
+
+  async setPersonalRating(tmdbId: number, rating: number | null): Promise<void> {
+    await this.ensureMovieExists(tmdbId);
+    const meta = await this.repo.getMetadataByTmdbId(tmdbId);
+    if (meta) {
+      await this.repo.updateMetadata(tmdbId, { personalRating: rating });
+    } else {
+      await this.repo.upsertMetadata({
+        tmdbId,
+        isOwned: false,
+        isWatched: false,
+        personalRating: rating,
+        addedAt: new Date(),
+      });
+    }
+    if (rating !== null) {
+      this.toast.show('Note enregistrée', `${rating} / 10`, 'ÉVALUATION');
+    } else {
+      this.toast.show('Note effacée', 'La note personnelle a été retirée.', 'ÉVALUATION');
+    }
+  }
+
+  async addWatchLog(
+    payload: Omit<WatchLogEntity, 'id' | 'createdAt'>
+  ): Promise<WatchLogEntity> {
+    await this.ensureMovieExists(payload.tmdbId);
+    const created = await this.watchLogRepo.addLog(payload);
+    const meta = await this.repo.getMetadataByTmdbId(payload.tmdbId);
+
+    if (meta) {
+      const updates: Partial<UserMetadata> = { isWatched: true };
+      if (payload.rating !== null) {
+        updates.personalRating = payload.rating;
+      }
+      await this.repo.updateMetadata(payload.tmdbId, updates);
+    } else {
+      await this.repo.upsertMetadata({
+        tmdbId: payload.tmdbId,
+        isOwned: false,
+        isWatched: true,
+        personalRating: payload.rating ?? null,
+        addedAt: new Date(),
+      });
+    }
+
+    this.toast.show(
+      'Projection consignée',
+      'Le visionnage a été archivé dans votre journal.',
+      'JOURNAL'
+    );
+    return created;
+  }
+
+  async updateWatchLog(
+    id: string,
+    changes: Partial<Omit<WatchLogEntity, 'id'>>
+  ): Promise<void> {
+    const existing = await this.watchLogRepo.getLogById(id);
+    await this.watchLogRepo.updateLog(id, changes);
+
+    if (existing && changes.rating !== undefined && changes.rating !== null) {
+      const logs = await this.watchLogRepo.getLogsByTmdbId(existing.tmdbId);
+      if (logs[0]?.id === id) {
+        const meta = await this.repo.getMetadataByTmdbId(existing.tmdbId);
+        if (meta) {
+          await this.repo.updateMetadata(existing.tmdbId, {
+            personalRating: changes.rating,
+          });
+        }
+      }
+    }
+
+    this.toast.show(
+      'Entrée mise à jour',
+      'La fiche de visionnage a été actualisée.',
+      'JOURNAL'
+    );
+  }
+
+  async deleteWatchLog(id: string): Promise<void> {
+    const existing = await this.watchLogRepo.getLogById(id);
+    if (!existing) return;
+
+    await this.watchLogRepo.deleteLog(id);
+    const remaining = await this.watchLogRepo.getLogsByTmdbId(existing.tmdbId);
+
+    if (remaining.length === 0) {
+      const meta = await this.repo.getMetadataByTmdbId(existing.tmdbId);
+      if (meta?.isWatched) {
+        await this.repo.updateMetadata(existing.tmdbId, { isWatched: false });
+      }
+    }
+
+    this.toast.show(
+      'Entrée supprimée',
+      'Le visionnage a été retiré du journal.',
+      'JOURNAL'
+    );
   }
 
   private async ensureMovieExists(tmdbId: number): Promise<void> {
@@ -193,7 +310,7 @@ export class MovieService {
     // Films
     for (let i = 0; i < fileList.length; i++) {
       const fileName = fileList[i];
-      const { title, year } = this.parseFileName(fileName);
+      const { title, year } = parseMediaFilename(fileName);
 
       try {
         const searchRes = await firstValueFrom(
@@ -254,6 +371,55 @@ export class MovieService {
     await this.repo.wipeAll();
   }
 
+  /**
+   * Complète progressivement les métadonnées légères (`runtime`, `originalLanguage`)
+   * des films déjà enregistrés en base qui en sont dépourvus.
+   */
+  async backfillMissingMovieMetadata(limit = 15): Promise<number> {
+    if (this.isBackfillingMetadata() || !this.tmdbConfig.isConfigured()) {
+      return 0;
+    }
+
+    this.isBackfillingMetadata.set(true);
+    let updatedCount = 0;
+
+    try {
+      const movies = await this.repo.getAllMovies();
+      const missing = movies
+        .filter((movie) => movie.runtime === undefined || movie.originalLanguage === undefined)
+        .slice(0, limit);
+
+      for (const movie of missing) {
+        try {
+          const details = await firstValueFrom(this.api.getMovieDetails(movie.tmdbId));
+          const changes: Partial<Omit<MovieEntity, 'id' | 'tmdbId'>> = {};
+
+          if (
+            movie.runtime === undefined &&
+            typeof details.runtime === 'number' &&
+            details.runtime > 0
+          ) {
+            changes.runtime = details.runtime;
+          }
+          if (movie.originalLanguage === undefined && details.original_language) {
+            changes.originalLanguage = details.original_language;
+          }
+
+          if (Object.keys(changes).length > 0) {
+            await this.repo.updateMovie(movie.tmdbId, changes);
+            updatedCount++;
+          }
+        } catch {
+          // On ignore les échecs unitaires (hors-ligne, quota TMDB) pour ne pas bloquer le lot
+        }
+      }
+    } finally {
+      this.isBackfillingMetadata.set(false);
+    }
+
+    return updatedCount;
+  }
+
   // ============ NAVIGATION ============
 
   navigateToMovie(movieId: number): void {
@@ -262,7 +428,7 @@ export class MovieService {
 
   // ============ HELPERS PRIVÉS ============
 
-  private mapDetailsToEntity(details: MovieDetails) {
+  private mapDetailsToEntity(details: MovieDetails): Omit<MovieEntity, 'id'> {
     return {
       tmdbId: details.id,
       title: details.title,
@@ -270,15 +436,12 @@ export class MovieService {
       release_date: details.release_date,
       overview: details.overview,
       votes: details.vote_average,
-      genreIds: details.genres.map(g => g.id)
+      genreIds: details.genres.map(g => g.id),
+      ...(typeof details.runtime === 'number' && details.runtime > 0
+        ? { runtime: details.runtime }
+        : {}),
+      ...(details.original_language ? { originalLanguage: details.original_language } : {}),
     };
-  }
-
-  private parseFileName(fileName: string): { title: string; year: string | null } {
-    const regex = /^(.*?)\s*(?:\((\d{4})\))?\.(?:mkv|avi|mp4)$/i;
-    const match = fileName.match(regex);
-    if (match) return { title: match[1].trim(), year: match[2] || null };
-    return { title: fileName, year: null };
   }
 
   private delay(ms: number): Promise<void> {

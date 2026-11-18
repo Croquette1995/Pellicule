@@ -43,7 +43,9 @@ export class MotionStaggerDirective {
     const container = this.el.nativeElement as HTMLElement;
     if (!container) return;
 
-    const items = container.querySelectorAll(this.selector());
+    const rawSelector = this.selector().trim();
+    const effectiveSelector = rawSelector.startsWith('>') ? `:scope ${rawSelector}` : rawSelector;
+    const items = container.querySelectorAll(effectiveSelector);
     if (!items || items.length === 0) return;
 
     if (shouldReduceMotion()) {

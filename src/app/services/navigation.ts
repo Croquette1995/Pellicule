@@ -13,4 +13,8 @@ export class NavigationService {
   navigateToMovie(movieId: number): void {
     this.router.navigate(['/films/details', movieId]);
   }
+
+  navigateToTv(tvId: number): void {
+    this.router.navigate(['/series/details', tvId]);
+  }
 }

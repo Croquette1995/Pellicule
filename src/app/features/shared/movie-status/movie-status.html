@@ -1,23 +1,29 @@
 <div class="flex flex-wrap gap-2.5 items-center select-none">
   <button
     type="button"
-    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5"
+    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:cursor-wait"
     [class]="meta()?.isOwned
       ? 'bg-riso-rust text-white border-riso-ink font-bold'
       : 'bg-riso-sand/70 text-riso-ink border-riso-ink/70 hover:border-riso-rust'"
-    (click)="movieService.toggleOwned(tmdbId())">
-    <i [class]="meta()?.isOwned ? 'fa-solid fa-check text-xs' : 'fa-solid fa-plus text-xs'"></i>
+    [disabled]="pendingAction() !== null"
+    (click)="onToggleOwned()">
+    <i [class]="pendingAction() === 'owned'
+      ? 'fa-solid fa-spinner fa-spin text-xs'
+      : (meta()?.isOwned ? 'fa-solid fa-check text-xs' : 'fa-solid fa-plus text-xs')"></i>
     <span>{{ meta()?.isOwned ? 'En rayon (Possédé)' : 'Ajouter à la collection' }}</span>
   </button>
 
   <button
     type="button"
-    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5"
+    class="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer shadow-line-art-sm active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:cursor-wait"
     [class]="meta()?.isWatched
       ? 'bg-emerald-800 text-white border-riso-ink font-bold'
       : 'bg-riso-sand/70 text-riso-ink border-riso-ink/70 hover:border-riso-rust'"
-    (click)="movieService.toggleWatched(tmdbId())">
-    <i [class]="meta()?.isWatched ? 'fa-solid fa-eye text-xs' : 'fa-solid fa-eye-slash text-xs'"></i>
+    [disabled]="pendingAction() !== null"
+    (click)="onToggleWatched()">
+    <i [class]="pendingAction() === 'watched'
+      ? 'fa-solid fa-spinner fa-spin text-xs'
+      : (meta()?.isWatched ? 'fa-solid fa-eye text-xs' : 'fa-solid fa-eye-slash text-xs')"></i>
     <span>{{ meta()?.isWatched ? 'Visionné en salle' : 'Marquer comme vu' }}</span>
   </button>
 </div>

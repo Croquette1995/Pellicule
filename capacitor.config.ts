@@ -5,8 +5,9 @@ const config: CapacitorConfig = {
   appName: 'movies-storage',
   webDir: 'dist/test-angular/browser',
   plugins: {
-    StatusBar: {
-      overlaysWebView: true
+    SystemBars: {
+      insetsHandling: 'css',
+      style: 'LIGHT'
     }
   }
 };
