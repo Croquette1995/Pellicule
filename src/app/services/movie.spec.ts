@@ -8,9 +8,11 @@ import { vi } from 'vitest';
 import { MovieService } from './movie';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../repositories/movie.repository';
+import { WatchLogRepository } from '../repositories/watch-log.repository';
 import { ToastService } from '@services/toast.service';
 import { MovieDetails } from '@models/movie';
 import { UserMetadata } from '@models/entities/user-metadata';
+import { WatchLogEntity } from '@models/entities/watch-log.entity';
 
 describe('MovieService', () => {
   let service: MovieService;
@@ -35,6 +37,14 @@ describe('MovieService', () => {
     upsertMetadata: ReturnType<typeof vi.fn>;
     updateMetadata: ReturnType<typeof vi.fn>;
     upsertGenres: ReturnType<typeof vi.fn>;
+  };
+  let mockWatchLogRepository: {
+    getLogsByTmdbId$: ReturnType<typeof vi.fn>;
+    getLogsByTmdbId: ReturnType<typeof vi.fn>;
+    getLogById: ReturnType<typeof vi.fn>;
+    addLog: ReturnType<typeof vi.fn>;
+    updateLog: ReturnType<typeof vi.fn>;
+    deleteLog: ReturnType<typeof vi.fn>;
   };
 
   const sampleDetails: MovieDetails = {
@@ -91,6 +101,19 @@ describe('MovieService', () => {
       upsertGenres: vi.fn().mockResolvedValue(undefined),
     };
 
+    mockWatchLogRepository = {
+      getLogsByTmdbId$: vi.fn().mockReturnValue(of([])),
+      getLogsByTmdbId: vi.fn().mockResolvedValue([]),
+      getLogById: vi.fn().mockResolvedValue(undefined),
+      addLog: vi.fn().mockImplementation(async (data) => ({
+        ...data,
+        id: 'log-uuid-1',
+        createdAt: new Date('2026-11-18T12:00:00Z'),
+      })),
+      updateLog: vi.fn().mockResolvedValue(undefined),
+      deleteLog: vi.fn().mockResolvedValue(undefined),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -98,6 +121,7 @@ describe('MovieService', () => {
         provideRouter([]),
         { provide: TmdbApi, useValue: mockTmdbApi },
         { provide: MovieRepository, useValue: mockMovieRepository },
+        { provide: WatchLogRepository, useValue: mockWatchLogRepository },
       ],
     });
     service = TestBed.inject(MovieService);
@@ -252,6 +276,114 @@ describe('MovieService', () => {
         'La note personnelle a été retirée.',
         'ÉVALUATION'
       );
+    });
+  });
+
+  describe('watchLogs', () => {
+    it('should create metadata with isWatched: true and sync rating when adding a watch log without existing metadata', async () => {
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue(undefined);
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(undefined);
+
+      const created = await service.addWatchLog({
+        tmdbId: 550,
+        watchedAt: '2026-11-18',
+        rating: 9,
+        review: 'Projection mémorable.',
+        favoriteQuote: 'La première règle...',
+        context: 'cinema',
+        isRewatch: false,
+      });
+
+      expect(created.id).toBe('log-uuid-1');
+      expect(mockTmdbApi.getMovieDetails).toHaveBeenCalledWith(550);
+      expect(mockMovieRepository.upsertMovie).toHaveBeenCalled();
+      expect(mockWatchLogRepository.addLog).toHaveBeenCalledWith(
+        expect.objectContaining({ tmdbId: 550, watchedAt: '2026-11-18', rating: 9 })
+      );
+      expect(mockMovieRepository.upsertMetadata).toHaveBeenCalledWith({
+        tmdbId: 550,
+        isOwned: false,
+        isWatched: true,
+        personalRating: 9,
+        addedAt: expect.any(Date),
+      });
+    });
+
+    it('should set isWatched: true on existing metadata without overwriting personalRating when log rating is null', async () => {
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: false,
+        personalRating: 8,
+        addedAt: new Date(),
+      };
+      mockMovieRepository.getMovieByTmdbId.mockResolvedValue({ id: 'm1', tmdbId: 550 });
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.addWatchLog({
+        tmdbId: 550,
+        watchedAt: '2026-11-18',
+        rating: null,
+        review: '',
+        context: 'home',
+        isRewatch: true,
+      });
+
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, {
+        isWatched: true,
+      });
+    });
+
+    it('should reset UserMetadata.isWatched to false when deleting the last watch log of a movie', async () => {
+      const log: WatchLogEntity = {
+        id: 'log-1',
+        tmdbId: 550,
+        watchedAt: '2026-11-18',
+        rating: 8,
+        review: 'Bien',
+        isRewatch: false,
+        createdAt: new Date(),
+      };
+      const existingMeta: UserMetadata = {
+        id: 'meta-1',
+        tmdbId: 550,
+        isOwned: true,
+        isWatched: true,
+        personalRating: 8,
+        addedAt: new Date(),
+      };
+      mockWatchLogRepository.getLogById.mockResolvedValue(log);
+      mockWatchLogRepository.getLogsByTmdbId.mockResolvedValue([]);
+      mockMovieRepository.getMetadataByTmdbId.mockResolvedValue(existingMeta);
+
+      await service.deleteWatchLog('log-1');
+
+      expect(mockWatchLogRepository.deleteLog).toHaveBeenCalledWith('log-1');
+      expect(mockMovieRepository.updateMetadata).toHaveBeenCalledWith(550, {
+        isWatched: false,
+      });
+    });
+
+    it('should keep UserMetadata.isWatched as true when other watch logs remain after deletion', async () => {
+      const log: WatchLogEntity = {
+        id: 'log-1',
+        tmdbId: 550,
+        watchedAt: '2026-11-18',
+        rating: 8,
+        review: 'Bien',
+        isRewatch: true,
+        createdAt: new Date(),
+      };
+      mockWatchLogRepository.getLogById.mockResolvedValue(log);
+      mockWatchLogRepository.getLogsByTmdbId.mockResolvedValue([
+        { ...log, id: 'log-2', watchedAt: '2026-10-01', isRewatch: false },
+      ]);
+
+      await service.deleteWatchLog('log-1');
+
+      expect(mockWatchLogRepository.deleteLog).toHaveBeenCalledWith('log-1');
+      expect(mockMovieRepository.updateMetadata).not.toHaveBeenCalled();
     });
   });
 });

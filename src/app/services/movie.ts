@@ -3,10 +3,12 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map, of, forkJoin, switchMap } from 'rxjs';
 import { Router } from '@angular/router';
 import {MovieRepository} from '../repositories/movie.repository';
+import {WatchLogRepository} from '../repositories/watch-log.repository';
 import {TmdbApi} from '@services/api/tmdb-api.service';
 import {MovieDetails} from '@models/movie';
 import {PersonDetails} from '@models/person';
 import {UserMetadata} from '@models/entities/user-metadata';
+import {WatchLogEntity} from '@models/entities/watch-log.entity';
 import {ToastService} from '@services/toast.service';
 import {parseMediaFilename} from '../utils/filename-parser.util';
 
@@ -15,6 +17,7 @@ export class MovieService {
 
   private api = inject(TmdbApi);
   private repo = inject(MovieRepository);
+  private watchLogRepo = inject(WatchLogRepository);
   private router = inject(Router);
   private toast = inject(ToastService);
 
@@ -141,6 +144,14 @@ export class MovieService {
     }
   });
 
+  movieWatchLogsResource = rxResource({
+    params: () => ({ id: this.currentMovieId() }),
+    stream: ({ params }) => {
+      if (!params.id) return of([] as WatchLogEntity[]);
+      return this.watchLogRepo.getLogsByTmdbId$(params.id);
+    }
+  });
+
   // ============ LOGIQUE MÉTIER ============
 
   async getPersonDetails(personId: number): Promise<PersonDetails> {
@@ -192,6 +203,84 @@ export class MovieService {
     } else {
       this.toast.show('Note effacée', 'La note personnelle a été retirée.', 'ÉVALUATION');
     }
+  }
+
+  async addWatchLog(
+    payload: Omit<WatchLogEntity, 'id' | 'createdAt'>
+  ): Promise<WatchLogEntity> {
+    await this.ensureMovieExists(payload.tmdbId);
+    const created = await this.watchLogRepo.addLog(payload);
+    const meta = await this.repo.getMetadataByTmdbId(payload.tmdbId);
+
+    if (meta) {
+      const updates: Partial<UserMetadata> = { isWatched: true };
+      if (payload.rating !== null) {
+        updates.personalRating = payload.rating;
+      }
+      await this.repo.updateMetadata(payload.tmdbId, updates);
+    } else {
+      await this.repo.upsertMetadata({
+        tmdbId: payload.tmdbId,
+        isOwned: false,
+        isWatched: true,
+        personalRating: payload.rating ?? null,
+        addedAt: new Date(),
+      });
+    }
+
+    this.toast.show(
+      'Projection consignée',
+      'Le visionnage a été archivé dans votre journal.',
+      'JOURNAL'
+    );
+    return created;
+  }
+
+  async updateWatchLog(
+    id: string,
+    changes: Partial<Omit<WatchLogEntity, 'id'>>
+  ): Promise<void> {
+    const existing = await this.watchLogRepo.getLogById(id);
+    await this.watchLogRepo.updateLog(id, changes);
+
+    if (existing && changes.rating !== undefined && changes.rating !== null) {
+      const logs = await this.watchLogRepo.getLogsByTmdbId(existing.tmdbId);
+      if (logs[0]?.id === id) {
+        const meta = await this.repo.getMetadataByTmdbId(existing.tmdbId);
+        if (meta) {
+          await this.repo.updateMetadata(existing.tmdbId, {
+            personalRating: changes.rating,
+          });
+        }
+      }
+    }
+
+    this.toast.show(
+      'Entrée mise à jour',
+      'La fiche de visionnage a été actualisée.',
+      'JOURNAL'
+    );
+  }
+
+  async deleteWatchLog(id: string): Promise<void> {
+    const existing = await this.watchLogRepo.getLogById(id);
+    if (!existing) return;
+
+    await this.watchLogRepo.deleteLog(id);
+    const remaining = await this.watchLogRepo.getLogsByTmdbId(existing.tmdbId);
+
+    if (remaining.length === 0) {
+      const meta = await this.repo.getMetadataByTmdbId(existing.tmdbId);
+      if (meta?.isWatched) {
+        await this.repo.updateMetadata(existing.tmdbId, { isWatched: false });
+      }
+    }
+
+    this.toast.show(
+      'Entrée supprimée',
+      'Le visionnage a été retiré du journal.',
+      'JOURNAL'
+    );
   }
 
   private async ensureMovieExists(tmdbId: number): Promise<void> {

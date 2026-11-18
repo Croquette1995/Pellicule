@@ -105,6 +105,13 @@ describe('NavbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render Journal navigation link pointing to /diary', () => {
+    const navText = (fixture.nativeElement as HTMLElement).querySelector('nav')?.textContent ?? '';
+    const diaryLink = (fixture.nativeElement as HTMLElement).querySelector('nav a[href="/diary"]');
+    expect(navText).toContain('Journal');
+    expect(diaryLink).toBeTruthy();
+  });
+
   it('should toggle navbar collapse state', () => {
     const initialState = component.isNavbarCollapsed();
     component.toggleNavbar();

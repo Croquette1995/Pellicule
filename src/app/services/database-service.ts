@@ -8,6 +8,7 @@ import { TvMetadata } from '../models/entities/tv-metadata';
 import { dexieCloud } from 'dexie-cloud-addon';
 import * as cloudConfig from '../../../dexie-cloud.json';
 import { UnresolvedMovieEntity } from '../models/entities/unresolved-movie.entity';
+import { WatchLogEntity } from '../models/entities/watch-log.entity';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
@@ -20,6 +21,7 @@ export class AppDb extends Dexie {
   unresolvedMovies!: Table<UnresolvedMovieEntity>;
   tvShows!: Table<TvShowEntity>;
   tvMetadata!: Table<TvMetadata>;
+  watchLogs!: Table<WatchLogEntity>;
 
   constructor() {
     super('MyCinemaDB', { addons: [dexieCloud] });
@@ -68,6 +70,17 @@ export class AppDb extends Dexie {
         await this.migrateLegacyUserMetadata(tx);
         await this.cleanupLegacyUserMetadataSyncState(tx);
       });
+
+    this.version(29).stores({
+      movies: 'id, tmdbId, title, *genreIds',
+      genres: 'id, tmdbId, name',
+      userMetadata: null,
+      movieMetadata: 'id, tmdbId, isOwned, isWatched, filePath',
+      unresolvedMovies: 'id, fileName, title, year',
+      tvShows: 'id, tmdbId, name, *genreIds',
+      tvMetadata: 'id, tmdbId, status, *watchedEpisodes, isOwned',
+      watchLogs: 'id, tmdbId, watchedAt',
+    });
 
     // Ensure dexie-cloud never keeps legacy 'userMetadata' in cloud.schema (server uses 'movieId' PK)
     if (this.cloud.schema) {

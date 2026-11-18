@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 
 export type BadgeVariant = 'stamp' | 'cartouche' | 'status' | 'tag';
 export type BadgeStatusType = 'owned' | 'series' | 'watchlist' | 'live' | 'neutral';
@@ -6,13 +7,18 @@ export type BadgeStatusType = 'owned' | 'series' | 'watchlist' | 'live' | 'neutr
 @Component({
   selector: 'ui-badge',
   standalone: true,
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <ng-template #content>
+      <ng-content />
+    </ng-template>
+
     @switch (variant()) {
       @case ('stamp') {
         <div class="w-20 h-20 rounded-full border-2 border-dashed border-riso-rust flex flex-col items-center justify-center text-center p-1 transform -rotate-6 select-none shadow-xs shrink-0">
           <span class="text-[8px] font-mono tracking-widest text-riso-rust uppercase font-bold">{{ topText() }}</span>
-          <span class="text-[10px] font-serifhead font-bold text-riso-clay leading-none my-0.5"><ng-content /></span>
+          <span class="text-[10px] font-serifhead font-bold text-riso-clay leading-none my-0.5"><ng-container [ngTemplateOutlet]="content" /></span>
           <span class="text-[7px] font-mono text-riso-muted">{{ subText() }}</span>
         </div>
       }
@@ -22,7 +28,7 @@ export type BadgeStatusType = 'owned' | 'series' | 'watchlist' | 'live' | 'neutr
           @if (topText()) {
             <div class="text-[9px] font-mono uppercase tracking-wider text-riso-muted">{{ topText() }}</div>
           }
-          <div class="text-xs font-serifhead font-bold text-riso-ink"><ng-content /></div>
+          <div class="text-xs font-serifhead font-bold text-riso-ink"><ng-container [ngTemplateOutlet]="content" /></div>
           <!-- Repères d'angle Line-Art -->
           <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-riso-rust"></div>
           <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-riso-rust"></div>
@@ -37,7 +43,7 @@ export type BadgeStatusType = 'owned' | 'series' | 'watchlist' | 'live' | 'neutr
           @if (pulse()) {
             <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>
           }
-          <ng-content />
+          <ng-container [ngTemplateOutlet]="content" />
         </div>
       }
 
@@ -46,7 +52,7 @@ export type BadgeStatusType = 'owned' | 'series' | 'watchlist' | 'live' | 'neutr
           class="px-2 py-0.5 text-[9px] font-mono uppercase font-bold tracking-wider select-none"
           [class]="tagClass()"
         >
-          <ng-content />
+          <ng-container [ngTemplateOutlet]="content" />
         </span>
       }
     }

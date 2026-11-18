@@ -1,0 +1,364 @@
+<div class="max-w-6xl mx-auto space-y-8 select-none pb-12">
+
+  <!-- ============================================== -->
+  <!-- 1. EN-TÊTE GAZETTE & CARTOUCHES DE BILAN       -->
+  <!-- ============================================== -->
+  <div
+    appMotionEnter
+    variant="slide-down"
+    class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b-2 border-riso-ink pb-6"
+  >
+    <div class="space-y-1">
+      <span class="text-[10px] font-mono tracking-widest text-riso-muted uppercase">
+        ÉPHÉMÉRIDE CINÉPHILE · CAHIER DES PROJECTIONS
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-serifhead font-bold tracking-tight text-riso-ink uppercase">
+        Le Journal de Visionnage
+      </h1>
+      <p class="text-xs font-editorial italic text-riso-clay">
+        Chronologie de vos séances en salle ou à domicile, critiques personnelles et répliques marquantes.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+      <ui-badge variant="cartouche" topText="SÉANCES">
+        {{ manager.vm().stats.filteredLogs }}
+      </ui-badge>
+      <ui-badge variant="cartouche" topText="FILMS UNIQUES">
+        {{ manager.vm().stats.uniqueFilms }}
+      </ui-badge>
+      <ui-badge variant="cartouche" topText="REWATCHES">
+        {{ manager.vm().stats.rewatchCount }}
+      </ui-badge>
+      <ui-badge variant="cartouche" topText="MOYENNE">
+        @let avgRating = manager.vm().stats.averageRating;
+        {{ avgRating !== null ? (avgRating.toFixed(1) + ' / 10') : '—' }}
+      </ui-badge>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. FRISE 35MM ANNUELLE & FILTRES               -->
+  <!-- ============================================== -->
+  @if (manager.vm().stats.totalLogs > 0) {
+    <section
+      appMotionEnter
+      variant="fade"
+      class="bg-riso-paper border border-riso-ink p-4 sm:p-5 shadow-line-art-sm space-y-5"
+    >
+      <!-- Bandeau Pellicule 35mm des 12 mois -->
+      <ui-film-timeline
+        [title]="'PELLICULE ANNUELLE · ' + manager.vm().timelineYear"
+        [total]="12"
+        [labels]="manager.monthLabels"
+        [counterLabel]="manager.vm().timelineCounterLabel"
+        [activeIndices]="manager.vm().activeMonthsInTimelineYear"
+        [selectedIndex]="manager.vm().selectedMonth"
+        (frameClicked)="manager.toggleMonth($event)"
+      />
+
+      <!-- Barre de recherche & filtres -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-2 border-t border-riso-ink/20">
+        <div class="lg:col-span-5">
+          <ui-search-input
+            [value]="manager.vm().searchTerm"
+            placeholder="Rechercher un titre, une critique ou une réplique..."
+            shortcut=""
+            (valueChange)="manager.setSearch($event)"
+            (cleared)="manager.setSearch('')"
+          />
+        </div>
+
+        <div class="lg:col-span-7 flex flex-wrap items-center gap-2 justify-between">
+          <!-- Filtres par année -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono text-riso-muted uppercase mr-1">ANNÉE :</span>
+            <ui-chip
+              variant="filter"
+              [active]="manager.vm().selectedYear === null"
+              (clicked)="manager.setYear(null)"
+            >
+              Toutes
+            </ui-chip>
+            @for (year of manager.vm().availableYears; track year) {
+              <ui-chip
+                variant="filter"
+                [active]="manager.vm().selectedYear === year"
+                (clicked)="manager.setYear(year)"
+              >
+                {{ year }}
+              </ui-chip>
+            }
+          </div>
+
+          <!-- Filtre Rewatch & Reset -->
+          <div class="flex items-center gap-2">
+            <ui-chip
+              variant="filter"
+              [active]="manager.vm().rewatchOnly"
+              (clicked)="manager.toggleRewatchOnly()"
+            >
+              <i class="fa-solid fa-rotate-right mr-1 text-[10px]"></i>
+              Rewatches uniquement
+            </ui-chip>
+
+            @if (manager.vm().activeFiltersCount > 0) {
+              <ui-button variant="ghost" (clicked)="manager.resetFilters()">
+                Réinitialiser ({{ manager.vm().activeFiltersCount }})
+              </ui-button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtres par contexte -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1">
+        <span class="text-[10px] font-mono text-riso-muted uppercase mr-1">CONTEXTE :</span>
+        <ui-chip
+          variant="filter"
+          [active]="manager.vm().selectedContext === 'all'"
+          (clicked)="manager.setContext('all')"
+        >
+          Tous
+        </ui-chip>
+        @for (option of contextOptions; track option.value) {
+          <ui-chip
+            variant="filter"
+            [active]="manager.vm().selectedContext === option.value"
+            (clicked)="manager.setContext(option.value)"
+          >
+            <i [class]="option.icon + ' mr-1.5 text-[10px]'"></i>
+            <span>{{ option.label }}</span>
+          </ui-chip>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ============================================== -->
+  <!-- 3. CHRONOLOGIE GROUPÉE PAR MOIS / ANNÉE        -->
+  <!-- ============================================== -->
+  @if (manager.vm().stats.totalLogs === 0) {
+    <div
+      appMotionEnter
+      variant="scale"
+      class="bg-paper-grain line-art-border p-10 sm:p-14 text-center shadow-line-art space-y-4"
+    >
+      <div class="w-12 h-12 mx-auto rounded-full border-2 border-dashed border-riso-rust flex items-center justify-center text-riso-rust">
+        <i class="fa-solid fa-book-open text-lg"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="font-serifhead font-bold text-2xl text-riso-ink">
+          Votre éphéméride est encore vierge
+        </h2>
+        <p class="text-sm font-editorial italic text-riso-muted max-w-lg mx-auto">
+          Ouvrez la fiche d'un film depuis le catalogue ou votre bibliothèque et cliquez sur « Consigner un visionnage » pour inaugurer votre journal.
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a routerLink="/films">
+          <ui-button variant="primary">Explorer les films</ui-button>
+        </a>
+        <a routerLink="/library">
+          <ui-button variant="secondary">Ouvrir la bibliothèque</ui-button>
+        </a>
+      </div>
+    </div>
+  } @else if (manager.vm().groups.length === 0) {
+    <div
+      appMotionEnter
+      variant="fade"
+      class="bg-riso-sand/40 border border-dashed border-riso-ink/50 p-10 text-center space-y-3"
+    >
+      <p class="font-serifhead font-bold text-lg text-riso-ink">
+        Aucune séance ne correspond à vos critères
+      </p>
+      <p class="text-xs font-editorial italic text-riso-muted">
+        Essayez de modifier la recherche, le mois sur la pellicule 35mm ou le contexte.
+      </p>
+      <ui-button variant="secondary" (clicked)="manager.resetFilters()">
+        Effacer tous les filtres
+      </ui-button>
+    </div>
+  } @else {
+    <div class="space-y-10">
+      @for (group of manager.vm().groups; track group.key) {
+        <section class="space-y-4" data-testid="diary-month-group">
+          <!-- Séparateur Éditorial de Mois -->
+          <div class="flex items-center justify-between gap-3 border-b-2 border-riso-ink pb-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 bg-riso-ink text-riso-paper font-mono text-xs font-bold uppercase tracking-widest">
+                {{ group.label }}
+              </span>
+              <span class="text-[11px] font-mono text-riso-muted uppercase">
+                {{ group.entries.length }} {{ group.entries.length > 1 ? 'PROJECTIONS' : 'PROJECTION' }}
+              </span>
+            </div>
+            <span class="hidden sm:inline text-[10px] font-mono text-riso-rust tracking-widest">
+              FEUILLET {{ group.key }}
+            </span>
+          </div>
+
+          <!-- Fiches / Coupures de presse du mois -->
+          <div
+            class="space-y-4"
+            appMotionStagger
+            [trigger]="group.entries.length + '-' + manager.vm().searchTerm + '-' + manager.vm().selectedContext"
+          >
+            @for (entry of group.entries; track entry.id) {
+              <article
+                class="bg-paper-grain border border-riso-ink p-4 sm:p-5 shadow-line-art-sm relative flex flex-col sm:flex-row gap-4 sm:gap-5"
+                data-testid="diary-entry-card"
+              >
+                <!-- Colonne Jour façon calendrier Gazette -->
+                <div class="flex sm:flex-col items-center sm:justify-center gap-2 sm:gap-0.5 sm:w-16 shrink-0 border-b sm:border-b-0 sm:border-r border-dashed border-riso-ink/30 pb-2 sm:pb-0 sm:pr-4">
+                  <span class="text-[10px] font-mono text-riso-rust font-bold tracking-widest">
+                    {{ entry.weekdayShort }}
+                  </span>
+                  <span class="text-2xl sm:text-3xl font-serifhead font-bold text-riso-ink leading-none">
+                    {{ entry.dayOfMonth }}
+                  </span>
+                </div>
+
+                <!-- Miniature affiche cliquable -->
+                <button
+                  type="button"
+                  (click)="manager.navigateToMovie(entry.tmdbId)"
+                  class="w-16 h-24 sm:w-20 sm:h-28 border border-riso-ink bg-riso-sand shrink-0 overflow-hidden shadow-xs hover:border-riso-rust transition cursor-pointer self-start"
+                  [title]="'Voir la fiche de ' + entry.title"
+                >
+                  @if (entry.posterUrl) {
+                    <img
+                      [src]="entry.posterUrl"
+                      [alt]="entry.title"
+                      class="w-full h-full object-cover"
+                    />
+                  } @else {
+                    <div class="w-full h-full flex items-center justify-center text-riso-muted font-mono text-[10px] p-1 text-center">
+                      SANS AFFICHE
+                    </div>
+                  }
+                </button>
+
+                <!-- Contenu éditorial -->
+                <div class="flex-1 min-w-0 space-y-2.5">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <button
+                        type="button"
+                        (click)="manager.navigateToMovie(entry.tmdbId)"
+                        class="text-left font-serifhead font-bold text-lg sm:text-xl text-riso-ink hover:text-riso-rust transition cursor-pointer leading-tight"
+                      >
+                        {{ entry.title }}
+                        @if (entry.releaseYear) {
+                          <span class="text-xs font-mono font-normal text-riso-muted ml-1">
+                            ({{ entry.releaseYear }})
+                          </span>
+                        }
+                      </button>
+
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <ui-badge variant="tag" status="neutral">
+                          <i [class]="entry.contextMeta.icon + ' mr-1 text-[9px] text-riso-rust'"></i>
+                          {{ entry.contextMeta.label }}
+                        </ui-badge>
+
+                        @if (entry.log.isRewatch) {
+                          <ui-badge variant="tag" status="series">
+                            <i class="fa-solid fa-rotate-right mr-1 text-[9px]"></i>
+                            REWATCH
+                          </ui-badge>
+                        } @else {
+                          <ui-badge variant="tag" status="watchlist">
+                            1RE PROJECTION
+                          </ui-badge>
+                        }
+
+                        @for (genre of entry.genres.slice(0, 3); track genre) {
+                          <span class="text-[10px] font-mono text-riso-muted">· {{ genre }}</span>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      @if (entry.log.rating !== null) {
+                        <span class="px-2.5 py-0.5 bg-riso-rust text-white border border-riso-ink font-mono text-xs font-bold shadow-xs">
+                          {{ entry.log.rating.toFixed(1) }} / 10
+                        </span>
+                      }
+
+                      <ui-button
+                        variant="ghost"
+                        title="Modifier cette fiche"
+                        (clicked)="manager.openEditModal(entry)"
+                      >
+                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                      </ui-button>
+
+                      <ui-button
+                        variant="ghost"
+                        title="Supprimer cette fiche"
+                        (clicked)="manager.requestDelete(entry)"
+                      >
+                        <i class="fa-solid fa-trash text-xs"></i>
+                      </ui-button>
+                    </div>
+                  </div>
+
+                  @if (entry.log.review) {
+                    <p class="text-sm font-editorial text-riso-ink/95 leading-relaxed whitespace-pre-line">
+                      {{ entry.log.review }}
+                    </p>
+                  }
+
+                  @if (entry.log.favoriteQuote) {
+                    <blockquote class="border-l-2 border-riso-rust bg-riso-sand/50 px-3 py-1.5 font-editorial italic text-xs text-riso-clay">
+                      « {{ entry.log.favoriteQuote }} »
+                    </blockquote>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>
+
+<!-- Modal d'édition -->
+<app-watch-log-modal
+  [open]="manager.editingEntry() !== null"
+  [movieTitle]="manager.editingEntry()?.title ?? ''"
+  [initialLog]="manager.editingEntry()?.log ?? null"
+  [isSaving]="manager.isSaving()"
+  (closed)="manager.closeEditModal()"
+  (submitted)="manager.saveEdit($event)"
+/>
+
+<!-- Modal confirmation suppression -->
+<ui-modal
+  [open]="manager.logPendingDelete() !== null"
+  title="Retirer cette projection ?"
+  subtitle="SUPPRESSION D'ARCHIVE"
+  maxWidth="sm"
+  (closed)="manager.cancelDelete()"
+>
+  @if (manager.logPendingDelete(); as entry) {
+    <div class="space-y-4">
+      <p class="text-sm font-editorial text-riso-ink leading-relaxed">
+        Voulez-vous supprimer le visionnage de <strong>{{ entry.title }}</strong> du
+        <strong>{{ entry.formattedDate }}</strong> ?
+      </p>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-riso-ink/20">
+        <ui-button variant="ghost" [disabled]="manager.isDeleting()" (clicked)="manager.cancelDelete()">
+          Annuler
+        </ui-button>
+        <ui-button variant="danger" [disabled]="manager.isDeleting()" (clicked)="manager.confirmDelete()">
+          {{ manager.isDeleting() ? 'Suppression...' : 'Supprimer' }}
+        </ui-button>
+      </div>
+    </div>
+  }
+</ui-modal>

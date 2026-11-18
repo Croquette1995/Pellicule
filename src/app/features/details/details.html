@@ -78,6 +78,14 @@
             />
           </div>
 
+          <!-- Journal de visionnage & Critique -->
+          <app-movie-diary-section
+            [tmdbId]="movieId()"
+            [movieTitle]="m.title"
+            [logs]="watchLogs.value() ?? []"
+            [defaultRating]="movieService.movieMetadataResource.value()?.personalRating ?? null"
+          />
+
           <app-watch-provider
             [providers]="watchProviders.value() ?? null"
             [isLoading]="watchProviders.isLoading()" />

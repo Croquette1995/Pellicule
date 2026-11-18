@@ -15,10 +15,12 @@ describe('AppDb', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should configure version 28 with movieMetadata synced and no legacy userMetadata in cloud schema', () => {
-    expect(service.verno).toBe(28);
+  it('should configure version 29 with movieMetadata and watchLogs synced and no legacy userMetadata in cloud schema', () => {
+    expect(service.verno).toBe(29);
     expect(service.movieMetadata).toBeTruthy();
+    expect(service.watchLogs).toBeTruthy();
     expect(service.cloud.schema?.['movieMetadata']?.markedForSync).toBe(true);
+    expect(service.cloud.schema?.['watchLogs']?.markedForSync).toBe(true);
     expect('userMetadata' in (service.cloud.schema ?? {})).toBe(false);
   });
 

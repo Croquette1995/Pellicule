@@ -15,6 +15,7 @@ import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
 import {NavigationService} from '@services/navigation';
 import {ToastService} from '@services/toast.service';
 import {RatingComponent} from '../../ui';
+import {MovieDiarySectionComponent} from './components/movie-diary-section/movie-diary-section';
 
 export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
 
@@ -27,7 +28,8 @@ export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
     MovieHero, MovieStats,
     MovieVideos, MovieCast,
     MovieRecommendations,
-    RatingComponent
+    RatingComponent,
+    MovieDiarySectionComponent
   ],
   templateUrl: './details.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +54,7 @@ export class DetailsComponent {
   protected recommendations = this.movieService.movieRecommendationsResource;
   protected videos = this.movieService.movieVideosResource;
   protected watchProviders = this.movieService.watchProvidersResource;
+  protected watchLogs = this.movieService.movieWatchLogsResource;
 
   // ============ VIDÉOS ============
   activeVideoIndex = signal<number>(0);

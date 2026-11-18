@@ -1,0 +1,102 @@
+<ui-modal
+  [open]="open()"
+  [title]="modalTitle()"
+  [subtitle]="modalSubtitle()"
+  maxWidth="xl"
+  (closed)="closed.emit()"
+>
+  <form (submit)="onSubmit($event)" class="space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Date de visionnage -->
+      <ui-input
+        type="date"
+        label="DATE DE PROJECTION"
+        [value]="watchedAt()"
+        (valueChange)="watchedAt.set($event)"
+      />
+
+      <!-- Toggle Rewatch -->
+      <div class="flex flex-col justify-end pb-1">
+        <div class="bg-riso-sand/50 border border-riso-ink/60 px-3 py-2">
+          <ui-switch
+            label="REVISIONNAGE :"
+            activeText="REWATCH"
+            inactiveText="1RE FOIS"
+            [checked]="isRewatch()"
+            (checkedChange)="isRewatch.set($event)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Contexte de visionnage -->
+    <div class="space-y-1.5">
+      <div class="text-[10px] font-mono text-riso-muted uppercase tracking-wider">
+        CONTEXTE DE LA SÉANCE
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (option of contextOptions; track option.value) {
+          <ui-chip
+            variant="filter"
+            [active]="context() === option.value"
+            (clicked)="context.set(option.value)"
+          >
+            <i [class]="option.icon + ' mr-1.5 text-[11px]'"></i>
+            <span>{{ option.label }}</span>
+          </ui-chip>
+        }
+      </div>
+    </div>
+
+    <!-- Note personnelle de la séance -->
+    <div class="bg-riso-sand/40 border border-riso-ink/70 p-3.5 sm:p-4">
+      <ui-rating
+        label="NOTE DE LA SÉANCE :"
+        [value]="rating()"
+        (ratingChange)="rating.set($event)"
+      />
+    </div>
+
+    <!-- Critique / Notes personnelles -->
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="watch-log-review"
+        class="text-[10px] font-mono text-riso-muted uppercase tracking-wider"
+      >
+        CRITIQUE & NOTES D'ARCHIVE
+      </label>
+      <textarea
+        id="watch-log-review"
+        rows="4"
+        [value]="review()"
+        (input)="onReviewInput($event)"
+        placeholder="Consignez vos impressions, la mise en scène, la salle ou l'atmosphère du visionnage..."
+        class="w-full bg-riso-paper border border-riso-ink p-3 text-sm font-editorial text-riso-ink placeholder:text-riso-muted/80 leading-relaxed focus:outline-none focus:ring-1 focus:ring-riso-rust transition shadow-xs"
+      ></textarea>
+    </div>
+
+    <!-- Réplique favorite -->
+    <ui-input
+      label="RÉPLIQUE FAVORITE (OPTIONNEL)"
+      prefix="« »"
+      placeholder="Une phrase marquante entendue durant la séance..."
+      [value]="favoriteQuote()"
+      (valueChange)="favoriteQuote.set($event)"
+    />
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-riso-ink/20">
+      <ui-button variant="ghost" [disabled]="isSaving()" (clicked)="closed.emit()">
+        Annuler
+      </ui-button>
+      <ui-button
+        type="submit"
+        variant="primary"
+        [disabled]="!isValid() || isSaving()"
+      >
+        <i class="fa-solid fa-feather-pointed text-xs"></i>
+        <span>{{ isSaving() ? 'Archivage...' : (isEditMode() ? 'Mettre à jour' : 'Archiver dans le journal') }}</span>
+      </ui-button>
+    </div>
+  </form>
+</ui-modal>

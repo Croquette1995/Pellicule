@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { DetailsComponent } from './details';
 import { TmdbApi } from '@services/api/tmdb-api.service';
 import { MovieRepository } from '../../repositories/movie.repository';
+import { WatchLogRepository } from '../../repositories/watch-log.repository';
 import { MovieService } from '@services/movie';
 
 describe('DetailsComponent', () => {
@@ -38,6 +39,15 @@ describe('DetailsComponent', () => {
       getMovieByTmdbId: vi.fn().mockResolvedValue(undefined),
     };
 
+    const mockWatchLogRepository = {
+      getLogsByTmdbId$: vi.fn().mockReturnValue(of([])),
+      getLogsByTmdbId: vi.fn().mockResolvedValue([]),
+      getLogById: vi.fn().mockResolvedValue(undefined),
+      addLog: vi.fn(),
+      updateLog: vi.fn(),
+      deleteLog: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DetailsComponent],
       providers: [
@@ -46,6 +56,7 @@ describe('DetailsComponent', () => {
         provideRouter([]),
         { provide: TmdbApi, useValue: mockTmdbApi },
         { provide: MovieRepository, useValue: mockMovieRepository },
+        { provide: WatchLogRepository, useValue: mockWatchLogRepository },
       ],
     }).compileComponents();
 

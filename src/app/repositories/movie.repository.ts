@@ -117,20 +117,22 @@ export class MovieRepository {
   // ============ WIPE & ÉTAT ============
 
   async isDatabaseEmpty(): Promise<boolean> {
-    const [moviesCount, metadataCount, tvCount, tvMetadataCount, unresolvedCount] =
+    const [moviesCount, metadataCount, tvCount, tvMetadataCount, unresolvedCount, watchLogsCount] =
       await Promise.all([
         this.db.movies.count(),
         this.db.movieMetadata.count(),
         this.db.tvShows.count(),
         this.db.tvMetadata.count(),
         this.db.unresolvedMovies.count(),
+        this.db.watchLogs.count(),
       ]);
     return (
       moviesCount === 0 &&
       metadataCount === 0 &&
       tvCount === 0 &&
       tvMetadataCount === 0 &&
-      unresolvedCount === 0
+      unresolvedCount === 0 &&
+      watchLogsCount === 0
     );
   }
 
@@ -144,6 +146,7 @@ export class MovieRepository {
         this.db.genres,
         this.db.tvShows,
         this.db.tvMetadata,
+        this.db.watchLogs,
       ],
       async () => {
         await Promise.all([
@@ -153,6 +156,7 @@ export class MovieRepository {
           this.db.genres.clear(),
           this.db.tvShows.clear(),
           this.db.tvMetadata.clear(),
+          this.db.watchLogs.clear(),
         ]);
       }
     );

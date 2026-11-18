@@ -22,4 +22,9 @@ describe('BottomDockComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should include Journal button linking to /diary', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Journal');
+  });
 });

@@ -41,6 +41,11 @@ export const routes: Routes = [
     loadComponent: () => import("./features/library/library").then(m => m.Library),
   },
   {
+    path: 'diary',
+    loadComponent: () => import('./features/diary/diary').then(m => m.DiaryComponent),
+    data: { breadcrumb: 'Journal' }
+  },
+  {
     path: 'unresolved',
     loadComponent: () => import("./features/unresolved-movies/unresolved-movies").then(m => m.UnresolvedMovies),
   },
