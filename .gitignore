@@ -43,3 +43,12 @@ __screenshots__/
 Thumbs.db
 .aider*
 /dexie-cloud.key
+
+# Secrets et variables locales
+.env
+.env.*
+!.env.example
+.dev.vars
+worker/.dev.vars
+worker/.wrangler/
+src/environments/environment.local.ts

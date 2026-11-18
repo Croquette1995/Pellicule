@@ -1,0 +1,28 @@
+name = "pellicule"
+main = "tmdb-proxy.ts"
+compatibility_date = "2025-11-01"
+
+[vars]
+# Origines autorisées : Angular dev (localhost:4200) et Capacitor Android/iOS
+ALLOWED_ORIGINS = "http://localhost:4200,https://localhost,http://localhost,capacitor://localhost"
+# Exiger un en-tête Origin valide (bloque curl/scripts bruts sans Origin)
+REQUIRE_ORIGIN = "true"
+
+# Durable Object SQLite par IP : rate limiting + bannissement progressif (plan Free supporté)
+[durable_objects]
+bindings = [
+  { name = "IP_GUARD", class_name = "IpGuard" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IpGuard"]
+
+# Plafond global de sécurité sur tout le Worker (600 req/min)
+[[ratelimits]]
+name = "TMDB_GLOBAL_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 600
+period = 60
