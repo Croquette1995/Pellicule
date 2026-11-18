@@ -1,22 +1,32 @@
-<div class="flex flex-col gap-3">
+<div class="flex flex-col gap-3 select-none">
 
-  <!-- Header sticky avec toggle -->
-  <div #toggleRef class="flex items-center justify-between sticky top-0 z-10 bg-base-100 py-2">
-    <h2 class="text-base font-bold">
-      Films
-      <span class="text-base-content/40 font-normal text-sm ml-1">{{ movies().length }}</span>
+  <!-- Header sticky avec toggle Risograph -->
+  <div #toggleRef class="flex flex-wrap items-center justify-between gap-2 sticky top-[var(--app-header-height)] z-10 bg-riso-paper border-b border-riso-ink/20 py-2">
+    <h2 class="font-serifhead text-lg font-bold text-riso-ink uppercase tracking-tight flex items-center gap-2">
+      <span>Films</span>
+      <span class="px-1.5 py-0.5 text-[10px] font-mono bg-riso-sand border border-riso-ink/40 text-riso-clay">{{ movies().length }}</span>
     </h2>
-    <div class="join">
-      <button class="join-item btn btn-xs"
-              [class.btn-primary]="viewMode() === 'grid'"
-              [class.btn-ghost]="viewMode() !== 'grid'"
-              (click)="viewMode.set('grid')">
+    <div class="flex border border-riso-ink p-0.5 bg-riso-sand/40">
+      <button
+        type="button"
+        class="px-2.5 py-1 text-xs font-mono transition-all cursor-pointer"
+        [class]="viewMode() === 'grid'
+          ? 'bg-riso-rust text-white font-bold shadow-xs'
+          : 'text-riso-muted hover:text-riso-ink'"
+        (click)="viewMode.set('grid')"
+        title="Vue grille"
+      >
         <i class="fa-solid fa-grip"></i>
       </button>
-      <button class="join-item btn btn-xs"
-              [class.btn-primary]="viewMode() === 'list'"
-              [class.btn-ghost]="viewMode() !== 'list'"
-              (click)="viewMode.set('list')">
+      <button
+        type="button"
+        class="px-2.5 py-1 text-xs font-mono transition-all cursor-pointer"
+        [class]="viewMode() === 'list'
+          ? 'bg-riso-rust text-white font-bold shadow-xs'
+          : 'text-riso-muted hover:text-riso-ink'"
+        (click)="viewMode.set('list')"
+        title="Vue liste"
+      >
         <i class="fa-solid fa-list"></i>
       </button>
     </div>
@@ -24,20 +34,24 @@
 
   <!-- Actions communes aux deux modes -->
   <ng-template #cardActions let-item>
-    <div class="flex gap-1 items-center">
+    <div class="flex flex-wrap gap-1 items-center">
       <button
-        class="btn btn-xs"
-        [class.btn-primary]="item.isOwned"
-        [class.btn-ghost]="!item.isOwned"
+        type="button"
+        class="w-7 h-7 border border-riso-ink flex items-center justify-center text-xs transition cursor-pointer shadow-xs"
+        [class]="item.isOwned
+          ? 'bg-riso-rust text-white'
+          : 'bg-riso-sand/70 text-riso-ink hover:border-riso-rust'"
         (click)="movieService.toggleOwned(+item.id)"
         title="Possédé"
       >
         <i class="fa-solid fa-box-archive"></i>
       </button>
       <button
-        class="btn btn-xs"
-        [class.btn-success]="item.isWatched"
-        [class.btn-ghost]="!item.isWatched"
+        type="button"
+        class="w-7 h-7 border border-riso-ink flex items-center justify-center text-xs transition cursor-pointer shadow-xs"
+        [class]="item.isWatched
+          ? 'bg-emerald-800 text-white'
+          : 'bg-riso-sand/70 text-riso-ink hover:border-riso-rust'"
         (click)="movieService.toggleWatched(+item.id)"
         title="Vu"
       >
@@ -48,9 +62,9 @@
 
   <!-- Vue grille -->
   @if (viewMode() === 'grid') {
-    <div class="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+    <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
       @for (card of movieCards(); track card.id) {
-        <div class="shrink-0 w-32">
+        <div class="shrink-0 w-36 sm:w-40">
           <app-media-card
             [item]="card"
             variant="poster"
@@ -64,7 +78,7 @@
 
   <!-- Vue liste -->
   @if (viewMode() === 'list') {
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2.5">
       @for (card of movieCards(); track card.id) {
         <app-media-card
           [item]="card"

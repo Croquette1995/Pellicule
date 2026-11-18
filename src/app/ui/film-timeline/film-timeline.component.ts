@@ -21,17 +21,25 @@ import { Component, input, output, computed, ChangeDetectionStrategy } from '@an
         </div>
 
         <!-- Cadres photogrammes -->
-        <div class="grid gap-1 text-center font-mono text-[9px]" [style.grid-template-columns]="'repeat(' + total() + ', minmax(0, 1fr))'">
-          @for (idx of frameList(); track idx) {
-            <div
-              (click)="frameClicked.emit(idx)"
-              class="py-1 border border-riso-ink transition-all cursor-pointer truncate px-0.5"
-              [class]="frameClass(idx)"
-              [title]="frameTitle(idx)"
-            >
-              {{ frameLabel(idx) }}
-            </div>
-          }
+        <div class="overflow-x-auto no-scrollbar">
+          <div
+            class="grid gap-1 text-center font-mono text-[10px] sm:text-[9px]"
+            [class.grid-cols-6]="total() === 12"
+            [class.sm:grid-cols-12]="total() === 12"
+            [style.grid-template-columns]="total() !== 12 ? 'repeat(' + total() + ', minmax(44px, 1fr))' : null"
+          >
+            @for (idx of frameList(); track idx) {
+              <button
+                type="button"
+                (click)="frameClicked.emit(idx)"
+                class="min-h-[34px] sm:min-h-0 py-1.5 sm:py-1 border border-riso-ink transition-all cursor-pointer truncate px-1 touch-manipulation"
+                [class]="frameClass(idx)"
+                [title]="frameTitle(idx)"
+              >
+                {{ frameLabel(idx) }}
+              </button>
+            }
+          </div>
         </div>
 
         <!-- Perforations inférieures -->

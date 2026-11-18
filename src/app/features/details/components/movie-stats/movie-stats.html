@@ -1,7 +1,7 @@
-<div class="grid grid-rows-2 grid-flow-col auto-cols-[140px] md:auto-cols-fr overflow-x-auto no-scrollbar gap-2.5 pb-2 md:pb-0 select-none">
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 select-none">
 
   <!-- 1. TUILE SCORE LINOTYPE -->
-  <div class="row-span-2 flex flex-col items-center justify-center gap-1 bg-riso-paper border border-riso-ink p-3 shadow-line-art-sm text-center">
+  <div class="col-span-2 sm:col-span-1 sm:row-span-2 flex flex-col items-center justify-center gap-1 bg-riso-paper border border-riso-ink p-3 shadow-line-art-sm text-center">
     <span class="text-[9px] font-mono uppercase text-riso-muted">ÉVALUATION REGISTRE</span>
     <span class="text-3xl font-serifhead font-bold text-riso-rust leading-none">
       {{ movie().vote_average.toFixed(1) }}

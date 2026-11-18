@@ -11,7 +11,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex items-center justify-between gap-4 select-none">
+    <div class="flex flex-wrap items-center justify-between gap-4 select-none">
       <div class="space-y-1.5">
         @if (label()) {
           <div class="text-[10px] font-mono text-riso-muted uppercase tracking-wider">
@@ -60,7 +60,7 @@ import {
       </div>
 
       @if (showScore()) {
-        <div class="text-right border-l-2 border-riso-ink/30 pl-4 shrink-0">
+        <div class="text-left sm:text-right sm:border-l-2 border-riso-ink/30 sm:pl-4 shrink-0">
           @if (value() !== null) {
             <div class="text-2xl font-serifhead font-bold text-riso-rust leading-none">
               {{ scoreText() }}

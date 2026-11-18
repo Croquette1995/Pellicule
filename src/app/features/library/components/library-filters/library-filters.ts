@@ -1,11 +1,12 @@
 import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
-import {GenreEntity} from '@models/entities/genre.entity';
+import { GenreEntity } from '@models/entities/genre.entity';
+import { SafeAreaDirective } from '../../../../ui';
 
 @Component({
   selector: 'app-library-filters',
   standalone: true,
-  imports: [],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SafeAreaDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './library-filters.html',
 })
 export class LibraryFiltersComponent {

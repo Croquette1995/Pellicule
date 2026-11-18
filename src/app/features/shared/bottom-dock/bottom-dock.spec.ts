@@ -28,4 +28,21 @@ describe('BottomDockComponent', () => {
     expect(el.textContent).toContain('Journal');
     expect(el.textContent).toContain('Observatoire');
   });
+
+  it('should render all 6 navigation destinations inside a 6-column responsive grid with safe-area padding', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const nav = el.querySelector('nav') as HTMLElement;
+    expect(nav).toBeTruthy();
+    expect(nav.className).toContain('grid-cols-6');
+    expect(nav.style.paddingBottom).toBe('calc(var(--sab, 0px) + 0.5rem)');
+
+    const buttons = Array.from(nav.querySelectorAll('button'));
+    expect(buttons.length).toBe(6);
+    for (const btn of buttons) {
+      expect(btn.className).toContain('min-w-0');
+      expect(btn.className).toContain('min-h-[44px]');
+      const label = btn.querySelector('span');
+      expect(label?.className).toContain('truncate');
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from '../../services/toast.service';
+import { PlatformService } from '../../services/platform';
 
 @Component({
   selector: 'ui-toast',
@@ -9,7 +10,8 @@ import { ToastService } from '../../services/toast.service';
     @if (toastService.currentToast(); as toast) {
       <div
         role="alert"
-        class="fixed bottom-6 right-6 max-w-sm bg-paper-grain border-2 border-riso-ink p-4 shadow-2xl z-50 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 cursor-pointer"
+        class="fixed left-[calc(var(--sal)+0.75rem)] right-[calc(var(--sar)+0.75rem)] sm:left-auto sm:right-[calc(var(--sar)+1.5rem)] sm:w-full sm:max-w-sm bg-paper-grain border-2 border-riso-ink p-4 shadow-2xl z-50 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 cursor-pointer"
+        [class]="platformService.isNative ? 'bottom-[calc(5.25rem+var(--sab))]' : 'bottom-[calc(1.5rem+var(--sab))]'"
         (click)="toastService.clear()"
       >
         <div class="flex items-start gap-3">
@@ -44,6 +46,7 @@ import { ToastService } from '../../services/toast.service';
 })
 export class ToastComponent {
   protected readonly toastService = inject(ToastService);
+  protected readonly platformService = inject(PlatformService);
 
   protected iconSymbol(type?: string): string {
     switch (type) {

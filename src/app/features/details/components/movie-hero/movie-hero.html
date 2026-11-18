@@ -9,7 +9,7 @@
   <div class="absolute inset-0 bg-riso-rust/5 mix-blend-multiply pointer-events-none"></div>
 
   <!-- Repères 35mm en haut de l'épreuve -->
-  <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-riso-ink">
+  <div class="absolute top-3 left-3 right-3 sm:left-4 sm:right-4 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-mono text-riso-ink">
     <div class="flex items-center gap-2 bg-riso-paper/90 px-2 py-0.5 border border-riso-ink/40 shadow-xs">
       <span class="w-1.5 h-1.5 rounded-full bg-riso-rust"></span>
       <span class="font-bold">NOTICE CRITIQUE ARCHIVÉE</span>
@@ -38,19 +38,19 @@
     </div>
 
     <!-- Titres & Métadonnées -->
-    <div class="flex flex-col gap-1.5 pb-2 text-center sm:text-left flex-1 min-w-0">
-      <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-riso-muted">
+    <div class="flex flex-col gap-1.5 pb-2 text-center sm:text-left w-full flex-1 min-w-0">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono text-riso-muted">
         <span>ANNÉE {{ movie().release_date | date:'yyyy' }}</span>
         <span>•</span>
         <span class="text-riso-rust font-bold">★ {{ movie().vote_average | number:'1.1-1' }} / 10</span>
       </div>
 
-      <h1 class="text-2xl sm:text-4xl font-serifhead font-bold text-riso-ink uppercase leading-tight truncate">
+      <h1 class="text-2xl sm:text-4xl font-serifhead font-bold text-riso-ink uppercase leading-tight break-words">
         {{ movie().title }}
       </h1>
 
       @if (movie().tagline) {
-        <p class="font-editorial italic text-xs sm:text-sm text-riso-clay line-clamp-1">
+        <p class="font-editorial italic text-xs sm:text-sm text-riso-clay line-clamp-2">
           « {{ movie().tagline }} »
         </p>
       }

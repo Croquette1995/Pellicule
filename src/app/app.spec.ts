@@ -8,6 +8,7 @@ import { MovieService } from './services/movie';
 import { AppDb } from './services/database-service';
 import { AuthService } from './services/authService';
 import { DemoService } from './services/demo.service';
+import { PlatformService } from './services/platform';
 
 describe('App', () => {
   let isDemoActiveSig: ReturnType<typeof signal<boolean>>;
@@ -19,7 +20,20 @@ describe('App', () => {
     exitDemo: ReturnType<typeof vi.fn>;
   };
 
+  let mockPlatformService: {
+    platform: 'web' | 'android' | 'ios';
+    isNative: boolean;
+    isIos: boolean;
+    isAndroid: boolean;
+  };
+
   beforeEach(async () => {
+    mockPlatformService = {
+      platform: 'web',
+      isNative: false,
+      isIos: false,
+      isAndroid: false,
+    };
     isDemoActiveSig = signal(false);
     mockDemoService = {
       isDemoActive: isDemoActiveSig,
@@ -67,6 +81,7 @@ describe('App', () => {
         { provide: AppDb, useValue: mockAppDb },
         { provide: AuthService, useValue: mockAuthService },
         { provide: DemoService, useValue: mockDemoService },
+        { provide: PlatformService, useValue: mockPlatformService },
       ],
     }).compileComponents();
   });
@@ -95,5 +110,35 @@ describe('App', () => {
     const banner = compiled.querySelector('[data-testid="demo-banner"]');
     expect(banner).toBeTruthy();
     expect(banner?.textContent).toContain('ÉDITION DÉMO');
+  });
+
+  it('should hide bottom dock and keep desktop main padding in Web mode', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('app-bottom-dock')).toBeNull();
+    expect(compiled.querySelector('app-navbar nav')).toBeTruthy();
+
+    const main = compiled.querySelector('main') as HTMLElement;
+    expect(main.style.paddingBottom).toBe('');
+    const innerWrapper = main.firstElementChild as HTMLElement;
+    expect(innerWrapper.className).toContain('md:p-8');
+  });
+
+  it('should show bottom dock, hide navbar nav links and reserve dock bottom safe-area in Native mode', async () => {
+    mockPlatformService.platform = 'android';
+    mockPlatformService.isNative = true;
+    mockPlatformService.isAndroid = true;
+
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('app-bottom-dock')).toBeTruthy();
+    expect(compiled.querySelector('app-navbar nav')).toBeNull();
+
+    const main = compiled.querySelector('main') as HTMLElement;
+    expect(main.style.paddingBottom).toBe('calc(var(--sab, 0px) + 5.25rem)');
   });
 });

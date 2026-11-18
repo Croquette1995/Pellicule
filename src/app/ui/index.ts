@@ -10,3 +10,4 @@ export * from './rating/rating.component';
 export * from './film-timeline/film-timeline.component';
 export * from './toast/toast.component';
 export * from './modal/modal.component';
+export * from './safe-area/safe-area.directive';

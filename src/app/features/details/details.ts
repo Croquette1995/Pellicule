@@ -14,7 +14,7 @@ import {MovieRecommendations} from './components/movie-recommendations/movie-rec
 import {GenreBadgesComponent} from '../shared/genre-badges/genre-badges';
 import {NavigationService} from '@services/navigation';
 import {ToastService} from '@services/toast.service';
-import {RatingComponent} from '../../ui';
+import {RatingComponent, SafeAreaDirective} from '../../ui';
 import {MovieDiarySectionComponent} from './components/movie-diary-section/movie-diary-section';
 
 export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
@@ -29,6 +29,7 @@ export type MovieTab = 'overview' | 'cast' | 'media' | 'recommendations';
     MovieVideos, MovieCast,
     MovieRecommendations,
     RatingComponent,
+    SafeAreaDirective,
     MovieDiarySectionComponent
   ],
   templateUrl: './details.html',

@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { AppSyncStatus, AuthService } from '@services/authService';
 import { AppDb } from '@services/database-service';
 import { DemoService } from '@services/demo.service';
+import { PlatformService } from '@services/platform';
 import { DXCUserInteraction } from 'dexie-cloud-addon';
 import { vi } from 'vitest';
 import { NavbarComponent } from './navbar.component';
@@ -46,6 +47,13 @@ describe('NavbarComponent', () => {
     exitDemo: ReturnType<typeof vi.fn>;
   };
 
+  let mockPlatformService: {
+    platform: 'web' | 'android' | 'ios';
+    isNative: boolean;
+    isIos: boolean;
+    isAndroid: boolean;
+  };
+
   beforeEach(async () => {
     isLoggedInSig = signal(false);
     userEmailSig = signal<string | null>(null);
@@ -85,6 +93,13 @@ describe('NavbarComponent', () => {
       unresolvedMovies: { count: vi.fn().mockResolvedValue(0) },
     };
 
+    mockPlatformService = {
+      platform: 'web',
+      isNative: false,
+      isIos: false,
+      isAndroid: false,
+    };
+
     await TestBed.configureTestingModule({
       imports: [NavbarComponent],
       providers: [
@@ -92,6 +107,7 @@ describe('NavbarComponent', () => {
         { provide: AppDb, useValue: mockAppDb },
         { provide: AuthService, useValue: mockAuthService },
         { provide: DemoService, useValue: mockDemoService },
+        { provide: PlatformService, useValue: mockPlatformService },
       ],
     }).compileComponents();
 
@@ -243,5 +259,27 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     exitBtn.click();
     expect(mockDemoService.exitDemo).toHaveBeenCalled();
+  });
+
+  it('should hide primary <nav> links on native platforms while preserving brand, sync pill and user menu', () => {
+    mockPlatformService.platform = 'android';
+    mockPlatformService.isNative = true;
+    mockPlatformService.isAndroid = true;
+
+    const nativeFixture = TestBed.createComponent(NavbarComponent);
+    nativeFixture.detectChanges();
+
+    const el = nativeFixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav')).toBeNull();
+    expect(el.textContent).toContain('PELLICULE');
+    expect(el.querySelector('[data-testid="sync-status-pill"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="user-menu-button"]')).toBeTruthy();
+  });
+
+  it('should apply SafeAreaDirective paddings for top, left and right on header', () => {
+    const header = (fixture.nativeElement as HTMLElement).querySelector('header') as HTMLElement;
+    expect(header.style.paddingTop).toBe('calc(var(--sat, 0px) + 0.625rem)');
+    expect(header.style.paddingLeft).toBe('calc(var(--sal, 0px) + 0.75rem)');
+    expect(header.style.paddingRight).toBe('calc(var(--sar, 0px) + 0.75rem)');
   });
 });

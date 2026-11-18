@@ -99,7 +99,7 @@
     @let items = manager.vm().items;
 
     <!-- Bandeau d'état -->
-    <div class="flex items-center justify-between text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-riso-muted border-b border-riso-ink/20 pb-1.5">
       @if (manager.vm().isSearchActive) {
         <span>{{ items.length }} SÉRIE(S) TROUVÉE(S) POUR « {{ manager.vm().query }} »</span>
       } @else {
@@ -110,14 +110,14 @@
 
     <!-- Actions projetées sur les cartes -->
     <ng-template #tvCardActions let-cardItem>
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
         @if (manager.statusLabel(cardItem.raw?._tvStatus); as statusTxt) {
           <ui-badge variant="tag" status="series">{{ statusTxt }}</ui-badge>
         }
 
         <button
           type="button"
-          class="px-2 py-1 font-mono text-[10px] uppercase tracking-wider border shadow-xs cursor-pointer transition flex items-center gap-1"
+          class="px-1.5 sm:px-2 py-1 font-mono text-[10px] uppercase tracking-wider border shadow-xs cursor-pointer transition flex items-center gap-1"
           [class]="cardItem.isOwned
             ? 'bg-riso-rust text-white border-riso-ink font-bold'
             : 'bg-riso-sand text-riso-ink border-riso-ink hover:bg-riso-rust hover:text-white'"

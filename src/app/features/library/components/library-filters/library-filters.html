@@ -94,15 +94,19 @@
 
 <!-- Tiroir de filtres latéral (Slide-over) -->
 @if (isDrawerOpen()) {
-  <div class="fixed inset-0 z-50 overflow-hidden">
+  <div class="fixed inset-0 z-[60] overflow-hidden">
     <!-- Backdrop -->
     <div
       class="absolute inset-0 bg-black/80 backdrop-blur-xs transition-opacity"
       (click)="isDrawerOpen.set(false)"
     ></div>
 
-    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-      <div class="w-screen max-w-sm bg-paper-grain border-l-2 border-riso-ink shadow-2xl p-6 flex flex-col justify-between overflow-y-auto text-riso-ink">
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+      <div
+        class="w-screen max-w-sm bg-paper-grain border-l-2 border-riso-ink shadow-2xl p-6 flex flex-col justify-between overflow-y-auto text-riso-ink"
+        [appSafeArea]="{ top: true, bottom: true, right: true }"
+        [safeAreaExtra]="{ top: '1.5rem', bottom: '1.5rem', right: '1.5rem' }"
+      >
 
         <div class="space-y-6">
           <!-- En-tête Tiroir -->

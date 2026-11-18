@@ -17,7 +17,7 @@
   >
 
     <!-- Barre de recherche Linotype -->
-    <div class="flex items-center gap-3 px-4 py-2.5">
+    <div class="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 min-w-0">
       <div
         #searchIconRef
         class="w-8 h-8 rounded border border-riso-rust bg-riso-rust/20 text-riso-rust flex items-center justify-center shrink-0 select-none"
@@ -30,7 +30,7 @@
       <input
         #searchInput
         type="text"
-        class="grow bg-transparent text-xs sm:text-sm font-mono outline-none placeholder:text-riso-muted text-riso-ink"
+        class="grow min-w-0 bg-transparent text-xs sm:text-sm font-mono outline-none placeholder:text-riso-muted text-riso-ink"
         [placeholder]="placeholder()"
         [ngModel]="query()"
         (ngModelChange)="onQueryChange($event)"
@@ -66,7 +66,7 @@
       >
 
         <!-- Filtres pilules du registre -->
-        <div class="flex items-center gap-2 border-b border-riso-ink/20 pb-3" appMotionEnter variant="slide-down">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-riso-ink/20 pb-3" appMotionEnter variant="slide-down">
           <span class="text-[10px] font-mono text-riso-muted uppercase tracking-wider font-bold">FILTRER PAR :</span>
           @for (tag of tags; track tag.key) {
             <button
@@ -165,29 +165,29 @@
                       (click)="navigateToMovie(movie.id)"
                       class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
                     >
-                      <div class="flex items-center gap-3 min-w-0">
+                      <div class="flex items-center gap-3 min-w-0 flex-1">
                         <img
                           [src]="tmdbApi.getPosterUrl(movie.poster_path, 'w92')"
                           [alt]="movie.title"
                           class="w-10 h-14 object-cover border border-riso-ink/40 bg-black/10 shrink-0"
                           loading="lazy"
                         />
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                           <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted">
-                            <span>NOTICE CINÉMATOGRAPHIQUE</span>
+                            <span class="truncate">NOTICE CINÉMATOGRAPHIQUE</span>
                             <span>•</span>
-                            <span>{{ movie.release_date | slice:0:4 }}</span>
+                            <span class="shrink-0">{{ movie.release_date | slice:0:4 }}</span>
                           </div>
                           <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
                             {{ movie.title }}
                           </h4>
-                          <p class="text-xs font-editorial italic text-riso-clay truncate max-w-md">
+                          <p class="text-xs font-editorial italic text-riso-clay truncate">
                             {{ movie.overview || 'Notice au registre TMDB' }}
                           </p>
                         </div>
                       </div>
                       <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
-                        Consulter →
+                        <span class="hidden sm:inline">Consulter </span>→
                       </span>
                     </div>
                   }
@@ -221,31 +221,31 @@
                       (click)="navigateToTv(show.id)"
                       class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
                     >
-                      <div class="flex items-center gap-3 min-w-0">
+                      <div class="flex items-center gap-3 min-w-0 flex-1">
                         <img
                           [src]="tmdbApi.getPosterUrl(show.poster_path, 'w92')"
                           [alt]="show.name"
                           class="w-10 h-14 object-cover border border-riso-ink/40 bg-black/10 shrink-0"
                           loading="lazy"
                         />
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                           <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted">
-                            <span>SÉRIE TÉLÉVISÉE</span>
+                            <span class="truncate">SÉRIE TÉLÉVISÉE</span>
                             @if (show.first_air_date) {
                               <span>•</span>
-                              <span>{{ show.first_air_date | slice:0:4 }}</span>
+                              <span class="shrink-0">{{ show.first_air_date | slice:0:4 }}</span>
                             }
                           </div>
                           <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
                             {{ show.name }}
                           </h4>
-                          <p class="text-xs font-editorial italic text-riso-clay truncate max-w-md">
+                          <p class="text-xs font-editorial italic text-riso-clay truncate">
                             {{ show.overview || 'Notice série au registre TMDB' }}
                           </p>
                         </div>
                       </div>
                       <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
-                        Consulter →
+                        <span class="hidden sm:inline">Consulter </span>→
                       </span>
                     </div>
                   }
@@ -279,25 +279,25 @@
                       (click)="navigateToPerson(person.id)"
                       class="search-result-card flex items-center justify-between p-2.5 bg-riso-sand/50 hover:bg-riso-sand border border-riso-ink/60 hover:border-riso-rust transition-colors cursor-pointer group shadow-xs select-none"
                     >
-                      <div class="flex items-center gap-3 min-w-0">
+                      <div class="flex items-center gap-3 min-w-0 flex-1">
                         <img
                           [src]="tmdbApi.getProfileUrl(person.profile_path, 'w45')"
                           [alt]="person.name"
                           class="w-10 h-10 object-cover rounded-full border border-riso-ink/40 bg-black/10 shrink-0"
                           loading="lazy"
                         />
-                        <div class="min-w-0">
-                          <div class="text-[10px] font-mono text-riso-muted">INTERPRÈTE / AUTEUR</div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[10px] font-mono text-riso-muted truncate">INTERPRÈTE / AUTEUR</div>
                           <h4 class="text-sm font-serifhead font-bold group-hover:text-riso-rust transition-colors text-riso-ink truncate">
                             {{ person.name }}
                           </h4>
-                          <p class="text-xs font-editorial italic text-riso-clay">
+                          <p class="text-xs font-editorial italic text-riso-clay truncate">
                             {{ person.known_for_department || 'Art dramatique' }}
                           </p>
                         </div>
                       </div>
                       <span class="text-xs font-mono text-riso-rust opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all shrink-0 pl-2">
-                        Fiche →
+                        <span class="hidden sm:inline">Fiche </span>→
                       </span>
                     </div>
                   }

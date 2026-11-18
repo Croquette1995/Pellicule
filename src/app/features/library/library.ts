@@ -64,6 +64,7 @@ export class Library {
         key: 'genres',
         label: 'Genres',
         sortable: false,
+        hideBelow: 'lg',
         cellTpl: this.genresCellTpl(),
       },
       {

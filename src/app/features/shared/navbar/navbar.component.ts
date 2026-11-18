@@ -2,9 +2,11 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   Signal,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -15,8 +17,10 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { AuthService } from '@services/authService';
 import { AppDb } from '@services/database-service';
 import { DemoService } from '@services/demo.service';
+import { PlatformService } from '@services/platform';
 import { liveQuery } from 'dexie';
 import { filter } from 'rxjs';
+import { SafeAreaDirective } from '../../../ui';
 import { AuthComponent } from '../../auth/auth';
 
 export interface SyncIndicatorView {
@@ -29,7 +33,7 @@ export interface SyncIndicatorView {
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, AuthComponent, DatePipe],
+  imports: [RouterLink, RouterLinkActive, AuthComponent, DatePipe, SafeAreaDirective],
   templateUrl: './navbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './navbar.component.scss',
@@ -38,8 +42,11 @@ export class NavbarComponent {
   private readonly dbService = inject(AppDb);
   protected readonly auth = inject(AuthService);
   protected readonly demo = inject(DemoService);
+  protected readonly platformService = inject(PlatformService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
+  private readonly headerRef = viewChild<ElementRef<HTMLElement>>('headerRef');
   private readonly userMenuContainer = viewChild<ElementRef<HTMLElement>>('userMenuContainer');
 
   readonly isNavbarCollapsed = signal(false);
@@ -128,6 +135,28 @@ export class NavbarComponent {
       .subscribe(() => {
         this.isUserMenuOpen.set(false);
       });
+
+    afterNextRender(() => {
+      const headerEl = this.headerRef()?.nativeElement;
+      if (!headerEl || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+
+      const syncHeaderHeight = (): void => {
+        const height = headerEl.getBoundingClientRect().height;
+        if (height > 0) {
+          document.documentElement.style.setProperty(
+            '--app-header-height',
+            `${Math.ceil(height)}px`
+          );
+        }
+      };
+
+      syncHeaderHeight();
+      const observer = new ResizeObserver(syncHeaderHeight);
+      observer.observe(headerEl);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 
   @HostListener('document:click', ['$event'])

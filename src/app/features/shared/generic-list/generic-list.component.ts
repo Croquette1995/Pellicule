@@ -10,6 +10,7 @@ export interface ColumnDef<T> {
   label: string;
   sortable?: boolean;
   align?: 'left' | 'center' | 'right';
+  hideBelow?: 'lg' | 'xl';
   cellTpl?: TemplateRef<{ $implicit: T }>;
 }
 
@@ -47,10 +48,13 @@ export interface ColumnDef<T> {
             <tr>
               @for (col of columns(); track col.key) {
                 <th
-                  class="px-4 py-3 select-none"
+                  class="px-2.5 lg:px-4 py-3 select-none"
                   [class.cursor-pointer]="col.sortable"
                   [class.text-right]="col.align === 'right'"
                   [class.text-center]="col.align === 'center'"
+                  [class.hidden]="!!col.hideBelow"
+                  [class.lg:table-cell]="col.hideBelow === 'lg'"
+                  [class.xl:table-cell]="col.hideBelow === 'xl'"
                   (click)="col.sortable && sortChange.emit(col.key)"
                 >
                   <div
@@ -68,7 +72,7 @@ export interface ColumnDef<T> {
                 </th>
               }
               @if (actionsTpl()) {
-                <th class="px-4 py-3 text-right font-mono font-bold uppercase tracking-wider text-riso-ink">Actions</th>
+                <th class="px-2.5 lg:px-4 py-3 text-right font-mono font-bold uppercase tracking-wider text-riso-ink">Actions</th>
               }
             </tr>
           </thead>
@@ -82,9 +86,12 @@ export interface ColumnDef<T> {
               <tr class="hover:bg-riso-sand/40 transition-colors">
                 @for (col of columns(); track col.key) {
                   <td
-                    class="px-4 py-2.5 text-riso-ink font-sans"
+                    class="px-2.5 lg:px-4 py-2.5 text-riso-ink font-sans"
                     [class.text-right]="col.align === 'right'"
                     [class.text-center]="col.align === 'center'"
+                    [class.hidden]="!!col.hideBelow"
+                    [class.lg:table-cell]="col.hideBelow === 'lg'"
+                    [class.xl:table-cell]="col.hideBelow === 'xl'"
                   >
                     @if (col.cellTpl) {
                       <ng-container *ngTemplateOutlet="col.cellTpl; context: { $implicit: item }" />
@@ -94,7 +101,7 @@ export interface ColumnDef<T> {
                   </td>
                 }
                 @if (actionsTpl()) {
-                  <td class="px-4 py-2.5 text-right">
+                  <td class="px-2.5 lg:px-4 py-2.5 text-right">
                     <ng-container *ngTemplateOutlet="actionsTpl()!; context: { $implicit: item }" />
                   </td>
                 }

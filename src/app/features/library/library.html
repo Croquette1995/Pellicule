@@ -19,7 +19,7 @@
     </div>
 
     <!-- Sélecteur de vue (Planches vs Feuilletoir) -->
-    <div class="flex flex-col items-end gap-1">
+    <div class="flex flex-col items-start sm:items-end gap-1">
       <span class="text-[10px] font-mono text-riso-muted uppercase">DISPOSITION VISUELLE</span>
       <div class="flex border border-riso-ink p-0.5 bg-riso-sand/40 select-none">
         <button
@@ -131,7 +131,7 @@
       >
         Séries
       </ui-chip>
-      <span class="mx-1 text-riso-ink/30">|</span>
+      <span class="hidden sm:inline mx-1 text-riso-ink/30">|</span>
       <ui-chip
         variant="filter"
         [active]="manager.vm().ratedOnly"
@@ -340,10 +340,10 @@
 
   <!-- Actions Mobile & Grille -->
   <ng-template #cardActions let-cardItem>
-    <div class="flex gap-1.5 items-center">
+    <div class="flex flex-wrap gap-1.5 items-center">
       <button
         type="button"
-        class="px-2.5 py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
+        class="px-2 py-1 sm:px-2.5 sm:py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
         [class]="cardItem.isOwned
           ? 'bg-riso-rust text-white border-riso-ink'
           : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
@@ -355,7 +355,7 @@
       </button>
       <button
         type="button"
-        class="px-2.5 py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
+        class="px-2 py-1 sm:px-2.5 sm:py-1.5 border font-mono text-[10px] uppercase font-bold cursor-pointer transition shadow-xs"
         [class]="cardItem.isWatched
           ? 'bg-emerald-800 text-white border-riso-ink'
           : 'bg-riso-sand text-riso-ink border-riso-ink hover:border-riso-rust'"
