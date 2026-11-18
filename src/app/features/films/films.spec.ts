@@ -28,7 +28,7 @@ describe('Films', () => {
     };
 
     const mockAppDb = {
-      userMetadata: {
+      movieMetadata: {
         filter: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),

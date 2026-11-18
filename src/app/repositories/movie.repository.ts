@@ -31,25 +31,25 @@ export class MovieRepository {
     }
   }
 
-  // ============ USER METADATA ============
+  // ============ MOVIE METADATA ============
 
   getAllMetadata$(): Observable<UserMetadata[]> {
-    return from(liveQuery(() => this.db.userMetadata.toArray()));
+    return from(liveQuery(() => this.db.movieMetadata.toArray()));
   }
 
   getMetadataByTmdbId$(tmdbId: number): Observable<UserMetadata | undefined> {
     return from(liveQuery(() =>
-      this.db.userMetadata.where('tmdbId').equals(tmdbId).first()
+      this.db.movieMetadata.where('tmdbId').equals(tmdbId).first()
     ));
   }
 
   async getMetadataByTmdbId(tmdbId: number): Promise<UserMetadata | undefined> {
-    return this.db.userMetadata.where('tmdbId').equals(tmdbId).first();
+    return this.db.movieMetadata.where('tmdbId').equals(tmdbId).first();
   }
 
   getOwnedTmdbIds$(): Observable<Set<number>> {
     return from(liveQuery(() =>
-      this.db.userMetadata
+      this.db.movieMetadata
         .filter(m => m.isOwned)
         .toArray()
         .then(metas => new Set(metas.map(m => m.tmdbId)))
@@ -58,7 +58,7 @@ export class MovieRepository {
 
   getWatchlistTmdbIds$(): Observable<Set<number>> {
     return from(liveQuery(() =>
-      this.db.userMetadata
+      this.db.movieMetadata
         .filter(m => !m.isWatched)
         .toArray()
         .then(metas => new Set(metas.map(m => m.tmdbId)))
@@ -69,16 +69,16 @@ export class MovieRepository {
   async upsertMetadata(data: Omit<UserMetadata, 'id'>): Promise<void> {
     const existing = await this.getMetadataByTmdbId(data.tmdbId);
     if (existing?.id) {
-      await this.db.userMetadata.update(existing.id, data);
+      await this.db.movieMetadata.update(existing.id, data);
     } else {
-      await this.db.userMetadata.add({ ...data, id: uuidv4() });
+      await this.db.movieMetadata.add({ ...data, id: uuidv4() });
     }
   }
 
   async updateMetadata(tmdbId: number, changes: Partial<UserMetadata>): Promise<void> {
     const existing = await this.getMetadataByTmdbId(tmdbId);
     if (existing?.id) {
-      await this.db.userMetadata.update(existing.id, changes);
+      await this.db.movieMetadata.update(existing.id, changes);
     }
   }
 
@@ -118,11 +118,11 @@ export class MovieRepository {
 
   async wipeAll(): Promise<void> {
     await this.db.transaction('rw',
-      [this.db.movies, this.db.userMetadata, this.db.unresolvedMovies, this.db.genres],
+      [this.db.movies, this.db.movieMetadata, this.db.unresolvedMovies, this.db.genres],
       async () => {
         await Promise.all([
           this.db.movies.clear(),
-          this.db.userMetadata.clear(),
+          this.db.movieMetadata.clear(),
           this.db.unresolvedMovies.clear(),
           this.db.genres.clear()
         ]);

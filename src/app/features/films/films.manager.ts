@@ -22,7 +22,7 @@ export class FilmsManager {
   // Films déjà possédés (Dexie réactif)
   readonly ownedTmdbIds = toSignal(
     from(liveQuery(() =>
-      this.db.userMetadata
+      this.db.movieMetadata
         .filter(m => m.isOwned)
         .toArray()
         .then(metas => new Set(metas.map(m => m.tmdbId)))

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -19,13 +20,23 @@ describe('App', () => {
       cloud: {
         currentUser: of({ isLoggedIn: false }),
         userInteraction: of(undefined),
+        syncState: of(undefined),
+        persistedSyncState: of(undefined),
       },
     };
 
     const mockAuthService = {
-      ui: vi.fn().mockReturnValue(undefined),
+      ui: signal(undefined),
+      isLoggedIn: signal(false),
+      userEmail: signal<string | null>(null),
+      syncStatus: signal('initial' as const),
+      isSyncing: signal(false),
+      lastSyncedAt: signal<Date | null>(null),
+      syncError: signal<string | null>(null),
+      licenseStatus: signal<'ok' | 'expired' | 'deactivated'>('ok'),
       startLogin: vi.fn(),
       logout: vi.fn(),
+      forceSync: vi.fn(),
       submit: vi.fn(),
       cancel: vi.fn(),
     };

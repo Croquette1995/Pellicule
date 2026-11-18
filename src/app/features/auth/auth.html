@@ -1,58 +1,61 @@
-@if (auth.ui(); as ui) {
-  <div class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in select-none">
-    <div class="bg-paper-grain line-art-border rounded-xl max-w-md w-full p-6 text-riso-ink shadow-2xl relative space-y-4">
-      
-      <!-- En-tête -->
-      <div class="border-b border-riso-ink/20 pb-3">
-        <span class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">SAUF-CONDUIT D'ARCHIVAGE</span>
-        <h3 class="font-serifhead font-bold text-xl uppercase text-riso-ink mt-0.5">
-          {{ ui.title }}
-        </h3>
-      </div>
-
+<ui-modal
+  [open]="!!auth.ui()"
+  [title]="resolvedTitle()"
+  subtitle="SAUF-CONDUIT D'ARCHIVAGE"
+  maxWidth="md"
+  [showClose]="canCancel()"
+  [closeOnBackdrop]="canCancel()"
+  (closed)="onCancel()"
+>
+  @if (auth.ui(); as ui) {
+    <form (submit)="$event.preventDefault(); onSubmit()" class="space-y-4">
       <!-- Alertes -->
-      @for (alert of ui.alerts; track $index) {
-        <div class="p-2.5 bg-red-900/10 border border-red-900/40 text-red-900 text-xs font-mono">
-          {{ alert.message }}
+      @for (alert of alerts(); track $index) {
+        <div
+          class="p-2.5 border text-xs font-mono leading-relaxed"
+          [class]="alert.cssClass"
+          role="alert"
+        >
+          {{ alert.text }}
         </div>
       }
 
-      <!-- Formulaire -->
-      <div class="space-y-3 py-1">
-        @for (entry of objectEntries(ui.fields); track entry[0]) {
-          <div class="flex flex-col gap-1">
-            <label class="text-[10px] font-mono text-riso-muted uppercase tracking-wider">
-              {{ entry[1].label }}
-            </label>
-            <input
-              [type]="entry[1].type || 'text'"
-              [placeholder]="entry[1].placeholder || ''"
-              class="w-full bg-riso-paper border border-riso-ink px-3 py-2 text-xs font-mono text-riso-ink placeholder:text-riso-muted focus:outline-none focus:ring-1 focus:ring-riso-rust transition shadow-xs"
-              (input)="params[entry[0]] = $any($event.target).value"
+      <!-- Champs de formulaire -->
+      @if (fields().length > 0) {
+        <div class="space-y-3 py-1">
+          @for (field of fields(); track field.key) {
+            <ui-input
+              [label]="field.label"
+              [type]="field.inputType"
+              [value]="params()[field.key] ?? ''"
+              [placeholder]="field.placeholder"
+              (valueChange)="updateField(field.key, $event)"
             />
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
 
       <!-- Actions -->
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-riso-ink/20">
-        <button
-          type="button"
-          class="px-3.5 py-2 border border-riso-ink bg-riso-sand/60 hover:bg-riso-sand text-riso-ink font-mono text-xs uppercase tracking-wider transition cursor-pointer"
-          (click)="auth.cancel()"
-        >
-          {{ ui.cancelLabel }}
-        </button>
+        @if (canCancel()) {
+          <ui-button
+            variant="secondary"
+            type="button"
+            [disabled]="isSubmitting()"
+            (clicked)="onCancel()"
+          >
+            {{ cancelLabel() }}
+          </ui-button>
+        }
 
-        <button
-          type="button"
-          class="px-4 py-2 bg-riso-rust hover:bg-riso-clay text-white font-mono text-xs uppercase tracking-wider border border-riso-ink shadow-line-art transition cursor-pointer"
-          (click)="auth.submit(params)"
+        <ui-button
+          [variant]="ui.type === 'logout-confirmation' ? 'danger' : 'primary'"
+          type="submit"
+          [disabled]="isSubmitting()"
         >
-          {{ ui.submitLabel }}
-        </button>
+          {{ isSubmitting() ? 'Traitement...' : submitLabel() }}
+        </ui-button>
       </div>
-
-    </div>
-  </div>
-}
+    </form>
+  }
+</ui-modal>

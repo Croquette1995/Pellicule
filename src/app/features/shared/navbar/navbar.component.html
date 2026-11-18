@@ -57,7 +57,7 @@
   </nav>
 
   <!-- Actions & Profil -->
-  <div class="flex items-center gap-2 relative">
+  <div class="flex items-center gap-2 relative" #userMenuContainer>
     @if (unresolvedMovieNotification() > 0) {
       <a
         routerLink="/unresolved"
@@ -72,12 +72,28 @@
       </a>
     }
 
+    <!-- Pastille discrète d'état de synchronisation -->
+    <button
+      type="button"
+      data-testid="sync-status-pill"
+      (click)="toggleUserMenu()"
+      class="px-2 py-1 text-[10px] font-mono border flex items-center gap-1.5 transition cursor-pointer select-none"
+      [class]="syncIndicator().pillClass"
+      [title]="syncIndicator().title"
+      [attr.aria-label]="syncIndicator().label"
+    >
+      <span class="w-1.5 h-1.5 rounded-full shrink-0" [class]="syncIndicator().dotClass"></span>
+      <span class="hidden md:inline uppercase tracking-wider">{{ syncIndicator().label }}</span>
+    </button>
+
     <!-- Bouton Menu Utilisateur -->
     <button
       type="button"
+      data-testid="user-menu-button"
       (click)="toggleUserMenu()"
       class="w-8 h-8 border border-riso-ink bg-riso-sand/60 hover:bg-riso-sand flex items-center justify-center text-riso-ink transition cursor-pointer shadow-xs"
       title="Compte"
+      [attr.aria-expanded]="isUserMenuOpen()"
     >
       <i class="fa-solid fa-user text-xs"></i>
     </button>
@@ -85,11 +101,33 @@
     <!-- Dropdown Utilisateur -->
     @if (isUserMenuOpen()) {
       <div
-        class="absolute right-0 top-10 w-48 bg-paper-grain line-art-border shadow-2xl p-2 text-riso-ink z-50 rounded-xs space-y-1"
+        data-testid="user-menu-dropdown"
+        class="absolute right-0 top-10 w-60 bg-paper-grain line-art-border shadow-2xl p-2 text-riso-ink z-50 rounded-xs space-y-1"
       >
-        <div class="px-3 py-1.5 border-b border-riso-ink/20 text-[10px] font-mono text-riso-muted">
-          COMPTE ARCHIVE
+        <div class="px-3 py-2 border-b border-riso-ink/20 space-y-0.5">
+          <div class="text-[9px] font-mono uppercase tracking-widest text-riso-rust font-bold">
+            COMPTE ARCHIVE
+          </div>
+          <div
+            class="text-xs font-mono font-bold text-riso-ink truncate"
+            [title]="auth.userEmail() || 'Archive locale'"
+          >
+            {{ auth.userEmail() || 'Archive locale' }}
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] font-mono text-riso-muted pt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" [class]="syncIndicator().dotClass"></span>
+            <span>{{ syncIndicator().label }}</span>
+            @if (auth.lastSyncedAt(); as syncedAt) {
+              <span>· {{ syncedAt | date:'dd/MM HH:mm' }}</span>
+            }
+          </div>
+          @if (auth.syncError(); as errMsg) {
+            <div class="text-[10px] font-mono text-red-900 leading-tight pt-0.5 break-words">
+              {{ errMsg }}
+            </div>
+          }
         </div>
+
         <a
           routerLink="/unresolved"
           (click)="isUserMenuOpen.set(false)"
@@ -102,19 +140,33 @@
             </span>
           }
         </a>
-        @if (user()?.isLoggedIn) {
+
+        <button
+          type="button"
+          data-testid="force-sync-button"
+          (click)="onForceSync()"
+          [disabled]="!auth.isLoggedIn() || auth.isSyncing()"
+          class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between"
+        >
+          <span>{{ auth.isSyncing() ? 'Synchronisation...' : 'Synchroniser maintenant' }}</span>
+          <i class="fa-solid fa-rotate text-[10px]" [class.animate-spin]="auth.isSyncing()"></i>
+        </button>
+
+        @if (auth.isLoggedIn()) {
           <button
             type="button"
-            (click)="auth.logout(); isUserMenuOpen.set(false)"
-            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 text-riso-rust transition cursor-pointer"
+            data-testid="logout-button"
+            (click)="onLogout()"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 text-riso-rust transition cursor-pointer border-t border-riso-ink/10 pt-2"
           >
             Se déconnecter
           </button>
         } @else {
           <button
             type="button"
-            (click)="auth.startLogin(); isUserMenuOpen.set(false)"
-            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 font-bold transition cursor-pointer"
+            data-testid="login-button"
+            (click)="onLogin()"
+            class="w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-riso-sand/60 font-bold transition cursor-pointer border-t border-riso-ink/10 pt-2"
           >
             Se connecter
           </button>
